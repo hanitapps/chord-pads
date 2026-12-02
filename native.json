@@ -1,9 +1,9 @@
 {
-  "versionCode": 103,
-  "versionName": "2.0.3",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.3.apk",
-  "sha256": "57afe7e7e92ec1f690cc19b4e6a9e0bc6df5f378b97569423c6111fac0953f61",
-  "sizeBytes": 13422149,
+  "versionCode": 104,
+  "versionName": "2.0.4",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.4.apk",
+  "sha256": "566dbd958103e5944d9823b844df9097c38720b5793088b85d6e9bcd0676204c",
+  "sizeBytes": 13598975,
   "minSdk": 26,
-  "notes": "Expanded JI Play-button drones: Sa\u2013Ma\u2013Pa and other triads, raag-color sets, tanpura-style mandra Pa/Ma, a Custom 12-swara builder, and a Suggested drone from the raag's vadi/samvadi. Grouped picker on the Metronome tab."
+  "notes": "Play-tab Drones layout uses the full JI catalog with a Basic / Triads / Raag colors / Custom group selector, a Suggested pad from the raag's vadi/samvadi, an inline Custom builder, and the same catalog snapped for 12-TET Drones. Low Sa / High Sa, latch, and multitouch unchanged."
 }
