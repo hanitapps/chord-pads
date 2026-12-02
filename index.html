@@ -686,6 +686,28 @@
   #pads.scale-grid { gap: 7px; }
   #pads.scale-grid.scale-wide { gap: 5px; }
   #pads.scale-wide .pad { padding: 4px 0; border-radius: 9px; min-width: 0; }
+
+  #pads.scale-grid.scale-crowded { gap: 3px; }
+  #pads.scale-crowded .pad { padding: 4px 0; border-radius: 8px; min-width: 0; }
+  #pads.scale-crowded .pad .name { font-size: clamp(.62rem, 2.5vw, .88rem); }
+  .pad .ov-tint { display: none; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; }
+  #pads.scale-grid .pad.overlap .ov-tint { display: block; }
+  #pads.scale-grid .pad.overlap-left .ov-tint { background: linear-gradient(90deg, color-mix(in srgb, var(--text) 14%, transparent), transparent 42%); }
+  #pads.scale-grid .pad.overlap-right .ov-tint { background: linear-gradient(270deg, color-mix(in srgb, var(--text) 14%, transparent), transparent 42%); }
+  #pads.scale-grid .pad.overlap .name, #pads.scale-grid .pad.overlap .sargam-text { color: var(--text2); }
+  #pads.scale-grid .pad.overlap.held .name, #pads.scale-grid .pad.overlap.latched .name, #pads.scale-grid .pad.overlap.pinned .name,
+  #pads.scale-grid .pad.overlap.held .sargam-text, #pads.scale-grid .pad.overlap.latched .sargam-text, #pads.scale-grid .pad.overlap.pinned .sargam-text { color: inherit; }
+
+  #latch[data-mode="off"] { color: var(--muted); }
+  #latch[data-mode="off"]::before { background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
+  #latch[data-mode="off"]::after { background: var(--led-off); }
+  #latch[data-mode="hold"] { color: var(--warn); }
+  #latch[data-mode="hold"]::before { background: color-mix(in srgb, var(--warn) 16%, var(--s2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 55%, transparent); }
+  #latch[data-mode="hold"]::after { background: var(--warn); box-shadow: none; }
+  :root[data-theme="light"] #latch[data-mode="hold"]::before { background: color-mix(in srgb, var(--warn) 14%, var(--s1)); }
+  #latch[data-mode="on"] { color: var(--accent-ink); }
+  #latch[data-mode="on"]::before { background: var(--accent); box-shadow: none; }
+  #latch[data-mode="on"]::after { background: var(--accent-ink); }
   #pads.scale-wide .pad .name { font-size: clamp(.7rem, 3vw, .95rem); }
   #pads.scale-ladder { gap: 7px; }
   #pads.scale-grid .pad .sub { font-size: .62rem; min-height: .8em; }
@@ -1074,7 +1096,7 @@
   root.CPConsonance = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
-// Chord Pads 1.4.0: scale / raag model, offline smart search and Diatonic pad layout maths.
+// Chord Pads 1.4.1: scale / raag model, offline smart search and Diatonic pad layout maths.
 // Pure functions, no DOM: loaded in the page (window.CPScales) and in node (tests).
 (function (root) {
   "use strict";
@@ -1323,6 +1345,21 @@
     }
     return out;
   }
+  function padFromIndex(p, set, n, low, cnt, i) {
+    const di = ((i % n) + n) % n;
+    const oi = Math.floor(i / n);
+    const pc = set[di], octRel = low + oi;
+    const abs = pc + 12 * octRel;
+    const inA = p.aro.indexOf(pc) >= 0, inD = p.ava.indexOf(pc) >= 0;
+    const octs = Math.max(1, Math.min(3, p.octs | 0 || 1));
+    return {
+      id: "sc-" + abs, kind: "scale", abs: abs, pc: pc, oct: octRel, deg: di, idx: i, cap: i === n * octs,
+      tonic: pc === 0, vadi: p.vadi != null && pc === p.vadi, samvadi: p.samvadi != null && pc === p.samvadi,
+      asc: inA, desc: inD, only: inA && !inD ? "asc" : (!inA && inD ? "desc" : null),
+      semis: cnt === 1 ? [abs] : stackAbs(set, i, cnt),
+      overlap: null,
+    };
+  }
   function buildPads(p) {
     const set = activeSet(p), n = set.length;
     const octs = Math.max(1, Math.min(3, p.octs | 0 || 1));
@@ -1330,42 +1367,69 @@
     const cnt = p.chord === "seventh" ? 4 : (p.chord === "triad" ? 3 : 1);
     const pads = [];
     const total = n * octs + (p.cap === false ? 0 : 1);
-    for (let i = 0; i < total; i++) {
-      const oi = Math.floor(i / n), di = i % n;
-      const pc = set[di], octRel = low + oi;
-      const abs = pc + 12 * octRel;
-      const inA = p.aro.indexOf(pc) >= 0, inD = p.ava.indexOf(pc) >= 0;
-      pads.push({
-        id: "sc-" + abs, kind: "scale", abs: abs, pc: pc, oct: octRel, deg: di, idx: i, cap: i === n * octs,
-        tonic: pc === 0, vadi: p.vadi != null && pc === p.vadi, samvadi: p.samvadi != null && pc === p.samvadi,
-        asc: inA, desc: inD, only: inA && !inD ? "asc" : (!inA && inD ? "desc" : null),
-        semis: cnt === 1 ? [abs] : stackAbs(set, i + (low * n), cnt).map(function (s, k) { return k === 0 ? abs : s + 12 * 0; }),
-      });
+    for (let i = 0; i < total; i++) pads.push(padFromIndex(p, set, n, low, cnt, i));
+    return applyRowOverlap(pads, p);
+  }
+  function rowStride(n, shape) {
+    if (shape === "ladder") return 4;
+    if (n <= 8) return n;
+    return Math.ceil(n / 2);
+  }
+  // Repeat k notes of the neighbouring rows at each end so a slur does not have to wrap.
+  // Off (0) keeps the original grid, including a closing-Sa cap row on octave-row layouts.
+  function applyRowOverlap(pads, p) {
+    const k = Math.max(0, Math.min(2, p.overlap | 0));
+    if (!k || !pads.length) return pads;
+    const set = activeSet(p), n = set.length;
+    const low = Math.max(-2, Math.min(2, p.lowOct | 0));
+    const cnt = p.chord === "seventh" ? 4 : (p.chord === "triad" ? 3 : 1);
+    const shape = p.shape || "rows";
+    const stride = rowStride(n, shape);
+    let core = pads;
+    if (shape !== "ladder" && n <= 8 && pads[pads.length - 1].cap && (pads.length - 1) % stride === 0) {
+      core = pads.slice(0, -1); // closing Sa becomes the first right-hand overlap of the top row
     }
-    // triads/sevenths are stacked on the visible ladder index, relative to this pad's own abs
-    if (cnt > 1) pads.forEach(function (pd) {
-      const base = set.indexOf(pd.pc) + n * pd.oct;   // ladder index of this pad
-      pd.semis = stackAbs(set, base, cnt);
-    });
-    return pads;
+    const out = [];
+    const rows = Math.ceil(core.length / stride);
+    for (let r = 0; r < rows; r++) {
+      const start = r * stride;
+      const len = Math.min(stride, core.length - start);
+      let c = 0;
+      const tag = function (pd, side) {
+        pd.overlap = side;
+        pd.rowIndex = r;
+        pd.colIndex = c++;
+        pd.id = "sc-" + pd.abs + "-r" + r + (side ? "-o" + side[0] : "");
+        return pd;
+      };
+      for (let t = k; t >= 1; t--) out.push(tag(padFromIndex(p, set, n, low, cnt, start - t), "left"));
+      for (let j = 0; j < len; j++) out.push(tag(core[start + j], null));
+      for (let t = 1; t <= k; t++) out.push(tag(padFromIndex(p, set, n, low, cnt, start + len - 1 + t), "right"));
+    }
+    return out;
   }
   // Pixel-free grid placement. rows: one octave per row (long scales wrap to two rows); ladder: fixed width, one run.
-  function gridFor(pads, n, shape) {
+  // overlap (0-2) widens each row by that many notes on both ends.
+  function gridFor(pads, n, shape, overlap) {
+    const k = Math.max(0, Math.min(2, overlap | 0));
+    if (k > 0 && pads.length && pads[0].colIndex != null) {
+      const cols = rowStride(n, shape) + 2 * k;
+      let rows = 1;
+      pads.forEach(function (pd) { if ((pd.rowIndex | 0) + 1 > rows) rows = (pd.rowIndex | 0) + 1; });
+      return pads.map(function (pd) {
+        return { id: pd.id, col: (pd.colIndex | 0) + 1, row: rows - (pd.rowIndex | 0), cols: cols, rows: rows };
+      });
+    }
     const total = pads.length;
     let cols, perRow;
-    if (shape === "ladder") { cols = n >= 9 ? 4 : 4; perRow = cols; }
+    if (shape === "ladder") { cols = 4; perRow = cols; }
     else if (n <= 8) { cols = n; perRow = n; }
     else { cols = Math.ceil(n / 2); perRow = cols; }
     const rows = Math.ceil(total / perRow);
     const capAlone = shape !== "ladder" && n <= 8 && pads.length && pads[pads.length - 1].cap && (total - 1) % perRow === 0;
     return pads.map(function (pd, i) {
       if (capAlone && pd.cap) return { id: pd.id, col: 1, span: cols, row: 1, cols: cols, rows: rows, capRow: true };
-      let col, rowFromBottom;
-      if (shape === "ladder") { col = i % perRow; rowFromBottom = Math.floor(i / perRow); }
-      else if (n <= 8) {
-        // each octave fills its own row; the cap (Sa above) sits left at the top
-        col = i % n; rowFromBottom = Math.floor(i / n);
-      } else { col = i % perRow; rowFromBottom = Math.floor(i / perRow); }
+      const col = i % perRow, rowFromBottom = Math.floor(i / perRow);
       return { id: pd.id, col: col + 1, row: rows - rowFromBottom, cols: cols, rows: rows };
     });
   }
@@ -1376,14 +1440,14 @@
   }
   function ratioET(abs) { return Math.pow(2, abs / 12); }
 
-  const API = { SW: SW, JI: JI, NOTES: NOTES, norm: norm, phon: phon, init: init, entries: entries, get: get, parseQuery: parseQuery, parseTonic: parseTonic, search: search, sameNotes: sameNotes, describe: describe, activeSet: activeSet, buildPads: buildPads, gridFor: gridFor, ratioJI: ratioJI, ratioET: ratioET, hourTags: hourTags, thaatName: thaatName, dl: dl };
+  const API = { SW: SW, JI: JI, NOTES: NOTES, norm: norm, phon: phon, init: init, entries: entries, get: get, parseQuery: parseQuery, parseTonic: parseTonic, search: search, sameNotes: sameNotes, describe: describe, activeSet: activeSet, buildPads: buildPads, applyRowOverlap: applyRowOverlap, gridFor: gridFor, ratioJI: ratioJI, ratioET: ratioET, hourTags: hourTags, thaatName: thaatName, dl: dl };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.CPScales = API;
 })(typeof window !== "undefined" ? window : this);
 
   // ---------------------------------------------------------------------------
   // Audio engine v1.3: subtractive synth voices + clean master chain.
   //   voice: osc1 (+unison) + osc2 (+unison) + sub + noise -> [filter 12/24 dB]
-  //          -> amp ADSR gain [-> LFO tremolo] -> voice bus (headroom / sqrt(voices))
+  //          -> amp ADSR gain [-> LFO tremolo] -> voice bus (headroom / n^exp auto-level)
   //   bus -> DC highpass -> master volume -> limiter (DynamicsCompressor) -> trim
   //       -> soft clip (tanh knee, 4x) -> destination
   //   metronome bus (own volume) joins at the limiter input, so it is limited too.
@@ -1487,6 +1551,12 @@
 
       const voices = new Set();
       let busTarget = HEADROOM, seq = 0;
+      let autoLevel = opts.autoLevel !== false;
+      let autoLevelAmt = typeof opts.autoLevelAmt === "number" ? Math.max(0, Math.min(1, opts.autoLevelAmt)) : 1;
+      function busGainFor(n) {
+        const exp = autoLevel ? autoLevelAmt * 0.5 : 0;
+        return HEADROOM / Math.pow(Math.max(1, n), exp);
+      }
 
       function oscPerVoice(p) {
         const u = Math.max(1, Math.min(4, p.unison.voices | 0));
@@ -1638,7 +1708,7 @@
             voices.delete(v);
           }
         });
-        const target = HEADROOM / Math.sqrt(Math.max(1, voices.size));
+        const target = busGainFor(voices.size);
         if (Math.abs(target - busTarget) > 1e-7) {
           bus.gain.setTargetAtTime(target, t, target < busTarget ? 0.02 : 0.12);
           busTarget = target;
@@ -1776,6 +1846,14 @@
         startChord: startChord, releaseChord: releaseChord, glideChord: glideChord, bendChord: bendChord, reshapeChord: reshapeChord, tick: tick,
         setVolume: function (v) { master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
         setMetroVolume: function (v) { metroIn.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+        setAutoLevel: function (on, amt) {
+          if (on != null) autoLevel = !!on;
+          if (typeof amt === "number") autoLevelAmt = Math.max(0, Math.min(1, amt));
+          tick();
+        },
+        getAutoLevel: function () { return { on: autoLevel, amount: autoLevelAmt }; },
+        busTarget: function () { return busTarget; },
+        busGainFor: busGainFor,
         setPatch: function (p) { patch = mergePatch(p); applyLfo(); },
         getPatch: function () { return clonePatch(patch); },
         setTempo: function (bpm) { tempoBpm = bpm; applyLfo(); },
@@ -2058,7 +2136,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.0";
+  const WEB_VERSION = "1.4.1";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -2179,6 +2257,7 @@
     octave: 3,             // MIDI octave of the reference root (C3 default)
     volume: 0.55,
     latch: false,
+    latchMode: "hold",      // off (momentary, no new permalatch) | hold (tap-hold red lock) | on
     glide: true,
     glideMs: DEFAULT_GLIDE_MS,
     jiEt: false,             // hybrid: just-intonation layout, 12-TET pitches (tap-hold the Just intonation button)
@@ -2206,11 +2285,66 @@
       chord: "note",       // note | triad | seventh (diatonic chords stacked from the shown scale)
       labels: "auto",      // auto | sargam | note
       accents: true,       // vadi / samvadi rings
+      overlap: 1,          // 0 off, 1 or 2 notes repeated at each end of a row (slurs without wrapping)
       info: "",
     },
+    latencyHint: "interactive", // interactive (Lowest) | balanced | playback (Safe)
+    autoLevel: true,          // pad-bus auto gain as more notes sound
+    autoLevelAmt: 1,          // 0 = no drop, 1 = 1/sqrt(n)
   };
-  const PREF_KEYS = ["jiEt", "holdMs", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume"];
+  const PREF_KEYS = ["jiEt", "holdMs", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt"];
   let patch = ChordPadsAudio.mergePatch(null);
+
+  // latch / latchMode stay in sync. Writing the old boolean (tests, saved setups) maps
+  // true -> "on" and false -> "hold". "off" is the new pure-momentary mode.
+  (function installLatchAlias(s) {
+    let mode = s.latchMode === "off" || s.latchMode === "on" ? s.latchMode : "hold";
+    delete s.latch;
+    delete s.latchMode;
+    Object.defineProperty(s, "latchMode", {
+      configurable: true, enumerable: true,
+      get: function () { return mode; },
+      set: function (v) { if (v === "off" || v === "hold" || v === "on") mode = v; },
+    });
+    Object.defineProperty(s, "latch", {
+      configurable: true, enumerable: true,
+      get: function () { return mode === "on"; },
+      set: function (v) {
+        if (v === "off" || v === "hold" || v === "on") { mode = v; return; }
+        mode = (v === true || v === "true") ? "on" : "hold";
+      },
+    });
+  })(state);
+  function latchModeOf(m) {
+    if (!m) return "hold";
+    if (m.latchMode === "off" || m.latchMode === "hold" || m.latchMode === "on") return m.latchMode;
+    return m.latch ? "on" : "hold";
+  }
+  function setLatchMode(mode) {
+    const cur = state.latchMode;
+    if (mode !== "off" && mode !== "hold" && mode !== "on") return;
+    if (mode === cur) return;
+    state.latchMode = mode;
+    if (cur === "on" && mode !== "on") {
+      Array.from(latched).forEach(function (id) {
+        if (pinned.has(id)) return;
+        if (!held.has(id)) stopPad(id, false);
+      });
+      Array.from(latched).forEach(function (id) { if (!pinned.has(id)) latched.delete(id); });
+    } else if (mode === "on") {
+      held.forEach(function (id) { latched.add(id); });
+      pinned.forEach(function (id) { latched.add(id); });
+    }
+    persist();
+    refreshChips();
+    highlightPads();
+  }
+  function cycleLatchMode() {
+    const next = state.latchMode === "off" ? "hold" : (state.latchMode === "hold" ? "on" : "off");
+    CPKit.haptics.play(next === "off" ? "quickfall" : "quickrise", 0.7);
+    setLatchMode(next);
+  }
+
 
   // Per-mode snapshots. ET is one page; JI keeps chords and swara grid separate.
   const modes = {
@@ -2252,6 +2386,7 @@
     if (["auto", "sargam", "note"].indexOf(d.labels) >= 0) out.labels = d.labels;
     if (typeof d.lowOct === "number") out.lowOct = Math.max(-2, Math.min(2, Math.round(d.lowOct)));
     if (typeof d.octs === "number") out.octs = Math.max(1, Math.min(3, Math.round(d.octs)));
+    if (d.overlap === 0 || d.overlap === 1 || d.overlap === 2) out.overlap = d.overlap;
     return out;
   }
 
@@ -2272,6 +2407,7 @@
       quality: state.quality,
       octave: state.octave,
       latch: state.latch,
+      latchMode: state.latchMode,
       latched: Array.from(latched),
       pinned: Array.from(pinned),
       octEnds: { low: { on: octEnds.low.on, level: octEnds.low.level }, high: { on: octEnds.high.on, level: octEnds.high.level } },
@@ -2350,7 +2486,7 @@
     }
     if (typeof m.root === "number") state.root = m.root;
     if (typeof m.octave === "number") state.octave = m.octave;
-    state.latch = !!m.latch;
+    state.latchMode = latchModeOf(m);
     latched.clear();
     (m.latched || []).forEach(function (id) { latched.add(id); });
     pinned.clear();
@@ -2437,16 +2573,47 @@
     return midiToHz(midi);
   }
 
+  let tickTimer = null;
+  function resolvedLatencyHint() {
+    const h = state.latencyHint;
+    return h === "balanced" || h === "playback" ? h : "interactive";
+  }
+  function latencyMs() {
+    if (!ctx) return null;
+    return Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000);
+  }
   function ensureAudio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      try { ctx = new AC({ latencyHint: "interactive" }); } catch (e) { ctx = new AC(); }
-      engine = ChordPadsAudio.create(ctx, { volume: state.volume, metroVolume: state.metroVolume, patch: patch });
+      try { ctx = new AC({ latencyHint: resolvedLatencyHint() }); } catch (e) { ctx = new AC(); }
+      engine = ChordPadsAudio.create(ctx, { volume: state.volume, metroVolume: state.metroVolume, patch: patch, autoLevel: state.autoLevel !== false, autoLevelAmt: state.autoLevelAmt });
       if (window.CP && CP.onAudio) CP.onAudio(ctx, engine);
-      setInterval(function () { if (engine) engine.tick(); }, 100);
+      if (!tickTimer) tickTimer = setInterval(function () { if (engine) engine.tick(); }, 100);
     }
     if (ctx.state === "suspended") ctx.resume();
     return ctx;
+  }
+  function recreateAudio() {
+    const metroOn = typeof CP.isPlaying === "function" && CP.isPlaying();
+    const need = sounding.size > 0 || pinned.size > 0 || (state.latch && latched.size > 0);
+    if (metroOn && typeof CP.metroStop === "function") CP.metroStop();
+    else stopSoundOnly(true);
+    if (ctx) { try { ctx.close(); } catch (e) {} }
+    ctx = null;
+    engine = null;
+    ensureAudio();
+    if (need) resoundSustained();
+    if (metroOn && typeof CP.metroPlay === "function") CP.metroPlay();
+    if (typeof CP.onLatencyChange === "function") CP.onLatencyChange();
+    return ctx;
+  }
+  function setLatencyHint(v) {
+    if (v !== "interactive" && v !== "balanced" && v !== "playback") return;
+    const changed = state.latencyHint !== v;
+    state.latencyHint = v;
+    if (changed) persist();
+    if (ctx) recreateAudio();
+    else if (typeof CP.onLatencyChange === "function") CP.onLatencyChange();
   }
 
   function stopPad(id, immediate) {
@@ -2682,6 +2849,12 @@
     state.volume = v;
     if (engine) engine.setVolume(v);
   }
+  function setAutoLevel(on, amt) {
+    if (on != null) state.autoLevel = !!on;
+    if (typeof amt === "number") state.autoLevelAmt = Math.max(0, Math.min(1, amt));
+    persist();
+    if (engine && engine.setAutoLevel) engine.setAutoLevel(state.autoLevel, state.autoLevelAmt);
+  }
 
   function swaraPads() {
     const pads = [];
@@ -2741,10 +2914,10 @@
   }
   function scalePads() {
     const d = state.dia;
-    const built = CPScales.buildPads({ aro: d.aro, ava: d.ava, vadi: d.accents ? d.vadi : null, samvadi: d.accents ? d.samvadi : null, split: d.split, dir: d.dir, lowOct: d.lowOct, octs: d.octs, chord: d.chord, cap: true });
+    const built = CPScales.buildPads({ aro: d.aro, ava: d.ava, vadi: d.accents ? d.vadi : null, samvadi: d.accents ? d.samvadi : null, split: d.split, dir: d.dir, lowOct: d.lowOct, octs: d.octs, chord: d.chord, cap: true, overlap: d.overlap, shape: d.shape });
     const lab = diaLabelMode();
     const sset = CPScales.activeSet({ aro: d.aro, ava: d.ava, split: d.split, dir: d.dir });
-    const grid = CPScales.gridFor(built, sset.length, d.shape);
+    const grid = CPScales.gridFor(built, sset.length, d.shape, d.overlap);
     return built.map(function (p, i) {
       const rootPc = (state.root + p.pc) % 12;
       const midi = (state.octave + 1) * 12 + state.root + p.abs;
@@ -2841,6 +3014,7 @@
     box.classList.toggle("scale-grid", scaleL);
     box.classList.toggle("scale-ladder", scaleL && state.dia.shape === "ladder");
     box.classList.toggle("scale-wide", scaleL && pads.length > 0 && pads[0].grid.cols >= 7);
+    box.classList.toggle("scale-crowded", scaleL && pads.length > 0 && pads[0].grid.cols >= 9);
     box.classList.toggle("scale-chord", scaleL && state.dia.chord !== "note");
     box.classList.toggle("swara-grid", swara);
     box.setAttribute("aria-label", scaleL ? "Scale pads: " + state.dia.name : (swara ? "Swara grid" : "Chord pads"));
@@ -2855,12 +3029,12 @@
         const btn = document.createElement("button");
         btn.type = "button";
         const hl = d.split === "highlight" && pad.only;
-        btn.className = "pad scale band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.vadi ? " vadi" : "") + (pad.samvadi ? " samvadi" : "") + (hl ? " only-" + pad.only : "") + (pad.cap ? " cap" : "");
+        btn.className = "pad scale band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.vadi ? " vadi" : "") + (pad.samvadi ? " samvadi" : "") + (hl ? " only-" + pad.only : "") + (pad.cap ? " cap" : "") + (pad.overlap ? " overlap overlap-" + pad.overlap : "");
         btn.dataset.id = pad.id;
-        btn.setAttribute("aria-label", pad.title + (pad.vadi ? ", vadi" : "") + (pad.samvadi ? ", samvadi" : "") + (pad.tonic ? ", Sa" : ""));
+        btn.setAttribute("aria-label", pad.title + (pad.vadi ? ", vadi" : "") + (pad.samvadi ? ", samvadi" : "") + (pad.tonic ? ", Sa" : "") + (pad.overlap ? ", overlap" : ""));
         btn.style.gridColumn = pad.grid.span ? "1 / -1" : String(pad.grid.col);
         btn.style.gridRow = String(pad.grid.row);
-        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
+        btn.innerHTML = '<span class="face"></span><span class="ov-tint"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
         if (pad.lab === "sargam") renderSargam(btn.querySelector(".name"), pad);
         else btn.querySelector(".name").textContent = pad.name;
         btn.querySelector(".sub").textContent = pad.sub;
@@ -3123,7 +3297,7 @@
     // A plain tap on a pinned pad does nothing; a short tap on a merely-latched pad still unlatches.
     if (alreadyPinned || alreadyLatched) {
       ptr.pinHold = true;
-      startPinHold(ptr);
+      startPinHold(ptr); // red pads can always be undone, even in Latch off
       highlightPads();
       return;
     }
@@ -3140,7 +3314,7 @@
     playPad(pad);
     highlightPads();
     padHaptic(pad);
-    startPinHold(ptr);
+    if (state.latchMode === "hold") startPinHold(ptr); // Latch off: pure momentary, no new permalatch
   }
 
   // Portamento: while this finger alone owns its voice, the pitch is the anchor pad's note leaned
@@ -3323,8 +3497,12 @@
     refreshMenuBar();
     refreshSaEnds();
     const latch = document.getElementById("latch");
-    latch.setAttribute("aria-pressed", state.latch ? "true" : "false");
-    latch.textContent = state.latch ? "On" : "Off";
+    const lm = state.latchMode;
+    latch.dataset.mode = lm;
+    latch.setAttribute("aria-pressed", lm === "on" ? "true" : (lm === "hold" ? "mixed" : "false"));
+    latch.setAttribute("aria-label", lm === "on" ? "Latch on" : (lm === "hold" ? "Latch hold" : "Latch off"));
+    latch.textContent = lm === "on" ? "On" : (lm === "hold" ? "Hold" : "Off");
+    latch.title = lm === "on" ? "Latch on: tap a pad to keep it ringing. Tap again to release. Hold still to lock it red." : (lm === "hold" ? "Latch hold: notes stop when you lift, unless you hold still until the pad turns red." : "Latch off: notes always stop when you lift. A red pad can still be released by a tap-hold.");
     // Keep layout chips in sync with tuning (rebuild if the options are wrong).
     const layoutEl = document.getElementById("layout-chips");
     const first = layoutEl.querySelector("button");
@@ -3531,23 +3709,7 @@
     refreshChips();
     retriggerSounding();
   });
-  document.getElementById("latch").addEventListener("click", function () {
-    state.latch = !state.latch;
-    CPKit.haptics.play(state.latch ? "quickrise" : "quickfall", 0.7);
-    if (!state.latch) {
-      Array.from(latched).forEach(function (id) {
-        if (pinned.has(id)) return;
-        if (!held.has(id)) stopPad(id, false);
-      });
-      Array.from(latched).forEach(function (id) { if (!pinned.has(id)) latched.delete(id); });
-    } else {
-      held.forEach(function (id) { latched.add(id); });
-      pinned.forEach(function (id) { latched.add(id); });
-    }
-    persist();
-    refreshChips();
-    highlightPads();
-  });
+  document.getElementById("latch").addEventListener("click", function () { cycleLatchMode(); });
   // ---- Theme -------------------------------------------------------------
   function systemTheme() {
     if (window.__nativeTheme) return window.__nativeTheme;
@@ -3754,7 +3916,7 @@
     const swara = state.tuning === "ji" && state.layout === "swara";
     const lay = state.layout === "scale" ? state.dia.name : state.tuning === "et" ? (state.layout === "diatonic" ? SCALES[state.scale].label : "All roots") : (swara ? "Swara grid" : "JI chords");
     const hz = etHz(state.root, state.octave);
-    t.textContent = (state.tuning === "et" ? "12-TET" : (state.jiEt ? "JI/12-TET" : "JI")) + " · " + (state.tuning === "et" ? "Key " : "Sa ") + dispPc(state.root) + state.octave + " (" + hz.toFixed(1) + " Hz) · " + lay + (state.latch ? " · Latch" : "") + (pinned.size ? " · " + pinned.size + " pinned" : "");
+    t.textContent = (state.tuning === "et" ? "12-TET" : (state.jiEt ? "JI/12-TET" : "JI")) + " · " + (state.tuning === "et" ? "Key " : "Sa ") + dispPc(state.root) + state.octave + " (" + hz.toFixed(1) + " Hz) · " + lay + (state.latchMode === "on" ? " · Latch on" : (state.latchMode === "hold" ? " · Latch hold" : "")) + (pinned.size ? " · " + pinned.size + " pinned" : "");
   }
   // ---- Scale bar: the Diatonic layout's name, Sa, and (in "separate" mode) the aroha / avaroha switch ----
   function refreshScaleBar() {
@@ -3842,6 +4004,8 @@
   Object.assign(window.CP, {
     state: state, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
+    setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
+    setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
     stopSoundOnly: stopSoundOnly, resoundLatched: resoundLatched, renderPads: renderPads, refreshChips: refreshChips,
     notifyPlayback: notifyPlayback, haltPlayback: haltPlayback, togglePin: togglePin,
     octEnds: function () { return { low: { on: octEnds.low.on, level: octEnds.low.level }, high: { on: octEnds.high.on, level: octEnds.high.level } }; },
@@ -3859,14 +4023,15 @@
     applySnapshotFull: function (snap) {
       if (!snap || !snap.state) return;
       stopSoundOnly(false); latched.clear(); pinned.clear();
-      Object.keys(snap.state).forEach(function (k) { if (k in state && k !== "theme") state[k] = snap.state[k]; });
+      Object.keys(snap.state).forEach(function (k) { if (k in state && k !== "theme" && k !== "latchMode") state[k] = snap.state[k]; });
+      if (snap.state.latchMode) state.latchMode = latchModeOf(snap.state);
       ["et", "ji_chords", "ji_swara", "scale"].forEach(function (k) { if (snap.modes && snap.modes[k]) modes[k] = JSON.parse(JSON.stringify(snap.modes[k])); });
       if (snap.lastJiLayout) lastJiLayout = snap.lastJiLayout;
       if (snap.state.dia) state.dia = sanitizeDia(snap.state.dia);
       if (snap.patch) { patch = ChordPadsAudio.mergePatch(snap.patch); if (engine) engine.setPatch(patch); }
       normalizeLayout();
       applySnapshot(modeKey(), false);
-      if (engine) { engine.setVolume(state.volume); engine.setMetroVolume(state.metroVolume); }
+      if (engine) { engine.setVolume(state.volume); engine.setMetroVolume(state.metroVolume); if (engine.setAutoLevel) engine.setAutoLevel(state.autoLevel !== false, state.autoLevelAmt); }
       document.getElementById("volume").value = String(Math.round(state.volume * 100)); volFader.refresh();
       refreshGlide(); buildMenu(); buildLayoutChips(); refreshChips(); renderPads();
       persist();
@@ -4165,6 +4330,7 @@
     const w = h("div", cls || "wrap-chips");
     items.forEach(function (it) {
       const b = h("button", "chip", it[1]); b.type = "button";
+      b.dataset.value = String(it[0]);
       b.setAttribute("aria-pressed", String(String(cur) === String(it[0])));
       b.addEventListener("click", function () { H.play("tick", 0.5); fn(it[0], b); });
       w.appendChild(b);
@@ -4643,6 +4809,28 @@
     const eng = CP.getEngine();
     const cap = eng ? eng.oscPerVoice() : null;
     cv.appendChild(h("div", "sub-l", "Oscillators per note: " + (cap || "—") + ". Polyphony cap scales down automatically for heavy patches so the Pixel stays smooth."));
+    // MASTER: pad-bus auto gain (before the master volume fader on the main screen)
+    const cm = card(body, "MASTER");
+    const ar = h("div", "row"); ar.appendChild(h("span", "sub-l", "Auto level"));
+    chipRow(ar, [[true, "On"], [false, "Off"]], CP.state.autoLevel !== false, function (v) {
+      const on = v === true || v === "true";
+      CP.setAutoLevel(on, CP.state.autoLevelAmt);
+      H.play("tick", 0.5);
+      buildSynth();
+    });
+    cm.appendChild(ar);
+    const amtRow = h("div", "row"); amtRow.appendChild(h("div", "label", "Amount"));
+    const amt = h("input", "grow"); amt.type = "range"; amt.min = 0; amt.max = 100; amt.step = 1;
+    amt.setAttribute("aria-label", "Amount");
+    amt.disabled = CP.state.autoLevel === false;
+    amt.value = String(Math.round((CP.state.autoLevelAmt == null ? 1 : CP.state.autoLevelAmt) * 100));
+    const amtVal = h("span", "sub-l"); amtVal.style.minWidth = "3em"; amtVal.textContent = amt.value + "%";
+    amt.addEventListener("input", function () {
+      amtVal.textContent = amt.value + "%";
+      CP.setAutoLevel(CP.state.autoLevel !== false, +amt.value / 100);
+    });
+    amtRow.appendChild(amt); amtRow.appendChild(amtVal); cm.appendChild(amtRow); K.decorateFader(amt);
+    cm.appendChild(h("div", "sub-l", "As more notes sound, the pad bus turns down a little so chords stay even. 100% is the usual 1/√n drop; 0% leaves the level alone. The change is always glided."));
   }
 
   // ---- Drone for one-button Play --------------------------------------------------------------
@@ -4825,10 +5013,23 @@
     // Settings
     const cs = card(body, "Settings");
     const row = function (label) { const r = h("div", "row"); r.appendChild(h("span", "sub-l", label)); cs.appendChild(r); return r; };
+    try { if (CP.ensureAudio && !CP.getCtx()) CP.ensureAudio(); } catch (e) {}
+    chipRow(row("Audio latency"), [["interactive", "Lowest"], ["balanced", "Balanced"], ["playback", "Safe"]], CP.state.latencyHint || "interactive", function (v) {
+      if (CP.setLatencyHint) CP.setLatencyHint(v); else { CP.state.latencyHint = v; CP.persist(); }
+      try { CP.ensureAudio(); } catch (e) {}
+      H.play("click", 0.6);
+      renderSetups();
+    });
+    const latMs = CP.latencyMs ? CP.latencyMs() : null;
+    const latLine = h("div", "sub-l");
+    latLine.id = "latency-readout";
+    latLine.textContent = latMs == null ? "Measured latency appears once audio starts (base + output)." : "Measured " + latMs + " ms  (base + output)";
+    cs.appendChild(latLine);
+    cs.appendChild(h("div", "sub-l", "Lowest is the most responsive. Balanced and Safe use larger buffers if a device crackles or drops notes."));
     chipRow(row("Haptics"), [["off", "Off"], ["subtle", "Subtle"], ["full", "Full"]], CP.state.haptics, function (v) { CP.state.haptics = v; H.mode = v; CP.persist(); H.play("click", 0.8, { force: true }); renderSetups(); });
     chipRow(row("Top menu"), [["auto", "Auto (slim on swara grid)"], ["compact", "Always slim"], ["full", "Always full"]], CP.state.menuMode, function (v) { CP.state.menuMode = v; CP.persist(); CP.applyMenuMode(); renderSetups(); });
     chipRow(row("Hold to lock"), [[1000, "1 s"], [1400, "1.4"], [1800, "1.8 s"], [2500, "2.5"], [3200, "3.2"], [4000, "4 s"]], CP.state.holdMs, function (v) { CP.state.holdMs = +v; CP.persist(); H.play("click", 0.6); renderSetups(); });
-    cs.appendChild(h("div", "sub-l", "Hold a finger still on any pad: it heats to red and locks (permalatch, stays on even with Latch off). Hold a red pad again to release it; a plain tap does nothing. Latch on + plain tap is the ordinary, non-red latch."));
+    cs.appendChild(h("div", "sub-l", "Latch is a three-way control: Latch off (pure momentary — no new red lock), Latch hold (notes stop on lift, but a still tap-hold heats to a red permalatch), Latch on (tap to keep a note ringing). A red pad is always releasable by another tap-hold, even in Latch off, so nothing gets stuck. Latch on + a plain tap is the ordinary, non-red latch."));
     chipRow(row("Swara grid"), [["4x8", "4×8 big"], ["focus", "Focus 1½ oct"], ["octrows", "Octave rows"]], CP.state.swaraShape, function (v) { CP.state.swaraShape = v; CP.persist(); CP.renderPads(); CP.applyMenuMode(); renderSetups(); });
     const sup = H.querySupport();
     cs.appendChild(h("div", "sub-l", sup ? "Haptic engine: " + (sup.composition ? "composition primitives (" + (sup.supported || []).join(", ") + ")" : (sup.amplitude ? "amplitude one-shots" : "basic")) : "Haptic engine: browser vibrate (no native bridge)"));
@@ -5008,7 +5209,7 @@
 })();
 </script>
 
-<script>// Chord Pads 1.4: Raag / scale sheet (smart search, parameter panel). Depends on CP (main.js), CPScales, window.CP_RAAGS.
+<script>// Chord Pads 1.4.1: Raag / scale sheet (smart search, parameter panel). Depends on CP (main.js), CPScales, window.CP_RAAGS.
 (function () {
   "use strict";
   const K = window.CPKit, H = K.haptics, S = window.CPScales;
@@ -5165,6 +5366,10 @@
     const c3 = section(rest, "Layout");
     const r1 = h("div", "sx-row"); r1.appendChild(h("div", "sx-l", "Arrangement"));
     seg(r1, [["rows", "Octave rows"], ["ladder", "Ladder"]], d.shape, function (v) { CP.setDia({ shape: v }); refreshRest(); }, "Arrangement"); c3.appendChild(r1);
+    const rOv = h("div", "sx-row"); rOv.appendChild(h("div", "sx-l", "Row overlap"));
+    const ov = d.overlap === 0 || d.overlap === 1 || d.overlap === 2 ? d.overlap : 1;
+    seg(rOv, [[0, "Off"], [1, "1 note"], [2, "2 notes"]], ov, function (v) { CP.setDia({ overlap: +v }); refreshRest(); }, "Row overlap"); c3.appendChild(rOv);
+    c3.appendChild(h("p", "sx-s", "Each row repeats a note or two from the neighbouring rows at both ends, so a slur does not have to jump to the next row."));
     const r2 = h("div", "sx-row"); r2.appendChild(h("div", "sx-l", "Starts at"));
     seg(r2, [[-1, "Mandra"], [0, "Madhya"], [1, "Taar"]], d.lowOct, function (v) { CP.setDia({ lowOct: v }); refreshRest(); }, "Lowest octave"); c3.appendChild(r2);
     const r3 = h("div", "sx-row"); r3.appendChild(h("div", "sx-l", "Octaves"));
