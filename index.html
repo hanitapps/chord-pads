@@ -79,6 +79,14 @@
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto;
   }
+  .hdr-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  /* Harmony LED: thin bright dot, green (consonant) -> amber -> red (rough); dark when fewer than two notes sound. */
+  #harm-led { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; position: relative; pointer-events: none;
+    background-color: var(--led-off); box-shadow: inset 0 1px 2px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 var(--groove-lo);
+    transition: background-color .22s ease-out, box-shadow .22s ease-out; }
+  #harm-led::after { content: ""; position: absolute; left: 2px; top: 1.5px; width: 4px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(.4px); transition: opacity .22s; }
+  #harm-led.off::after { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #harm-led { transition: none; } }
   .hdr-r { display: flex; align-items: center; gap: 10px; }
   .web-ver { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.05em; margin: 0; text-shadow: 0 1px 0 var(--groove-lo); }
@@ -122,6 +130,23 @@
     animation: mbface .12s ease-out;
   }
   @keyframes mbface { 0% { filter: blur(3.5px); opacity: .55; transform: scaleX(1.07); } 100% { filter: blur(0); opacity: 1; transform: none; } }
+  /* Intonation button: frost builds under a hold; hybrid = diagonal split (JI colour above, 12-TET blue below), labels masked along the diagonal. */
+  button.chip.freezing { touch-action: none; }
+  button.chip.freezing::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3;
+    opacity: calc(var(--frost, 0) * .92);
+    background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.95), rgba(196,234,255,.6) 55%, rgba(120,190,255,.4)),
+      repeating-linear-gradient(60deg, rgba(255,255,255,.55) 0 1px, transparent 1px 6px), repeating-linear-gradient(-30deg, rgba(255,255,255,.35) 0 1px, transparent 1px 9px);
+    box-shadow: inset 0 0 calc(var(--frost, 0) * 14px) rgba(190,230,255,1), 0 0 calc(var(--frost, 0) * 12px) rgba(140,205,255,.85); }
+  button.chip.hybrid { color: var(--lit-text); min-width: 5.6em; overflow: hidden; text-align: center; }
+  button.chip.hybrid .hb-blue { position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    background: linear-gradient(180deg, rgba(255,255,255,.35) 0, rgba(255,255,255,0) 50%), linear-gradient(180deg, #5cb8ff, #1f6fe0);
+    box-shadow: inset 0 -1px 2px rgba(0,30,90,.4); }
+  button.chip.hybrid .hb-blue::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), rgba(255,255,255,.95) 50%, transparent calc(50% + 1px)); }
+  button.chip.hybrid .hb-t, button.chip.hybrid .hb-b { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 1; display: flex; align-items: center; pointer-events: none; font-weight: 700; letter-spacing: .02em; }
+  button.chip.hybrid .hb-t { justify-content: flex-start; padding-left: 10px; align-items: flex-start; padding-top: 5px; clip-path: polygon(0 0, 100% 0, 0 100%); color: var(--lit-text); }
+  button.chip.hybrid .hb-b { justify-content: flex-end; padding-right: 8px; align-items: flex-end; padding-bottom: 5px; clip-path: polygon(100% 0, 100% 100%, 0 100%); color: #fff; text-shadow: 0 1px 1px rgba(0,30,90,.6); font-size: .86em; }
+  button.chip.hybrid { min-height: 44px; }
   /* LED toggles (On/Off) */
   button.chip.led { padding-left: 26px; min-width: 66px; }
   button.chip.led::after {
@@ -164,6 +189,19 @@
   .knob { flex: 0 0 auto; width: 56px; height: 56px; touch-action: none; outline: none; cursor: ns-resize; border-radius: 50%; }
   .knob svg { width: 100%; height: 100%; display: block; overflow: visible; }
   .knob:focus-visible { box-shadow: 0 0 0 2px var(--led); }
+  /* Flip switch: two labelled positions, a bright thumb that slides (motion blur on the thumb only). */
+  button.flip { position: relative; display: inline-flex; align-items: center; flex: 0 0 auto; height: 28px; padding: 0; border: 0; border-radius: 14px; font: inherit; cursor: pointer;
+    color: var(--muted); background: var(--groove); box-shadow: inset 0 2px 4px rgba(0,0,0,.4), 0 1px 0 var(--groove-lo); isolation: isolate; touch-action: manipulation; }
+  button.flip .fl { position: relative; z-index: 1; width: 52px; text-align: center; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; transition: color .12s; }
+  button.flip .thumb { position: absolute; z-index: 0; left: 2px; top: 2px; width: 50px; height: 24px; border-radius: 12px;
+    background: linear-gradient(180deg, var(--lit-top), var(--lit-bot)); box-shadow: 0 0 10px var(--led-glow), inset 0 1px 0 rgba(255,255,255,.55);
+    transition: transform .16s cubic-bezier(.3,1.4,.5,1), filter .16s; }
+  button.flip .fl.a { color: var(--lit-text); }
+  button.flip.porta .fl.a { color: var(--muted); } button.flip.porta .fl.b { color: var(--lit-text); }
+  button.flip.porta .thumb { transform: translateX(52px); }
+  button.flip:active .thumb { filter: blur(.6px) brightness(1.1); }
+  button.flip:focus-visible { outline: 2px solid var(--led); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { button.flip .thumb { transition: none; } }
   .glide-val { flex: 0 0 3.6em; text-align: right; font-size: 0.82rem; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
   .knob.off { opacity: .45; }
 
@@ -356,11 +394,17 @@
   .clock { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; text-shadow: 0 0 10px var(--led-glow); }
   .wrap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-  /* pinned pads: gold LED jewel + filling ring on the long-press */
-  .pad .pin-ring, .pad .pin-led { position: absolute; pointer-events: none; }
+  /* Tap-hold: the pad heats neutral -> amber -> red under the finger, then locks solid red (permalatch). */
+  .pad .pin-ring, .pad .pin-led, .pad .heat { position: absolute; pointer-events: none; }
+  .pad .heat { inset: 0; border-radius: inherit; z-index: -1; opacity: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,.4) 0, rgba(255,255,255,0) 52%), linear-gradient(180deg, hsl(var(--heat-h, 46) var(--heat-s, 8%) 60%), hsl(var(--heat-h, 46) var(--heat-s, 8%) 44%));
+    box-shadow: 0 0 calc(var(--heat, 0) * 20px) hsla(var(--heat-h, 46), 100%, 55%, .75); }
+  .pad.pinning .heat { opacity: calc(var(--heat, 0) * .92); }
+  .pad.pinning.cooling .heat { opacity: calc(var(--heat, 0) * .92);
+    background: linear-gradient(180deg, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 52%), linear-gradient(180deg, var(--lit-top), var(--lit-bot)); box-shadow: 0 0 14px 0 var(--led-glow); }
   .pad .pin-ring {
     inset: -4px; border-radius: inherit; z-index: 2; opacity: 0; padding: 3.5px;
-    background: conic-gradient(from -90deg, #f0c040 var(--pin-p, 0%), rgba(240,192,64,.15) 0);
+    background: conic-gradient(from -90deg, hsl(var(--heat-h, 46) 100% 55%) var(--pin-p, 0%), rgba(255,255,255,.14) 0);
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -369,13 +413,18 @@
   .pad.pinning .pin-ring { opacity: 1; }
   .pad .pin-led {
     top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; z-index: 3; opacity: 0;
-    background: radial-gradient(circle at 35% 30%, #fff 0, #f0c040 42%, #c98418 100%);
-    box-shadow: 0 0 8px 2px rgba(240,192,64,.75), 0 0 0 1px rgba(0,0,0,.35);
+    background: radial-gradient(circle at 35% 30%, #fff 0, #ff9a8e 40%, #c4160b 100%);
+    box-shadow: 0 0 8px 2px rgba(255,70,50,.8), 0 0 0 1px rgba(0,0,0,.4);
   }
   .pad.pinned .pin-led { opacity: 1; }
+  /* permalatched = solid red in dark and light themes */
   .pad.pinned .glow { opacity: 1; filter: blur(0); transition: opacity .04s linear, filter .06s linear;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 16px 0 rgba(240,192,64,.55), 0 0 0 1px rgba(120,80,10,.5); }
-  .pad.pinned { color: var(--lit-text); }
+    background: linear-gradient(180deg, rgba(255,255,255,.38) 0, rgba(255,255,255,0) 52%), linear-gradient(180deg, #ff5d4d, #d3180e);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 16px 0 rgba(255,60,45,.6), 0 0 0 1px rgba(110,10,5,.65); }
+  .pad.pinned { color: #fff; text-shadow: 0 1px 1px rgba(90,0,0,.55); }
+  @keyframes pinflash { 0% { filter: brightness(2.6) saturate(1.3) blur(0); } 100% { filter: brightness(1) blur(0); } }
+  .pad.flash .glow { animation: pinflash .3s ease-out; }
+  @media (prefers-reduced-motion: reduce) { .pad.flash .glow { animation: none; } }
 
   /* Low / High Sa (octave-root) mini controls */
   #sa-ends { display: flex; flex-direction: row; align-items: stretch; justify-content: center; gap: 10px; flex: 0 0 auto; padding: 0 2px 2px; }
@@ -425,7 +474,7 @@
 <body>
   <div class="col-ui">
     <header>
-      <h1>Chord Pads</h1>
+      <div class="hdr-l"><h1>Chord Pads</h1><span id="harm-led" class="off" role="img" aria-label="Harmony meter: idle" title="Harmony: play two or more notes"></span></div>
       <div class="hdr-r">
         <button class="chip tiny play" type="button" id="play-btn" aria-label="Play drone and metronome" aria-pressed="false">&#9654;</button>
         <button class="chip tiny" type="button" id="open-metro">Metro</button>
@@ -512,6 +561,7 @@
     <div class="card"><div class="card-t">Glide</div>
       <div class="row" id="glide-row">
         <button class="chip led" type="button" id="glide-toggle" aria-pressed="true">On</button>
+        <button class="flip" type="button" id="glide-mode" role="switch" aria-checked="false" aria-label="Portamento"><span class="fl a">Gliss</span><span class="fl b">Porta</span><i class="thumb"></i></button>
         <div class="grow"></div>
         <div class="knob" id="glide-knob" role="slider" tabindex="0" aria-label="Glide time"></div>
         <div class="glide-val" id="glide-val">90 ms</div>
@@ -771,6 +821,50 @@
 </script>
 
 <script>
+// Harmony meter maths: Plomp-Levelt / Sethares roughness over the partials of every sounding note.
+// Pure functions so they can be unit-tested in node. Exposed as window.CPConsonance.
+(function (root) {
+  const PARTIALS = 6, DECAY = 0.88;
+  const R_LO = 0.005, R_HI = 0.030;      // roughness (normalised) mapped to consonance 1 .. 0
+  // notes: [{hz, amp}] -> average pairwise roughness of the partials of *different* notes (0 = none).
+  function roughness(notes) {
+    const P = [];
+    for (let i = 0; i < notes.length; i++) {
+      const hz = notes[i].hz, amp = notes[i].amp == null ? 1 : notes[i].amp;
+      if (!(hz > 0)) continue;
+      for (let k = 1; k <= PARTIALS; k++) P.push({ f: hz * k, a: amp * Math.pow(DECAY, k - 1), n: i });
+    }
+    let D = 0, A = 0;
+    for (let i = 0; i < P.length; i++) {
+      for (let j = i + 1; j < P.length; j++) {
+        if (P[i].n === P[j].n) continue;
+        const fa = P[i].f, fb = P[j].f;
+        const s = 0.24 / (0.021 * Math.min(fa, fb) + 19);
+        const df = Math.abs(fa - fb);
+        const w = P[i].a * P[j].a;
+        D += w * (Math.exp(-3.5 * s * df) - Math.exp(-5.75 * s * df));
+        A += w;
+      }
+    }
+    return A > 0 ? D / A : 0;
+  }
+  function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+  // 1 = fully consonant (green), 0 = harsh (red). Returns null with fewer than two notes.
+  function consonance(notes) {
+    const n = notes.filter(function (x) { return x && x.hz > 0; });
+    if (n.length < 2) return null;
+    return 1 - smooth((roughness(n) - R_LO) / (R_HI - R_LO));
+  }
+  // red (0) -> amber (~0.5) -> green (1), as an hsl() string.
+  function color(c) {
+    const hue = Math.round(4 + 116 * Math.max(0, Math.min(1, c)));
+    return { hue: hue, css: "hsl(" + hue + ",95%,52%)", glow: "hsla(" + hue + ",100%,55%,.75)" };
+  }
+  const api = { roughness: roughness, consonance: consonance, color: color };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.CPConsonance = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
   // ---------------------------------------------------------------------------
   // Audio engine v1.3: subtractive synth voices + clean master chain.
   //   voice: osc1 (+unison) + osc2 (+unison) + sub + noise -> [filter 12/24 dB]
@@ -1097,6 +1191,35 @@
         return chord;
       }
 
+      // Portamento: nudge a live chord's voices toward `notes` (paired by pitch, like glideChord) with a
+      // short exponential lag `tau`, starting from wherever each voice is right now. Cheap enough to
+      // call on every pointermove; never retriggers, never touches the envelope.
+      function bendChord(chord, notes, tau) {
+        const t = ctx.currentTime;
+        const old = chord.voices.filter(function (v) { return v.state === "on"; }).sort(function (a, b) { return a.hz - b.hz; });
+        const tgt = notes.slice().sort(function (a, b) { return a.hz - b.hz; });
+        const pairs = Math.min(old.length, tgt.length), lag = Math.max(0.004, tau);
+        for (let i = 0; i < pairs; i++) {
+          const v = old[i], n = tgt[i];
+          if (Math.abs(Math.log2(n.hz / v.hz)) < 0.0004) continue;          // < 0.5 cent: nothing to do
+          const f0 = currentHz(v, t);
+          v.oscs.forEach(function (o) {
+            const cur = f0 * o.ratio;               // from our own pitch model: AudioParam.value is not reliable mid-automation
+            o.osc.frequency.cancelScheduledValues(t);
+            o.osc.frequency.setValueAtTime(cur, t);
+            o.osc.frequency.setTargetAtTime(n.hz * o.ratio, t, lag / 3);
+          });
+          if (v.filters.length) {
+            const fc1 = cutoffFor(n.hz, v.vel);
+            v.filters.forEach(function (bq) { const c = v.fc; bq.frequency.cancelScheduledValues(t); bq.frequency.setValueAtTime(c, t); bq.frequency.setTargetAtTime(fc1, t, lag / 3); });
+            v.fc = fc1;
+          }
+          v.ramp = { t0: t, t1: t + lag, f0: f0, f1: n.hz };
+          v.hz = n.hz;
+        }
+        return chord;
+      }
+
       // Add/remove/resize notes on a live chord by stable note id, with fades.
       // Used by the Low/High Sa (octave-root) toggles so a sounding pad is not retriggered.
       function reshapeChord(chord, notes, fadeSec) {
@@ -1135,7 +1258,7 @@
         get MAX_ACTIVE() { return maxActive(); }, MAX_LIVE: MAX_LIVE,
 
 
-        startChord: startChord, releaseChord: releaseChord, glideChord: glideChord, reshapeChord: reshapeChord, tick: tick,
+        startChord: startChord, releaseChord: releaseChord, glideChord: glideChord, bendChord: bendChord, reshapeChord: reshapeChord, tick: tick,
         setVolume: function (v) { master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
         setMetroVolume: function (v) { metroIn.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
         setPatch: function (p) { patch = mergePatch(p); applyLfo(); },
@@ -1420,7 +1543,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.3.2";
+  const WEB_VERSION = "1.3.3";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -1543,6 +1666,9 @@
     latch: false,
     glide: true,
     glideMs: DEFAULT_GLIDE_MS,
+    jiEt: false,             // hybrid: just-intonation layout, 12-TET pitches (tap-hold the Just intonation button)
+    holdMs: 1800,            // tap-hold window: a finger held still this long permalatches the pad (1000-4000)
+    glideMode: "gliss",      // gliss: hop pad to pad (slurred)  |  porta: pitch follows the finger continuously
     theme: "auto",           // auto | dark | light
     a4: 440,                 // reference pitch
     saFine: 0,               // cents offset applied to every pitch (Sa transposer)
@@ -1554,7 +1680,7 @@
     metroHaptic: false,
     metroVolume: 0.7,
   };
-  const PREF_KEYS = ["a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume"];
+  const PREF_KEYS = ["jiEt", "holdMs", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume"];
   let patch = ChordPadsAudio.mergePatch(null);
 
   // Per-mode snapshots. ET is one page; JI keeps chords and swara grid separate.
@@ -1615,6 +1741,7 @@
         volume: state.volume,
         glide: state.glide,
         glideMs: state.glideMs,
+        glideMode: state.glideMode,
         theme: state.theme,
         prefs: PREF_KEYS.reduce(function (o, k) { o[k] = state[k]; return o; }, {}),
         patch: patch,
@@ -1639,6 +1766,7 @@
       else if (data.waveform) patch.osc1.wave = data.waveform;
       if (data.theme === "auto" || data.theme === "dark" || data.theme === "light") state.theme = data.theme;
       if (typeof data.glide === "boolean") state.glide = data.glide;
+      if (data.glideMode === "gliss" || data.glideMode === "porta") state.glideMode = data.glideMode;
       if (typeof data.glideMs === "number") state.glideMs = Math.max(20, Math.min(400, data.glideMs));
       if (data.modes) {
         ["et", "ji_chords", "ji_swara"].forEach(function (k) {
@@ -1726,6 +1854,7 @@
     renderPads();
   }
 
+  let deadBottomPx = 0;
   function applyDeadZone() {
     const ten = Math.round(window.innerHeight * 0.10);
     const sys = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--system-inset-bottom")) || 0;
@@ -1738,6 +1867,8 @@
     probe.remove();
     const px = Math.max(ten, sys, safe);
     document.documentElement.style.setProperty("--dead-bottom", px + "px");
+    deadBottomPx = px;
+    invalidatePadCache();
   }
   window.applyChordPadsDeadZone = applyDeadZone;
   window.addEventListener("resize", applyDeadZone);
@@ -1774,6 +1905,7 @@
   function stopSoundOnly(immediate) {
     Array.from(sounding.keys()).forEach(function (id) { stopPad(id, immediate); });
     held.clear();
+    pointers.forEach(function (p) { clearPinHold(p); });
     pointers.clear();
     highlightPads();
   }
@@ -1787,11 +1919,17 @@
     notifyPlayback();
   }
 
+  // Hybrid mode: keep the just-intonation layout and labels, but tune every ratio to its nearest
+  // 12-TET semitone (cents / 100, rounded), still relative to the chosen Sa.
+  function jiHz(sa, ratio) {
+    if (!state.jiEt) return sa * ratio;
+    return sa * Math.pow(2, Math.round(12 * Math.log2(ratio)) / 12);
+  }
   function chordNotes(pad) {
     const notes = [];
     if (pad.kind === "swara") {
       const sa = etHz(state.root, state.octave);
-      notes.push({ id: "sw", hz: sa * pad.ratio, label: pad.title, amp: 1 });
+      notes.push({ id: "sw", hz: jiHz(sa, pad.ratio), label: pad.title, amp: 1 });
       return notes;
     }
     if (state.tuning === "ji") {
@@ -1804,7 +1942,7 @@
         if (isHigh && !octEnds.high.on) return;
         notes.push({
           id: "r:" + r[0] + "/" + r[1],
-          hz: sa * (r[0] / r[1]),
+          hz: jiHz(sa, r[0] / r[1]),
           label: r[0] + "/" + r[1],
           amp: isSa ? 1 : (isLow ? octEnds.low.level : (isHigh ? octEnds.high.level : 0.78)),
         });
@@ -1841,9 +1979,17 @@
     engine.tick();
     // Polyphony cap: steal the oldest pad(s) rather than let the sum grow unbounded.
     let stole = false;
+    // Order of sacrifice: pads nobody is touching (latched leftovers, oldest first), then the
+    // oldest finger-held pad, and only then a pinned pad. A finger's note is never the first to go.
     while (engine.activeCount() + notes.length > engine.MAX_ACTIVE && sounding.size) {
-      let oldest = null;
-      sounding.forEach(function (_rec, id) { if (oldest == null && !pinned.has(id)) oldest = id; });
+      let oldest = null, oldestHeld = null, oldestPinned = null;
+      sounding.forEach(function (_rec, id) {
+        if (pinned.has(id)) { if (oldestPinned == null) oldestPinned = id; }
+        else if (held.has(id)) { if (oldestHeld == null) oldestHeld = id; }
+        else if (oldest == null) oldest = id;
+      });
+      if (oldest == null) oldest = oldestHeld;
+      if (oldest == null) oldest = oldestPinned;
       if (oldest == null) oldest = sounding.keys().next().value;
       latched.delete(oldest);
       pinned.delete(oldest);
@@ -1859,7 +2005,8 @@
   function glidePad(from, to) {
     const rec = sounding.get(from.id);
     if (!rec) return false;
-    engine.glideChord(rec.chord, chordNotes(to), state.glideMs / 1000);
+    // Porta: the voice keeps following the finger (see bendPtr); only the bookkeeping moves.
+    if (state.glideMode !== "porta") engine.glideChord(rec.chord, chordNotes(to), state.glideMs / 1000);
     sounding.delete(from.id);
     rec.pad = to;
     sounding.set(to.id, rec);
@@ -1876,11 +2023,12 @@
   }
 
   function playPad(pad) {
-    // Chord / drone pads stay exclusive (one voicing at a time).
+    // Chord / drone pads replace each other (latched leftovers go), but a chord another
+    // finger is still holding is never cut: two fingers, two chords.
     // The swara grid is polyphonic so multi-touch and multi-latch work.
     if (pad.kind !== "swara") {
       Array.from(sounding.keys()).forEach(function (id) {
-        if (id !== pad.id && !pinned.has(id)) {
+        if (id !== pad.id && !pinned.has(id) && !held.has(id)) {
           stopPad(id, false);
           latched.delete(id);
         }
@@ -1920,14 +2068,47 @@
     });
   }
 
+  // Only touch pads whose state actually changed (every class flip restyles a blurred, glowing pad).
   function highlightPads() {
     document.querySelectorAll(".pad").forEach(function (el) {
       const id = el.dataset.id;
-      el.classList.toggle("latched", state.latch && latched.has(id) && !pinned.has(id));
-      el.classList.toggle("pinned", pinned.has(id));
-      el.classList.toggle("held", held.has(id) && sounding.has(id) && !pinned.has(id));
+      const lat = state.latch && latched.has(id) && !pinned.has(id);
+      const pin = pinned.has(id);
+      const hel = held.has(id) && sounding.has(id) && !pinned.has(id);
+      const key = (lat ? 1 : 0) | (pin ? 2 : 0) | (hel ? 4 : 0);
+      if (el._hl === key) return;
+      el._hl = key;
+      el.classList.toggle("latched", lat);
+      el.classList.toggle("pinned", pin);
+      el.classList.toggle("held", hel);
     });
+    updateHarmony();
     notifyPlayback();
+  }
+
+  // Harmony LED: green = consonant, red = rough, dark with fewer than two notes sounding.
+  let harmSig = "", harmVal = null;
+  function updateHarmony() {
+    const notes = [];
+    sounding.forEach(function (rec) {
+      rec.chord.voices.forEach(function (v) { if (v.state === "on") notes.push({ hz: v.hz, amp: v.amp || 1 }); });
+    });
+    const sig = notes.length < 2 ? "" : notes.map(function (n) { return n.hz.toFixed(2); }).sort().join("|");
+    if (sig === harmSig) return;
+    harmSig = sig;
+    harmVal = sig ? CPConsonance.consonance(notes) : null;
+    const led = document.getElementById("harm-led");
+    if (!led) return;
+    if (harmVal == null) {
+      led.classList.add("off"); led.style.backgroundColor = ""; led.style.boxShadow = "";
+      led.setAttribute("aria-label", "Harmony meter: idle"); led.title = "Harmony: play two or more notes";
+    } else {
+      const c = CPConsonance.color(harmVal);
+      led.classList.remove("off"); led.style.backgroundColor = c.css;
+      led.style.boxShadow = "0 0 9px 2px " + c.glow + ", inset 0 0 0 1px rgba(255,255,255,.35), 0 0 0 1px rgba(0,0,0,.4)";
+      const word = harmVal > 0.75 ? "harmonic" : (harmVal > 0.4 ? "mixed" : "dissonant");
+      led.setAttribute("aria-label", "Harmony meter: " + word); led.title = "Harmony: " + word + " (" + Math.round(harmVal * 100) + "%)";
+    }
   }
 
   function setVolume(v) {
@@ -2038,6 +2219,7 @@
   }
 
   function renderPads() {
+    invalidatePadCache();
     const box = document.getElementById("pads");
     const pads = padsForState();
     const swara = state.tuning === "ji" && state.layout === "swara";
@@ -2065,7 +2247,7 @@
         btn.setAttribute("aria-label", pad.title);
         btn.style.gridColumn = String((i % cols) + 1);
         btn.style.gridRow = String(rows - Math.floor(i / cols));
-        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
+        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
         renderSargam(btn.querySelector(".name"), pad);
         bindPad(btn, pad);
         box.appendChild(btn);
@@ -2080,7 +2262,7 @@
         btn.dataset.id = pad.id;
         btn.setAttribute("aria-label", pad.title);
         btn.style.gridColumn = String(pad.col);
-        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
+        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
         renderSargam(btn.querySelector(".name"), pad);
         bindPad(btn, pad);
         box.appendChild(btn);
@@ -2098,7 +2280,7 @@
         btn.className = "pad";
         btn.dataset.id = pad.id;
         btn.setAttribute("aria-label", pad.title);
-        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
+        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
         btn.querySelector(".name").textContent = pad.name;
         btn.querySelector(".sub").textContent = pad.sub;
         bindPad(btn, pad);
@@ -2124,10 +2306,27 @@
 
   // Nearest pad: distance to each pad's rectangle (0 inside). Gaps and borders resolve to
   // the closest pad; while sliding, a 6 px hysteresis keeps the current pad near borders.
-  function padAt(x, y, current) {
+  // Pad rectangles are measured once per gesture (and on any layout change), not on every
+  // pointermove of every finger: no forced layout inside the touch path.
+  let padCache = null;
+  function invalidatePadCache() { padCache = null; }
+  function getPadCache() {
+    if (!padCache) {
+      padCache = [];
+      document.querySelectorAll("#pads .pad").forEach(function (el) { padCache.push({ el: el, r: el.getBoundingClientRect() }); });
+    }
+    return padCache;
+  }
+  window.addEventListener("resize", invalidatePadCache);
+  window.addEventListener("orientationchange", invalidatePadCache);
+  if (window.ResizeObserver) new ResizeObserver(invalidatePadCache).observe(document.getElementById("pads"));
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", invalidatePadCache);
+
+  function padAt(x, y, current, hyst) {
     let best = null, bestD = Infinity, curD = Infinity;
-    document.querySelectorAll("#pads .pad").forEach(function (el) {
-      const r = el.getBoundingClientRect();
+    if (hyst == null) hyst = 6;
+    getPadCache().forEach(function (c) {
+      const el = c.el, r = c.r;
       const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom);
       let d = Math.hypot(dx, dy);
       if (d === 0) d = -1 + Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) / 1e4;
@@ -2135,7 +2334,7 @@
       if (current && el._pad && el._pad.id === current.id) curD = d;
     });
     if (!best || bestD > 28) return null;
-    if (current && curD <= Math.max(bestD, 0) + 6 && curD < 28) return current;
+    if (current && curD <= Math.max(bestD, 0) + hyst && curD < 28) return current;
     return best._pad;
   }
   function padUnderPoint(x, y) {
@@ -2159,6 +2358,7 @@
         latched.delete(from.id);
         stopPad(from.id, false);
       } else {
+        if (state.glideMode === "porta") ptr.bend = true;
         glidePad(from, to);
         latched.delete(from.id);
         latched.add(to.id);
@@ -2169,7 +2369,10 @@
       return;
     }
     const shared = otherPointerOn(from.id, pointerId);
-    if (state.glide && !shared && sounding.has(from.id) && !sounding.has(to.id)) {
+    // A pad the user pinned (or a leftover latch) is not this finger's note to slur away.
+    const owned = !pinned.has(from.id) && !latched.has(from.id);
+    if (state.glide && !shared && owned && sounding.has(from.id) && !sounding.has(to.id)) {
+      if (state.glideMode === "porta") ptr.bend = true;
       glidePad(from, to);
     } else {
       // Glide off (or the old pad is also held by another finger): plain re-trigger.
@@ -2181,40 +2384,65 @@
     syncHeld();
   }
 
-  const PIN_MS = 500;
+  // ---- Tap-hold = permalatch ----------------------------------------------------------------
+  // Hold a finger still on a pad for state.holdMs (default 1.8 s, 1-4 s in Settings), with latch on
+  // or off: the pad heats from neutral through amber to red, then locks red ("permalatch": the same
+  // state as the old pin; it survives latch being switched off). Another full tap-hold on a red pad
+  // releases it; a plain tap on a red pad does nothing. Regular latch (latch on, plain tap) is a
+  // separate, non-red state with ordinary tap-to-release. Sliding off the pad or lifting early
+  // cancels the heat, per finger.
+  function holdWindow() { return Math.max(1000, Math.min(4000, +state.holdMs || 1800)); }
   function padEl(pad) { return pad ? document.querySelector('#pads .pad[data-id="' + pad.id + '"]') : null; }
   function clearPinHold(ptr) {
     if (!ptr) return;
     if (ptr.pinTimer) { clearTimeout(ptr.pinTimer); ptr.pinTimer = 0; }
+    if (ptr.hapTimer) { clearTimeout(ptr.hapTimer); ptr.hapTimer = 0; }
     if (ptr.pinRaf) { cancelAnimationFrame(ptr.pinRaf); ptr.pinRaf = 0; }
     ptr.pinning = false;
-    const el = padEl(ptr.pad);
-    if (el) { el.classList.remove("pinning"); el.style.removeProperty("--pin-p"); }
+    const el = ptr.heatEl || padEl(ptr.pad);
+    if (el) {
+      el.classList.remove("pinning", "cooling");
+      ["--pin-p", "--heat", "--heat-h", "--heat-s"].forEach(function (k) { el.style.removeProperty(k); });
+    }
+    ptr.heatEl = null;
+  }
+  function paintHeat(el, pr, cool) {
+    const heat = cool ? 1 - pr : pr;
+    el.style.setProperty("--pin-p", (pr * 100).toFixed(1) + "%");
+    el.style.setProperty("--heat", pr.toFixed(3));
+    el.style.setProperty("--heat-h", String(Math.round(46 * (1 - pr))));
+    el.style.setProperty("--heat-s", Math.round(Math.min(100, 8 + pr * 190)) + "%");
   }
   function startPinHold(ptr) {
+    if (window.__cpNoHold) return;                 // test hook: long-running synthetic gestures
+    const el = padEl(ptr.pad), ms = holdWindow();
     ptr.pinning = true;
     ptr.pinStart = performance.now();
-    const el = padEl(ptr.pad);
-    if (el) { el.classList.add("pinning"); el.style.setProperty("--pin-p", "0%"); }
-    CPKit.haptics.play("slowrise", 0.75);
+    ptr.heatEl = el;
+    const cool = pinned.has(ptr.pad.id);          // holding a red pad cools it back down
+    if (el) { el.classList.add("pinning"); el.classList.toggle("cooling", cool); paintHeat(el, 0, cool); }
+    // A gentle rising buzz only once it is clearly a hold, so ordinary taps stay clean.
+    ptr.hapTimer = setTimeout(function () { ptr.hapTimer = 0; if (ptr.pinning) CPKit.haptics.play("slowrise", 0.55); }, 420);
     const tick = function (now) {
       if (!ptr.pinning) return;
-      const pr = Math.min(1, (now - ptr.pinStart) / PIN_MS);
-      if (el) el.style.setProperty("--pin-p", (pr * 100).toFixed(1) + "%");
+      const pr = Math.min(1, (now - ptr.pinStart) / ms);
+      if (el) paintHeat(el, pr, cool);
       if (pr < 1) ptr.pinRaf = requestAnimationFrame(tick);
     };
     ptr.pinRaf = requestAnimationFrame(tick);
     ptr.pinTimer = setTimeout(function () {
       ptr.pinTimer = 0;
       ptr.pinFired = true;
+      const pad = ptr.pad, hel = el;
       clearPinHold(ptr);
-      togglePin(ptr.pad);
-    }, PIN_MS);
+      togglePin(pad);
+      if (hel && pinned.has(pad.id)) { hel.classList.remove("flash"); void hel.offsetWidth; hel.classList.add("flash"); setTimeout(function () { hel.classList.remove("flash"); }, 320); }
+    }, ms);
   }
   function togglePin(pad) {
     if (pinned.has(pad.id)) {
       pinned.delete(pad.id);
-      CPKit.haptics.play("quickfall", 0.4);
+      CPKit.haptics.play("quickfall", 0.7);
       if (!state.latch && !held.has(pad.id)) {
         latched.delete(pad.id);
         stopPad(pad.id, false);
@@ -2222,19 +2450,25 @@
     } else {
       pinned.add(pad.id);
       if (!sounding.has(pad.id)) playPad(pad);
-      CPKit.haptics.play("thud", 0.9);
+      CPKit.haptics.play("click", 1);
+      setTimeout(function () { CPKit.haptics.play("thud", 0.85); }, 70);
     }
     persist();
     highlightPads();
   }
 
+  let lastDownT = 0;
   function onPadDown(ev) {
     if (!ev.target || !ev.target.closest || !ev.target.closest("#pads")) return;
-    const deadTop = window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dead-bottom")) || 0);
-    if (ev.clientY >= deadTop) return;
+    if (ev.clientY >= window.innerHeight - deadBottomPx) return;
+    // First finger of a gesture: re-measure so a layout change can never leave stale rectangles.
+    if (pointers.size === 0) invalidatePadCache();
     const pad = padAt(ev.clientX, ev.clientY, null);
     if (!pad) return;
     ev.preventDefault();
+    lastDownT = performance.now();
+    // A pointerId we still hold means its up/cancel never reached us: release that note first.
+    if (pointers.has(ev.pointerId)) onPadUp({ pointerId: ev.pointerId });
     if (document.body.classList.contains("menu-open")) closeMenu();
     ensureAudio();
     nextVel = 1;
@@ -2244,7 +2478,7 @@
     }
     const alreadyPinned = pinned.has(pad.id);
     const alreadyLatched = state.latch && latched.has(pad.id) && sounding.has(pad.id);
-    const ptr = { pad: pad, canSlide: false, pinHold: false, pinFired: false };
+    const ptr = { pad: pad, canSlide: false, pinHold: false, pinFired: false, type: ev.pointerType, x0: ev.clientX, y0: ev.clientY, bend: false };
     pointers.set(ev.pointerId, ptr);
     // Pin / unpin is a long-press: on an already-latched pad (latch on) or any pinned pad.
     // A plain tap on a pinned pad does nothing; a short tap on a merely-latched pad still unlatches.
@@ -2254,38 +2488,75 @@
       highlightPads();
       return;
     }
-    padHaptic(pad);
+    // Sound first; haptics (a native bridge call) and visuals come after the note is scheduled.
     if (state.latch) {
       toggleLatchPad(pad);
       ptr.canSlide = true;
       highlightPads();
+      padHaptic(pad);
+      startPinHold(ptr);
       return;
     }
     held.add(pad.id);
     playPad(pad);
     highlightPads();
+    padHaptic(pad);
+    startPinHold(ptr);
+  }
+
+  // Portamento: while this finger alone owns its voice, the pitch is the anchor pad's note leaned
+  // toward the nearest other pad by how far the finger has travelled, so it never steps at a border.
+  const PORTA_SLOP = 12, PORTA_DEAD = 0.12;
+  function bendPtr(ptr, x, y, pointerId) {
+    if (state.glideMode !== "porta" || !state.glide || !engine) return;
+    if (!ptr.bend) {
+      if (Math.hypot(x - ptr.x0, y - ptr.y0) < PORTA_SLOP) return;   // a tap that wobbles stays in tune
+      ptr.bend = true;
+    }
+    const from = ptr.pad;
+    const rec = sounding.get(from.id);
+    if (!rec || rec.pad !== from || pinned.has(from.id) || (latched.has(from.id) && !ptr.canSlide) || otherPointerOn(from.id, pointerId)) return;
+    let ca = null, nb = null, nbD = Infinity, da = 0;
+    getPadCache().forEach(function (c) {
+      const cx = (c.r.left + c.r.right) / 2, cy = (c.r.top + c.r.bottom) / 2, dd = Math.hypot(x - cx, y - cy);
+      if (c.el._pad.id === from.id) { ca = c; da = dd; } else if (dd < nbD) { nbD = dd; nb = c; }
+    });
+    if (!ca || !nb) return;
+    const t = Math.max(0, da / (da + nbD) - PORTA_DEAD);
+    const A = chordNotes(from).sort(function (a, b) { return a.hz - b.hz; });
+    const B = chordNotes(nb.el._pad).sort(function (a, b) { return a.hz - b.hz; });
+    const notes = A.map(function (n, i) {
+      const m = B[Math.min(i, B.length - 1)];
+      return { id: n.id, label: n.label, amp: n.amp + (m.amp - n.amp) * t, hz: n.hz * Math.pow(m.hz / n.hz, t) };
+    });
+    engine.bendChord(rec.chord, notes, state.glideMs / 1000);
+    updateHarmony();
   }
 
   function onPadMove(ev) {
     const ptr = pointers.get(ev.pointerId);
     if (!ptr) return;
-    const to = padAt(ev.clientX, ev.clientY, ptr.pad);
+    // A finger that has just landed makes its neighbours' contact patches shift a little:
+    // for a moment after any new touch, demand a deliberate move before a pad change.
+    const settling = performance.now() - lastDownT < 140;
+    const to = padAt(ev.clientX, ev.clientY, ptr.pad, settling ? 18 : 6);
     // Leaving the pad cancels a pending pin/unpin so a slide can still glide.
-    if (ptr.pinHold && !ptr.pinFired && (!to || to.id !== ptr.pad.id)) {
+    if ((ptr.pinHold || ptr.pinning) && !ptr.pinFired && (!to || to.id !== ptr.pad.id)) {
       clearPinHold(ptr);
       ptr.pinHold = false;
     }
-    if (!to || to.id === ptr.pad.id) return;
+    if (!to || to.id === ptr.pad.id) { bendPtr(ptr, ev.clientX, ev.clientY, ev.pointerId); return; }
     CPKit.haptics.play("tick", 0.3);
     slideTo(ev.pointerId, ptr, to);
+    bendPtr(ptr, ev.clientX, ev.clientY, ev.pointerId);
   }
 
   function onPadUp(ev) {
     const ptr = pointers.get(ev.pointerId);
     if (!ptr) return;
     pointers.delete(ev.pointerId);
+    clearPinHold(ptr);
     if (ptr.pinHold && !ptr.pinFired) {
-      clearPinHold(ptr);
       // Short tap: unpin does nothing; an unpinned latched pad unlatches.
       if (!pinned.has(ptr.pad.id) && state.latch && latched.has(ptr.pad.id)) {
         toggleLatchPad(ptr.pad);
@@ -2309,6 +2580,19 @@
   document.addEventListener("pointerup", onPadUp);
   document.addEventListener("pointercancel", onPadUp);
   document.getElementById("pads").addEventListener("contextmenu", function (e) { e.preventDefault(); });
+  // Belt and braces for Android WebView: stop any browser touch gesture from claiming a finger.
+  document.getElementById("pads").addEventListener("touchstart", function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  // If every finger is off the glass, no pad can still be held (a pointerup the WebView dropped).
+  function releaseAllPointers(onlyTouch) {
+    Array.from(pointers.keys()).forEach(function (id) {
+      const p = pointers.get(id);
+      if (p && (!onlyTouch || p.type === "touch")) onPadUp({ pointerId: id });
+    });
+  }
+  function touchSweep(e) { if (!e.touches || e.touches.length === 0) releaseAllPointers(true); }
+  document.addEventListener("touchend", touchSweep, { passive: true });
+  document.addEventListener("touchcancel", touchSweep, { passive: true });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) releaseAllPointers(false); });
 
   function chips(containerId, items, getValue, setValue) {
     const el = document.getElementById(containerId);
@@ -2364,6 +2648,7 @@
 
   function refreshChips() {
     normalizeLayout();
+    refreshIntonationBtn();
     document.querySelectorAll(".chips button.chip").forEach(function (b) {
       const group = b.parentElement.id;
       let cur = null;
@@ -2395,12 +2680,187 @@
     if (!first || needJi || needEt) buildLayoutChips();
   }
 
+
+  // ---- Hybrid intonation: tap-hold "Just intonation" -> ice shatter -> JI layout, 12-TET pitches ----
+  // Tap-hold again -> the blue half melts away -> pure JI. Plain taps behave as before.
+  function jiBtn() { return document.querySelector('#tuning-chips button[data-value="ji"]'); }
+  function refreshIntonationBtn() {
+    const b = jiBtn();
+    if (!b) return;
+    const hyb = state.tuning === "ji" && !!state.jiEt;
+    if (hyb === b.classList.contains("hybrid") && (hyb ? b.querySelector(".hb-t") : !b.querySelector(".hb-t"))) return;
+    b.classList.toggle("hybrid", hyb);
+    if (hyb) {
+      b.innerHTML = '<span class="hb-blue"></span><span class="hb-t">Just</span><span class="hb-b">12-TET</span>';
+      b.setAttribute("aria-label", "Just intonation layout, 12-TET tuning (hybrid). Hold to return to pure just intonation.");
+      b.title = "Hybrid: just-intonation layout tuned to 12-TET. Tap-hold to return to pure JI.";
+    } else {
+      b.textContent = "Just intonation";
+      b.removeAttribute("aria-label");
+      b.title = "Tap-hold: keep this layout but tune it 12-TET";
+    }
+  }
+
+  // Short synthesized sounds, routed into the master chain (so the limiter sees them). Quiet by design.
+  function fxBurst(t, dur, hp, gain) {
+    const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.5);
+    const src = ctx.createBufferSource(); src.buffer = buf;
+    const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = hp; f.Q.value = 0.8;
+    const g = ctx.createGain(); g.gain.value = gain;
+    src.connect(f); f.connect(g); g.connect(engine.nodes.master); src.start(t);
+  }
+  function fxPing(t, hz, dur, gain) {
+    const o = ctx.createOscillator(); o.type = "sine"; o.frequency.setValueAtTime(hz, t);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(gain, t + 0.002); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(engine.nodes.master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function soundShatter() {
+    try {
+      ensureAudio(); const t = ctx.currentTime + 0.005;
+      fxBurst(t, 0.05, 2500, 0.16); fxBurst(t + 0.035, 0.09, 3800, 0.12); fxBurst(t + 0.09, 0.16, 5200, 0.07);
+      [2930, 4310, 6170, 7480].forEach(function (hz, i) { fxPing(t + 0.01 + i * 0.022, hz * (0.98 + Math.random() * 0.04), 0.28 + i * 0.05, 0.03); });
+    } catch (e) {}
+  }
+  function soundMelt() {
+    try {
+      ensureAudio(); const t = ctx.currentTime + 0.005;
+      [[520, 0], [690, 0.13], [450, 0.27], [620, 0.38]].forEach(function (d) {
+        const o = ctx.createOscillator(); o.type = "sine";
+        o.frequency.setValueAtTime(d[0], t + d[1]); o.frequency.exponentialRampToValueAtTime(d[0] * 2.1, t + d[1] + 0.07);
+        const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t + d[1]); g.gain.linearRampToValueAtTime(0.05, t + d[1] + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d[1] + 0.16);
+        o.connect(g); g.connect(engine.nodes.master); o.start(t + d[1]); o.stop(t + d[1] + 0.2);
+      });
+      fxBurst(t, 0.03, 4500, 0.03);
+    } catch (e) {}
+  }
+
+  function fxHost(btn, cls) {
+    const r = btn.getBoundingClientRect();
+    const host = document.createElement("div");
+    host.className = cls;
+    host.style.cssText = "position:fixed;pointer-events:none;z-index:9999;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;";
+    document.body.appendChild(host);
+    return { host: host, w: r.width, h: r.height };
+  }
+  function iceShatter(btn) {
+    const h = fxHost(btn, "ice-fx"), cols = 7, rows = 2, cw = h.w / cols, ch = h.h / rows;
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const sh = document.createElement("i");
+      const j = function () { return (Math.random() - 0.5) * 0.5; };
+      const pts = [[0.1 + j() * .3, 0.1 + j() * .3], [0.95 + j() * .2, 0.05 + j() * .3], [0.8 + j() * .3, 0.95 + j() * .2], [0.05 + j() * .3, 0.85 + j() * .3]];
+      sh.style.cssText = "position:absolute;left:" + (c * cw) + "px;top:" + (r * ch) + "px;width:" + cw + "px;height:" + ch + "px;" +
+        "clip-path:polygon(" + pts.map(function (p) { return (p[0] * 100).toFixed(0) + "% " + (p[1] * 100).toFixed(0) + "%"; }).join(",") + ");" +
+        "background:linear-gradient(" + (110 + Math.random() * 60) + "deg,rgba(255,255,255,.98),rgba(170,225,255,.9) 50%,rgba(90,170,240,.9));will-change:transform,opacity;";
+      h.host.appendChild(sh);
+      if (reduce || !sh.animate) continue;
+      const cx = (c + 0.5) / cols - 0.5, cy = (r + 0.5) / rows - 0.5;
+      const dx = cx * (160 + Math.random() * 140) + (Math.random() - 0.5) * 40, dy = cy * 90 + 20 + Math.random() * 90;
+      sh.animate([
+        { transform: "translate(0,0) rotate(0deg) scale(1)", opacity: 1, filter: "blur(0px)" },
+        { transform: "translate(" + dx + "px," + dy + "px) rotate(" + ((Math.random() - 0.5) * 420) + "deg) scale(.35)", opacity: 0, filter: "blur(3px)" },
+      ], { duration: 420 + Math.random() * 180, easing: "cubic-bezier(.15,.7,.35,1)", fill: "forwards" });
+    }
+    if (btn.animate && !reduce) btn.animate([{ filter: "brightness(2.4) saturate(.6)" }, { filter: "brightness(1)" }], { duration: 260, easing: "ease-out" });
+    setTimeout(function () { if (h.host.parentNode) h.host.parentNode.removeChild(h.host); }, 800);
+  }
+  function meltAway(btn) {
+    const h = fxHost(btn, "melt-fx");
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const blue = document.createElement("i");
+    blue.style.cssText = "position:absolute;inset:0;border-radius:12px;clip-path:polygon(100% 0,100% 100%,0 100%);background:linear-gradient(180deg,#5cb8ff,#1f6fe0);will-change:transform,opacity;";
+    h.host.appendChild(blue);
+    const drops = [];
+    for (let i = 0; i < 6; i++) {
+      const d = document.createElement("i"), x = h.w * (0.3 + i * 0.12), sz = 9 + Math.random() * 7;
+      d.style.cssText = "position:absolute;left:" + x + "px;top:" + (h.h * (0.55 + (i % 3) * 0.12)) + "px;width:" + sz + "px;height:" + (sz * 1.2) + "px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;background:radial-gradient(circle at 35% 30%,#bfe3ff,#3b8df0 60%,#1f6fe0);will-change:transform,opacity;";
+      h.host.appendChild(d); drops.push(d);
+    }
+    if (!reduce && blue.animate) {
+      blue.animate([
+        { transform: "translateY(0) scaleY(1)", opacity: 1, clipPath: "polygon(100% 0,100% 100%,0 100%)", filter: "blur(0px)" },
+        { transform: "translateY(5px) scaleY(1.08)", opacity: .95, offset: .35, filter: "blur(.5px)" },
+        { transform: "translateY(30px) scaleY(1.5)", opacity: 0, clipPath: "polygon(100% 62%,100% 100%,0 100%)", filter: "blur(2px)" },
+      ], { duration: 700, easing: "cubic-bezier(.4,0,.6,1)", fill: "forwards" });
+      drops.forEach(function (d, i) {
+        const dist = 26 + Math.random() * 26;
+        d.animate([
+          { transform: "translateY(0) scale(1,1)", opacity: 0, borderRadius: "50%" },
+          { transform: "translateY(" + dist * .25 + "px) scale(1.15,.9)", opacity: 1, offset: .2 },
+          { transform: "translateY(" + dist * .65 + "px) scale(.85,1.3)", opacity: 1, offset: .6 },
+          { transform: "translateY(" + dist + "px) scale(.7,1.5)", opacity: 0 },
+        ], { duration: 520 + i * 40, delay: i * 45, easing: "ease-in", fill: "both" });
+      });
+    }
+    setTimeout(function () { if (h.host.parentNode) h.host.parentNode.removeChild(h.host); }, 900);
+  }
+
+  // Re-tune whatever is sounding to the new intonation without a click: a short glide per pad.
+  function retuneSounding() {
+    if (engine) sounding.forEach(function (rec) { if (rec && rec.pad) engine.glideChord(rec.chord, chordNotes(rec.pad), 0.06); });
+    harmSig = "x"; updateHarmony();
+  }
+  function setHybrid(on) {
+    const btn = jiBtn();
+    const was = !!state.jiEt && state.tuning === "ji";
+    if (on === was) return;
+    ensureAudio();
+    state.jiEt = !!on;
+    if (state.tuning !== "ji") {
+      switchMode(function () { state.tuning = "ji"; state.layout = lastJiLayout; });
+    } else {
+      persist(); retuneSounding();
+    }
+    refreshChips(); refreshIntonationBtn();
+    if (on) {
+      CPKit.haptics.play("click", 1);
+      [[35, "thud", 0.9], [80, "click", 0.85], [125, "tick", 0.7]].forEach(function (x) { setTimeout(function () { CPKit.haptics.play(x[1], x[2]); }, x[0]); });
+      soundShatter(); if (btn) iceShatter(btn);
+    } else {
+      CPKit.haptics.play("slowrise", 0.3);
+      setTimeout(function () { CPKit.haptics.play("tick", 0.22); }, 160);
+      soundMelt(); if (btn) meltAway(btn);
+    }
+    persist();
+  }
+  function bindIntonationHold() {
+    const btn = jiBtn();
+    if (!btn || btn._holdBound) return;
+    btn._holdBound = true;
+    let h = null, swallow = false;
+    function stop(fired) {
+      if (!h) return;
+      clearTimeout(h.timer); cancelAnimationFrame(h.raf);
+      btn.classList.remove("freezing"); btn.style.removeProperty("--frost");
+      h = null;
+    }
+    btn.addEventListener("pointerdown", function (e) {
+      if (h || (e.button != null && e.button > 0)) return;
+      const ms = holdWindow(), t0 = performance.now();
+      h = { id: e.pointerId, x: e.clientX, y: e.clientY, raf: 0, timer: 0 };
+      btn.classList.add("freezing"); btn.style.setProperty("--frost", "0");
+      const tick = function (now) { if (!h) return; btn.style.setProperty("--frost", Math.min(1, (now - t0) / ms).toFixed(3)); if (now - t0 < ms) h.raf = requestAnimationFrame(tick); };
+      h.raf = requestAnimationFrame(tick);
+      h.timer = setTimeout(function () {
+        stop(true); swallow = true; setTimeout(function () { swallow = false; }, 700);
+        setHybrid(!(state.tuning === "ji" && state.jiEt));
+      }, ms);
+    });
+    btn.addEventListener("pointermove", function (e) { if (h && e.pointerId === h.id && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 16) stop(false); });
+    ["pointerup", "pointercancel", "pointerleave"].forEach(function (n) { btn.addEventListener(n, function (e) { if (h && e.pointerId === h.id) stop(false); }); });
+    btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    btn.addEventListener("click", function (e) { if (swallow) { swallow = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  }
+
   function buildMenu() {
     chips("tuning-chips", [
       { value: "et", label: "12-TET" },
       { value: "ji", label: "Just intonation" },
     ], function () { return state.tuning; }, function (v) {
       if (v === state.tuning) return;
+      state.jiEt = false;
       switchMode(function () {
         state.tuning = v;
         if (v === "ji") state.layout = lastJiLayout;
@@ -2408,6 +2868,8 @@
       });
     });
 
+    bindIntonationHold();
+    refreshIntonationBtn();
     buildLayoutChips();
 
     chips("scale-chips", Object.keys(SCALES).map(function (k) {
@@ -2514,7 +2976,22 @@
     document.getElementById("glide-knob").classList.toggle("off", !on);
     if (!fromKnob) glideKnob.set(state.glideMs, true);
     document.getElementById("glide-val").textContent = state.glideMs + " ms";
+    refreshGlideMode();
   }
+  function refreshGlideMode() {
+    const f = document.getElementById("glide-mode");
+    if (!f) return;
+    const porta = state.glideMode === "porta";
+    f.setAttribute("aria-checked", porta ? "true" : "false");
+    f.classList.toggle("porta", porta);
+    f.title = porta ? "Portamento: pitch slides continuously with your finger" : "Glissando: pitch hops pad to pad";
+  }
+  document.getElementById("glide-mode").addEventListener("click", function () {
+    state.glideMode = state.glideMode === "porta" ? "gliss" : "porta";
+    CPKit.haptics.play(state.glideMode === "porta" ? "slowrise" : "tick", 0.45);
+    persist();
+    refreshGlideMode();
+  });
   document.getElementById("glide-toggle").addEventListener("click", function () {
     state.glide = !state.glide;
     persist();
@@ -2647,6 +3124,7 @@
     return state.menuMode === "compact" || (state.menuMode === "auto" && swara);
   }
   function applyMenuMode() {
+    invalidatePadCache();
     const c = isCompact();
     document.body.classList.toggle("compact", c);
     if (!c) document.body.classList.remove("menu-open");
@@ -2660,7 +3138,7 @@
     const swara = state.tuning === "ji" && state.layout === "swara";
     const lay = state.tuning === "et" ? (state.layout === "diatonic" ? SCALES[state.scale].label : "All roots") : (swara ? "Swara grid" : "JI chords");
     const hz = etHz(state.root, state.octave);
-    t.textContent = (state.tuning === "et" ? "12-TET" : "JI") + " · " + (state.tuning === "et" ? "Key " : "Sa ") + dispPc(state.root) + state.octave + " (" + hz.toFixed(1) + " Hz) · " + lay + (state.latch ? " · Latch" : "") + (pinned.size ? " · " + pinned.size + " pinned" : "");
+    t.textContent = (state.tuning === "et" ? "12-TET" : (state.jiEt ? "JI/12-TET" : "JI")) + " · " + (state.tuning === "et" ? "Key " : "Sa ") + dispPc(state.root) + state.octave + " (" + hz.toFixed(1) + " Hz) · " + lay + (state.latch ? " · Latch" : "") + (pinned.size ? " · " + pinned.size + " pinned" : "");
   }
   function openMenu() { document.body.classList.add("menu-open"); CPKit.haptics.play("tick", 0.35); document.getElementById("menu-chev").setAttribute("aria-expanded", "true"); }
   function closeMenu() { document.body.classList.remove("menu-open"); document.getElementById("menu-chev").setAttribute("aria-expanded", "false"); }
@@ -2743,6 +3221,9 @@
     playLatched: function () { if ((state.latch && latched.size) || pinned.size) { ensureAudio(); resoundSustained(); return true; } return false; },
   });
 
+  window.__cpPointers = function () { return Array.from(pointers.entries()).map(function (e) { return [e[0], e[1].pad.id, e[1].type]; }); };
+  window.__cpGlideMode = function () { return state.glideMode; };
+  window.__cpHarmony = function () { return { value: harmVal, sig: harmSig }; };
   window.__cpDebug = function () {
     return { sounding: Array.from(sounding.keys()), held: Array.from(held), latched: Array.from(latched), pinned: Array.from(pinned), octEnds: { low: { on: octEnds.low.on, level: +octEnds.low.level.toFixed(3) }, high: { on: octEnds.high.on, level: +octEnds.high.level.toFixed(3) } }, live: engine ? engine.liveCount() : 0, active: engine ? engine.activeCount() : 0, voices: engine && sounding.size ? Array.from(sounding.values())[0].chord.voices.filter(function (v) { return v.state === "on"; }).map(function (v) { return { id: v.nid, hz: +v.hz.toFixed(2), amp: v.amp }; }) : [], glide: state.glide, glideMs: state.glideMs, state: JSON.stringify(state) };
   };
@@ -3645,6 +4126,8 @@
     const row = function (label) { const r = h("div", "row"); r.appendChild(h("span", "sub-l", label)); cs.appendChild(r); return r; };
     chipRow(row("Haptics"), [["off", "Off"], ["subtle", "Subtle"], ["full", "Full"]], CP.state.haptics, function (v) { CP.state.haptics = v; H.mode = v; CP.persist(); H.play("click", 0.8, { force: true }); renderSetups(); });
     chipRow(row("Top menu"), [["auto", "Auto (slim on swara grid)"], ["compact", "Always slim"], ["full", "Always full"]], CP.state.menuMode, function (v) { CP.state.menuMode = v; CP.persist(); CP.applyMenuMode(); renderSetups(); });
+    chipRow(row("Hold to lock"), [[1000, "1 s"], [1400, "1.4"], [1800, "1.8 s"], [2500, "2.5"], [3200, "3.2"], [4000, "4 s"]], CP.state.holdMs, function (v) { CP.state.holdMs = +v; CP.persist(); H.play("click", 0.6); renderSetups(); });
+    cs.appendChild(h("div", "sub-l", "Hold a finger still on any pad: it heats to red and locks (permalatch, stays on even with Latch off). Hold a red pad again to release it; a plain tap does nothing. Latch on + plain tap is the ordinary, non-red latch."));
     chipRow(row("Swara grid"), [["4x8", "4×8 big"], ["focus", "Focus 1½ oct"], ["octrows", "Octave rows"]], CP.state.swaraShape, function (v) { CP.state.swaraShape = v; CP.persist(); CP.renderPads(); CP.applyMenuMode(); renderSetups(); });
     const sup = H.querySupport();
     cs.appendChild(h("div", "sub-l", sup ? "Haptic engine: " + (sup.composition ? "composition primitives (" + (sup.supported || []).join(", ") + ")" : (sup.amplitude ? "amplitude one-shots" : "basic")) : "Haptic engine: browser vibrate (no native bridge)"));
