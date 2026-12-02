@@ -206,6 +206,29 @@
   .knob.off { opacity: .45; }
 
   #pads { flex: 1 1 auto; display: grid; gap: 9px; min-height: 0; padding: 2px 1px; }
+
+  #pad-col { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
+  #drone-bar { display: flex; flex-direction: column; gap: 7px; flex: 0 0 auto; padding: 2px 2px 8px; }
+  #drone-bar[hidden] { display: none; }
+  #drone-bar .db-groups { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  #drone-bar .db-sug { letter-spacing: .01em; }
+  #drone-bar .db-hint { font-size: .68rem; color: var(--muted); line-height: 1.35; padding: 0 2px; }
+  #drone-bar .db-swaras { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+  #drone-bar .db-sw {
+    appearance: none; position: relative; isolation: isolate; border: 0; background: transparent;
+    color: var(--text2, var(--muted)); font: inherit; font-size: .78rem; font-weight: 550; letter-spacing: .02em;
+    min-height: 36px; border-radius: 8px; cursor: pointer; z-index: 0;
+  }
+  #drone-bar .db-sw::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+    background: var(--s2); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  :root[data-theme="light"] #drone-bar .db-sw::before { background: var(--s1); }
+  #drone-bar .db-sw.on { color: var(--accent-ink); }
+  #drone-bar .db-sw.on::before { background: var(--accent); box-shadow: none; }
+  @media (orientation: landscape) {
+    #drone-bar { padding: 0 0 8px; }
+  }
   #pads.swara-grid { gap: 4px; grid-template-columns: repeat(12, 1fr); align-content: stretch; }
   #pads.enter .face { animation: mbface .12s ease-out; }
   .pad {
@@ -835,7 +858,10 @@
       <span class="sa-lab"><span class="sa-name" id="sa-high-lab"></span><span class="sa-val" id="sa-high-val"></span></span>
     </button>
   </div>
-  <div id="pads" role="group" aria-label="Chord pads"></div>
+  <div id="pad-col">
+    <div id="drone-bar" hidden aria-label="Drone sets"></div>
+    <div id="pads" role="group" aria-label="Chord pads"></div>
+  </div>
   <div id="gesture-dead-zone" aria-hidden="true"></div>
 
   <!-- Sheets -->
@@ -2136,7 +2162,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.1";
+  const WEB_VERSION = "1.4.2";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -2198,16 +2224,40 @@
   };
 
   // Just-intonation drones relative to Sa. One oscillator per listed tone.
-  const JI_CHORDS = [
-    { id: "Sa",     name: "Sa",         sub: "root",                 ratios: [[1, 2], [1, 1], [2, 1]] },
-    { id: "SaPa",   name: "Sa–Pa",      sub: "fifth  3/2",           ratios: [[1, 2], [1, 1], [3, 2], [2, 1]] },
-    { id: "SaMa",   name: "Sa–Ma",      sub: "fourth  4/3",          ratios: [[1, 2], [1, 1], [4, 3], [2, 1]] },
-    { id: "SaGaPa", name: "Sa–Ga–Pa",   sub: "shuddha Ga  5/4",      ratios: [[1, 2], [1, 1], [5, 4], [3, 2], [2, 1]] },
-    { id: "SagaPa", name: "Sa–ga–Pa",   sub: "komal ga  6/5",        ratios: [[1, 2], [1, 1], [6, 5], [3, 2], [2, 1]] },
-    { id: "SaNi",   name: "Sa–Ni",      sub: "shuddha Ni  15/8",     ratios: [[1, 2], [1, 1], [15, 8], [2, 1]] },
-    { id: "SaRe",   name: "Sa–Re",      sub: "shuddha Re  9/8",      ratios: [[1, 2], [1, 1], [9, 8], [2, 1]] },
-    { id: "SaDha",  name: "Sa–Dha",     sub: "shuddha Dha  5/3",     ratios: [[1, 2], [1, 1], [5, 3], [2, 1]] },
+  // group: basic | triads | colors. Suggested and Custom are built dynamically.
+  const JI_DRONE_GROUPS = [
+    { id: "basic", label: "Basic" },
+    { id: "triad", label: "Triads" },
+    { id: "color", label: "Raag colors" },
+    { id: "custom", label: "Custom" },
   ];
+  // Canonical list shared with native 2.0.3 (Drones.kt): pcs in the Sa..2×Sa
+  // octave, mandra an octave down, bed = mandra Sa 1/2 under every musical set.
+  const JI_CHORDS = [
+    { id: "Sa",          name: "Sa",                 sub: "root  1/1",                     group: "basic", pcs: [0] },
+    { id: "SaPa",        name: "Sa–Pa",              sub: "fifth  3/2",                    group: "basic", pcs: [0, 7] },
+    { id: "SaMa",        name: "Sa–Ma",              sub: "fourth  4/3",                   group: "basic", pcs: [0, 5] },
+    { id: "SaNi",        name: "Sa–Ni",              sub: "shuddha Ni  15/8",              group: "basic", pcs: [0], mandra: [11] },
+    { id: "tanpuraPa",   name: "Sa + mandra Pa",     sub: "tanpura  3/4",                  group: "basic", pcs: [0], mandra: [7] },
+    { id: "tanpuraMa",   name: "Sa + mandra Ma",     sub: "tanpura  2/3",                  group: "basic", pcs: [0], mandra: [5] },
+    { id: "tanpuraSaPa", name: "Sa–Pa + mandra Pa",  sub: "tanpura  3/4 · 3/2",            group: "basic", pcs: [0, 7], mandra: [7] },
+    { id: "SaMaPa",      name: "Sa–Ma–Pa",           sub: "fourth + fifth  4/3 · 3/2",     group: "triad", pcs: [0, 5, 7] },
+    { id: "SaRePa",      name: "Sa–Re–Pa",           sub: "shuddha Re  9/8",               group: "triad", pcs: [0, 2, 7] },
+    { id: "SaGaPa",      name: "Sa–Ga–Pa",           sub: "shuddha Ga  5/4",               group: "triad", pcs: [0, 4, 7] },
+    { id: "SagaPa",      name: "Sa–ga–Pa",           sub: "komal ga  6/5",                 group: "triad", pcs: [0, 3, 7] },
+    { id: "SaMaDha",     name: "Sa–Ma–Dha",          sub: "shuddha Dha  5/3",              group: "triad", pcs: [0, 5, 9] },
+    { id: "SaPaNi",      name: "Sa–Pa–Ni",           sub: "fifth + Ni  15/8",              group: "triad", pcs: [0, 7, 11] },
+    { id: "SaRe",        name: "Sa–Re",              sub: "shuddha Re  9/8",               group: "triad", pcs: [0, 2] },
+    { id: "SaDha",       name: "Sa–Dha",              sub: "shuddha Dha  5/3",              group: "triad", pcs: [0, 9] },
+    { id: "SagaMaPa",    name: "Sa–ga–Ma–Pa",        sub: "komal ga + Ma  6/5 · 4/3",      group: "color", pcs: [0, 3, 5, 7] },
+    { id: "SaGaPaNi",    name: "Sa–Ga–Pa–Ni",        sub: "shuddha Ga + Ni  15/8",         group: "color", pcs: [0, 4, 7, 11] },
+    { id: "SarePa",      name: "Sa–re–Pa",           sub: "komal re  16/15",               group: "color", pcs: [0, 1, 7] },
+    { id: "SagaPani",    name: "Sa–ga–Pa–ni",        sub: "komal ga + ni  9/5",            group: "color", pcs: [0, 3, 7, 10] },
+    { id: "SativMaPa",   name: "Sa–Ma♯–Pa",          sub: "tivra Ma  45/32",               group: "color", pcs: [0, 6, 7] },
+    { id: "SaMani",      name: "Sa–Ma–ni",           sub: "komal ni  9/5",                 group: "color", pcs: [0, 5, 10] },
+  ];
+  const PLAY_DRONE_LEGACY = { sapa: "SaPa", sama: "SaMa", sani: "SaNi", sa: "Sa" };
+  const DRONE_ID_ALIAS = { TanpuraPa: "tanpuraPa", TanpuraMa: "tanpuraMa", SaTivMaPa: "SativMaPa" };
 
   // 5-limit just intonation, ratios relative to Sa (1/1):
   //   Sa   1/1
@@ -2291,8 +2341,10 @@
     latencyHint: "interactive", // interactive (Lowest) | balanced | playback (Safe)
     autoLevel: true,          // pad-bus auto gain as more notes sound
     autoLevelAmt: 1,          // 0 = no drop, 1 = 1/sqrt(n)
+    droneGroup: "basic",      // basic | triad | color | custom
+    droneCustom: [0, 7],      // pitch classes for the Custom builder (shared with native)
   };
-  const PREF_KEYS = ["jiEt", "holdMs", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt"];
+  const PREF_KEYS = ["jiEt", "holdMs", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup"];
   let patch = ChordPadsAudio.mergePatch(null);
 
   // latch / latchMode stay in sync. Writing the old boolean (tests, saved setups) maps
@@ -2428,7 +2480,7 @@
         glideMs: state.glideMs,
         glideMode: state.glideMode,
         theme: state.theme,
-        prefs: PREF_KEYS.reduce(function (o, k) { o[k] = state[k]; return o; }, {}),
+        prefs: (function () { const o = PREF_KEYS.reduce(function (p, k) { p[k] = state[k]; return p; }, {}); o.droneCustom = (state.droneCustom || []).slice(); return o; })(),
         patch: patch,
         lastJiLayout: lastJiLayout,
         inScale: state.layout === "scale",
@@ -2449,6 +2501,11 @@
       if (data.waveform) state.waveform = data.waveform;
       if (typeof data.volume === "number") state.volume = data.volume;
       if (data.prefs) PREF_KEYS.forEach(function (k) { if (data.prefs[k] != null && typeof data.prefs[k] === typeof state[k]) state[k] = data.prefs[k]; });
+      if (data.prefs && Array.isArray(data.prefs.droneCustom)) state.droneCustom = sanitizeCustomDrone(data.prefs.droneCustom);
+      else if (data.prefs && Array.isArray(data.prefs.customDrone)) state.droneCustom = sanitizeCustomDrone(data.prefs.customDrone);
+      else if (Array.isArray(data.droneCustom)) state.droneCustom = sanitizeCustomDrone(data.droneCustom);
+      else if (Array.isArray(data.customDrone)) state.droneCustom = sanitizeCustomDrone(data.customDrone);
+      sanitizeDronePrefs();
       if (data.patch) patch = ChordPadsAudio.mergePatch(data.patch);
       else if (data.waveform) patch.osc1.wave = data.waveform;
       if (data.theme === "auto" || data.theme === "dark" || data.theme === "light") state.theme = data.theme;
@@ -2667,20 +2724,11 @@
       return notes;
     }
     if (state.tuning === "ji") {
-      const sa = etHz(state.root, state.octave);
-      pad.ratios.forEach(function (r) {
-        const isLow = r[0] === 1 && r[1] === 2;
-        const isHigh = r[0] === 2 && r[1] === 1;
-        const isSa = r[0] === 1 && r[1] === 1;
-        if (isLow && !octEnds.low.on) return;
-        if (isHigh && !octEnds.high.on) return;
-        notes.push({
-          id: "r:" + r[0] + "/" + r[1],
-          hz: jiHz(sa, r[0] / r[1]),
-          label: r[0] + "/" + r[1],
-          amp: isSa ? 1 : (isLow ? octEnds.low.level : (isHigh ? octEnds.high.level : 0.78)),
-        });
-      });
+      const notes = ratioVoiceNotes(pad.ratios);
+      if (octEnds.high.on && pad.kind === "chord") {
+        const sa = etHz(state.root, state.octave);
+        notes.push({ id: "r:hi:2/1", hz: jiHz(sa, 2), label: "2/1", amp: octEnds.high.level });
+      }
       return notes;
     }
     const ivs = QUALITIES[pad.quality].intervals;
@@ -2934,20 +2982,152 @@
     });
   }
 
+  function sanitizeCustomDrone(ids) {
+    const out = [];
+    (ids || []).forEach(function (x) {
+      let pc = null;
+      if (typeof x === "number" && x >= 0 && x < 12 && x === (x | 0)) pc = x;
+      else if (typeof x === "string") {
+        for (let i = 0; i < SWARAS.length; i++) if (SWARAS[i].id === x) { pc = i; break; }
+      }
+      if (pc != null && out.indexOf(pc) < 0) out.push(pc);
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function reduceRatio(n, d) {
+    let a = Math.abs(n), b = Math.abs(d);
+    while (b) { const t = a % b; a = b; b = t; }
+    return [n / a, d / a];
+  }
+  function droneRatios(set) {
+    const out = [];
+    if (!set || set.id === "off") return out;
+    if (set.bed !== false) out.push([1, 2]);
+    (set.mandra || []).forEach(function (pc) {
+      const s = SWARAS[(((pc % 12) + 12) % 12)];
+      out.push(reduceRatio(s.num, s.den * 2));
+    });
+    (set.pcs || []).forEach(function (pc) {
+      const s = SWARAS[(((pc % 12) + 12) % 12)];
+      out.push(reduceRatio(s.num, s.den));
+    });
+    return out;
+  }
+  function withDroneRatios(set) {
+    if (!set) return null;
+    const out = Object.assign({}, set);
+    out.ratios = droneRatios(set);
+    return out;
+  }
+  function droneRatioLegend(set) {
+    return droneRatios(set).map(function (r) { return r[0] + "/" + r[1]; }).join(" · ") || "silent";
+  }
+  function droneById(id) {
+    if (id === "off") return { id: "off", name: "Off", sub: "metronome only", group: "basic", pcs: [], bed: false, ratios: [] };
+    if (id === "suggested") return withDroneRatios(suggestedDrone());
+    if (id === "custom") return withDroneRatios(customDronePad());
+    const mapped = PLAY_DRONE_LEGACY[id] || DRONE_ID_ALIAS[id] || id;
+    for (let i = 0; i < JI_CHORDS.length; i++) if (JI_CHORDS[i].id === mapped) return withDroneRatios(JI_CHORDS[i]);
+    return null;
+  }
+  function suggestedPcs() {
+    const d = state.dia;
+    if (!d || (d.vadi == null && d.samvadi == null)) return null;
+    const pcs = [0];
+    [d.vadi, d.samvadi].forEach(function (pc) {
+      if (typeof pc !== "number") return;
+      const n = ((pc % 12) + 12) % 12;
+      if (pcs.indexOf(n) < 0) pcs.push(n);
+    });
+    return pcs;
+  }
+  function suggestedDrone() {
+    const pcs = suggestedPcs();
+    if (!pcs) return null;
+    const mid = pcs.filter(function (pc) { return pc !== 0; });
+    const names = pcs.map(function (pc) { return SWARAS[pc].name; }).join("–");
+    const sub = "vadi · samvadi  " + (mid.length ? mid.map(function (pc) { return SWARAS[pc].num + "/" + SWARAS[pc].den; }).join(" · ") : "Sa");
+    return { id: "suggested", name: "Suggested · " + names, sub: sub, group: "color", pcs: pcs, bed: true, suggested: true };
+  }
+  function customDronePad() {
+    const pcs = sanitizeCustomDrone(state.droneCustom);
+    const names = pcs.map(function (pc) { return SWARAS[pc].name; });
+    return {
+      id: "custom",
+      name: names.length ? "Custom · " + names.join("–") : "Custom",
+      sub: "your swaras",
+      group: "custom",
+      pcs: pcs,
+      bed: pcs.indexOf(0) >= 0 || pcs.length > 0,
+    };
+  }
+  function dronesInGroup(group) {
+    if (group === "suggested") group = "color";
+    if (group === "custom") return [customDronePad()].map(withDroneRatios);
+    const list = JI_CHORDS.filter(function (c) { return c.group === group; }).map(withDroneRatios);
+    if (group === "color") { const s = suggestedDrone(); if (s) list.push(withDroneRatios(s)); }
+    return list;
+  }
+  function padFromDrone(c) {
+    const set = withDroneRatios(c);
+    return { id: set.id, kind: "chord", title: set.name, name: set.name, sub: set.sub, ratios: set.ratios, group: set.group, suggested: !!set.suggested, pcs: set.pcs, mandra: set.mandra, bed: set.bed !== false };
+  }
+  function ratioVoiceNotes(ratios) {
+    const notes = [];
+    const sa = etHz(state.root, state.octave);
+    (ratios || []).forEach(function (r, i) {
+      const isHigh = r[0] === 2 && r[1] === 1;
+      const isSa = r[0] === 1 && r[1] === 1;
+      const isBed = r[0] === 1 && r[1] === 2;
+      if (isHigh && !octEnds.high.on) return;
+      const ratio = r[0] / r[1];
+      notes.push({
+        id: "r:" + i + ":" + r[0] + "/" + r[1],
+        hz: jiHz(sa, ratio),
+        label: r[0] + "/" + r[1],
+        amp: isSa ? 1 : (isBed ? 0.8 : (isHigh ? octEnds.high.level : (ratio < 1 ? 0.75 : 0.78))),
+      });
+    });
+    return notes;
+  }
+  function notesForDrone(id) {
+    if (id === "off") return [];
+    const c = droneById(id);
+    if (!c || !c.ratios || !c.ratios.length) return [];
+    return ratioVoiceNotes(c.ratios);
+  }
+  function sanitizeDronePrefs() {
+    state.droneCustom = sanitizeCustomDrone(state.droneCustom);
+    const gmap = { triads: "triad", colors: "color", suggested: "color" };
+    if (gmap[state.droneGroup]) state.droneGroup = gmap[state.droneGroup];
+    const ok = { basic: 1, triad: 1, color: 1, custom: 1 };
+    if (!ok[state.droneGroup]) state.droneGroup = "basic";
+  }
+  function setDroneGroup(g) {
+    const gmap = { triads: "triad", colors: "color", suggested: "color" };
+    if (gmap[g]) g = gmap[g];
+    const ok = { basic: 1, triad: 1, color: 1, custom: 1 };
+    if (!ok[g]) return;
+    state.droneGroup = g;
+    persist();
+    refreshDroneBar();
+    renderPads();
+  }
+  function setCustomDrone(ids, retrig) {
+    state.droneCustom = sanitizeCustomDrone(ids);
+    persist();
+    refreshDroneBar();
+    renderPads();
+    if (retrig !== false) retriggerSounding();
+    if (typeof CP.onDroneChange === "function") CP.onDroneChange();
+  }
   function padsForState() {
     if (state.layout === "scale") return scalePads();
     if (state.tuning === "ji") {
       if (state.layout === "swara") return swaraPads();
-      return JI_CHORDS.map(function (c) {
-        return {
-          id: c.id,
-          kind: "chord",
-          title: c.name,
-          name: c.name,
-          sub: c.sub,
-          ratios: c.ratios,
-        };
-      });
+      const g = state.droneGroup || "basic";
+      return dronesInGroup(g).map(padFromDrone);
     }
     if (state.layout === "diatonic") {
       return SCALES[state.scale].degrees.map(function (deg, i) {
@@ -3083,6 +3263,7 @@
     } else {
       const n = pads.length;
       let cols = n <= 4 ? 2 : (n <= 6 ? 3 : (n <= 9 ? 3 : 4));
+      if (n === 1) cols = 1;
       if (n === 8) cols = 4;
       if (n === 12) cols = 4;
       box.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
@@ -3102,9 +3283,73 @@
     }
     highlightPads();
     applyMenuMode();
+    refreshDroneBar();
     box.classList.remove("enter");
     void box.offsetWidth;
     box.classList.add("enter");
+  }
+
+  function droneBarVisible() { return state.tuning === "ji" && state.layout === "chords"; }
+  function refreshDroneBar() {
+    const bar = document.getElementById("drone-bar");
+    if (!bar) return;
+    const show = droneBarVisible();
+    bar.hidden = !show;
+    if (!show) return;
+    sanitizeDronePrefs();
+    const g = state.droneGroup || "basic";
+    const sug = suggestedDrone();
+    bar.innerHTML = "";
+    const groups = document.createElement("div");
+    groups.className = "db-groups";
+    groups.setAttribute("role", "tablist");
+    groups.setAttribute("aria-label", "Drone groups");
+    JI_DRONE_GROUPS.forEach(function (it) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip tiny";
+      b.textContent = it.label;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", String(g === it.id));
+      b.setAttribute("aria-pressed", String(g === it.id));
+      b.dataset.group = it.id;
+      b.addEventListener("click", function () { setDroneGroup(it.id); });
+      groups.appendChild(b);
+    });
+    bar.appendChild(groups);
+    if (g === "color") {
+      const hint = document.createElement("div");
+      hint.className = "db-hint";
+      hint.textContent = sug ? (sug.name + "  ·  " + sug.sub) : "Pick a raag (Layout → Raag / scale) to get a Sa + vadi + samvadi suggestion here.";
+      bar.appendChild(hint);
+    }
+    if (g === "custom") {
+      const row = document.createElement("div");
+      row.className = "db-swaras";
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", "Custom drone notes");
+      const cur = sanitizeCustomDrone(state.droneCustom);
+      SWARAS.forEach(function (s, pc) {
+        const on = cur.indexOf(pc) >= 0;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "db-sw" + (on ? " on" : "");
+        b.setAttribute("aria-pressed", String(on));
+        b.textContent = s.name;
+        b.addEventListener("click", function () {
+          const next = cur.slice();
+          const i = next.indexOf(pc);
+          if (i >= 0) next.splice(i, 1); else next.push(pc);
+          setCustomDrone(next);
+        });
+        row.appendChild(b);
+      });
+      bar.appendChild(row);
+      const hint = document.createElement("div");
+      hint.className = "db-hint";
+      hint.textContent = "Tap any of the 12 just-intonation swaras to add them (locked to Sa). Mandra Sa (an octave below) is included automatically. The pad below plays the set.";
+      bar.appendChild(hint);
+    }
   }
 
   // Pointer handling: one entry per finger. Delegated on the pad grid for down, and on
@@ -4006,6 +4251,12 @@
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
     setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
+    JI_CHORDS: JI_CHORDS, JI_DRONE_GROUPS: JI_DRONE_GROUPS, PLAY_DRONE_LEGACY: PLAY_DRONE_LEGACY,
+    droneById: droneById, suggestedDrone: suggestedDrone, customDronePad: customDronePad,
+    suggestedPcs: suggestedPcs, droneRatios: droneRatios, droneRatioLegend: droneRatioLegend,
+    dronesInGroup: dronesInGroup, notesForDrone: notesForDrone, setDroneGroup: setDroneGroup,
+    setCustomDrone: setCustomDrone, refreshDroneBar: refreshDroneBar, SWARAS: SWARAS,
+    sanitizeCustomDrone: sanitizeCustomDrone,
     stopSoundOnly: stopSoundOnly, resoundLatched: resoundLatched, renderPads: renderPads, refreshChips: refreshChips,
     notifyPlayback: notifyPlayback, haltPlayback: haltPlayback, togglePin: togglePin,
     octEnds: function () { return { low: { on: octEnds.low.on, level: octEnds.low.level }, high: { on: octEnds.high.on, level: octEnds.high.level } }; },
@@ -4025,6 +4276,7 @@
       stopSoundOnly(false); latched.clear(); pinned.clear();
       Object.keys(snap.state).forEach(function (k) { if (k in state && k !== "theme" && k !== "latchMode") state[k] = snap.state[k]; });
       if (snap.state.latchMode) state.latchMode = latchModeOf(snap.state);
+      sanitizeDronePrefs();
       ["et", "ji_chords", "ji_swara", "scale"].forEach(function (k) { if (snap.modes && snap.modes[k]) modes[k] = JSON.parse(JSON.stringify(snap.modes[k])); });
       if (snap.lastJiLayout) lastJiLayout = snap.lastJiLayout;
       if (snap.state.dia) state.dia = sanitizeDia(snap.state.dia);
@@ -4092,6 +4344,8 @@
     countIn: 0,
     trainer: { on: false, start: 60, target: 100, step: 4, every: 4 },
     gap: { on: false, play: 3, mute: 1 },
+    drone: "SaPa",
+    droneCustom: [0, 7],
     search: { matras: 16, any: false, q: "", genre: "", inst: "", sym: "", khali: false },
     segments: [{ name: "Long tones", min: 5, setup: "" }, { name: "Scales", min: 10, setup: "" }],
   };
@@ -4835,16 +5089,52 @@
 
   // ---- Drone for one-button Play --------------------------------------------------------------
   if (!M.drone) M.drone = "sapa";
-  let droneChord = null;
-  function droneNotes() {
-    const sa = CP.saHz(), ji = CP.state.tuning === "ji";
-    const pa = ji ? 1.5 : Math.pow(2, 7 / 12), ma = ji ? 4 / 3 : Math.pow(2, 5 / 12), ni = ji ? 15 / 8 : Math.pow(2, 11 / 12);
-    const n = [{ hz: sa, amp: 1 }];
-    if (M.drone === "sapa") n.push({ hz: sa * pa / 2, amp: 0.75 }, { hz: sa * 2, amp: 0.5 });
-    if (M.drone === "sama") n.push({ hz: sa * ma / 2, amp: 0.75 }, { hz: sa * 2, amp: 0.5 });
-    if (M.drone === "sani") n.push({ hz: sa * ni / 2, amp: 0.7 }, { hz: sa * 2, amp: 0.5 });
-    return n;
+  (function () {
+    const map = (CP.PLAY_DRONE_LEGACY) || { sapa: "SaPa", sama: "SaMa", sani: "SaNi", sa: "Sa" };
+    if (map[M.drone]) M.drone = map[M.drone];
+    if (!Array.isArray(M.droneCustom)) M.droneCustom = (CP.state && CP.state.droneCustom) ? CP.state.droneCustom.slice() : [0, 7];
+    if (typeof CP.setCustomDrone === "function") CP.setCustomDrone(M.droneCustom, false);
+    persistM();
+  })();
+  const _setCustomDrone = CP.setCustomDrone;
+  if (typeof _setCustomDrone === "function") {
+    CP.setCustomDrone = function (ids, retrig) {
+      _setCustomDrone(ids, retrig);
+      M.droneCustom = (CP.state.droneCustom || []).slice();
+      persistM();
+    };
   }
+  let droneChord = null;
+  function resolvePlayDrone(id) {
+    if (!id || id === "off") return id === "off" ? "off" : "SaPa";
+    if (CP.PLAY_DRONE_LEGACY && CP.PLAY_DRONE_LEGACY[id]) return CP.PLAY_DRONE_LEGACY[id];
+    if (id === "suggested") return (CP.suggestedDrone && CP.suggestedDrone()) ? "suggested" : "SaPa";
+    if (id === "custom") return "custom";
+    if (CP.droneById && CP.droneById(id)) return id;
+    return "SaPa";
+  }
+  function droneNotes() {
+    const id = resolvePlayDrone(M.drone);
+    if (id === "off") return [];
+    if (typeof CP.notesForDrone === "function") return CP.notesForDrone(id);
+    const sa = CP.saHz();
+    return [{ hz: sa, amp: 1 }];
+  }
+  function applyPlayDrone(v) {
+    M.drone = resolvePlayDrone(v);
+    persistM();
+    const eng = CP.getEngine();
+    if (eng && droneChord) {
+      const notes = droneNotes();
+      if (!notes.length) { eng.releaseChord(droneChord, false); droneChord = null; }
+      else eng.glideChord(droneChord, notes, 0.08);
+    }
+    renderSetups();
+  }
+  CP.onDroneChange = function () {
+    const eng = CP.getEngine();
+    if (eng && droneChord && M.drone !== "off") eng.glideChord(droneChord, droneNotes(), 0.08);
+  };
   const _play = play, _stop = stop;
   play = function () {
     _play();
@@ -4923,6 +5213,8 @@
     deepMerge(M, JSON.parse(JSON.stringify(M_DEFAULT)));
     deepMerge(M, JSON.parse(JSON.stringify(s.metro || {})));
     M.segments = keepSeg; M.search = keepSearch;
+    if (CP.PLAY_DRONE_LEGACY && CP.PLAY_DRONE_LEGACY[M.drone]) M.drone = CP.PLAY_DRONE_LEGACY[M.drone];
+    if (typeof CP.setCustomDrone === "function" && Array.isArray(M.droneCustom)) CP.setCustomDrone(M.droneCustom, false);
     persistM(); rebuildPattern(); updatePlayUI();
     $("a4-val").textContent = String(CP.state.a4);
     $("bb-toggle").setAttribute("aria-pressed", String(!!CP.state.bb));
@@ -4973,8 +5265,59 @@
     });
     // Drone choice for the one Play button
     const cd = card(body, "Play button drone");
-    chipRow(cd, [["sapa", "Sa + Pa"], ["sama", "Sa + Ma"], ["sani", "Sa + Ni"], ["sa", "Sa only"], ["off", "Metronome only"]], M.drone, function (v) { M.drone = v; persistM(); renderSetups(); });
-    cd.appendChild(h("div", "sub-l", "If pads are latched, Play uses them as the drone instead."));
+    const curId = resolvePlayDrone(M.drone);
+    if (curId !== M.drone) { M.drone = curId; persistM(); }
+    const curPad = (curId !== "off" && CP.droneById) ? CP.droneById(curId) : (CP.droneById ? CP.droneById("off") : null);
+    const tabOf = function (id) {
+      if (id === "off") return "basic";
+      if (id === "custom") return "custom";
+      if (id === "suggested") return "color";
+      return (curPad && curPad.group) || "basic";
+    };
+    const curGroup = tabOf(curId);
+    chipRow(cd, (CP.JI_DRONE_GROUPS || [{ id: "basic", label: "Basic" }, { id: "triad", label: "Triads" }, { id: "color", label: "Raag colors" }, { id: "custom", label: "Custom" }]).map(function (g) { return [g.id, g.label]; }), curGroup, function (g) {
+      if (g === curGroup) return;
+      if (g === "custom") { applyPlayDrone(M.droneCustom && M.droneCustom.length ? "custom" : "off"); return; }
+      const list = (CP.dronesInGroup && CP.dronesInGroup(g)) || [];
+      const keep = list.some(function (c) { return c.id === curId; });
+      applyPlayDrone(keep ? curId : (list[0] ? list[0].id : "SaPa"));
+    });
+    if (curGroup === "custom") {
+      const cur = (typeof CP.sanitizeCustomDrone === "function") ? CP.sanitizeCustomDrone(CP.state.droneCustom) : (CP.state.droneCustom || []).slice();
+      const w = h("div", "wrap-chips");
+      const offB = h("button", "chip", "Off"); offB.type = "button";
+      offB.setAttribute("aria-pressed", String(curId === "off"));
+      offB.dataset.value = "off";
+      offB.addEventListener("click", function () { applyPlayDrone("off"); });
+      w.appendChild(offB);
+      (CP.SWARAS || []).forEach(function (s, pc) {
+        const on = curId === "custom" && cur.indexOf(pc) >= 0;
+        const b = h("button", "chip", s.name);
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(on));
+        b.addEventListener("click", function () {
+          const next = cur.slice();
+          const i = next.indexOf(pc);
+          if (i >= 0) next.splice(i, 1); else next.push(pc);
+          if (typeof CP.setCustomDrone === "function") CP.setCustomDrone(next);
+          applyPlayDrone(next.length ? "custom" : "off");
+        });
+        w.appendChild(b);
+      });
+      cd.appendChild(w);
+      cd.appendChild(h("div", "sub-l", "Tap any of the 12 just-intonation swaras to add them (locked to Sa). Mandra Sa (an octave below) is included automatically."));
+    } else {
+      const list = (CP.dronesInGroup && CP.dronesInGroup(curGroup)) || [];
+      const items = curGroup === "basic" ? [["off", "Off"]].concat(list.map(function (c) { return [c.id, c.name]; })) : list.map(function (c) { return [c.id, c.name]; });
+      chipRow(cd, items, curId, function (v) { applyPlayDrone(v); });
+      if (curGroup === "color" && !(CP.suggestedDrone && CP.suggestedDrone())) {
+        cd.appendChild(h("div", "sub-l", "Pick a raag (Layout → Raag / scale) to get a Sa + vadi + samvadi suggestion here."));
+      }
+    }
+    const nowSet = curPad || { name: "Off", sub: "metronome only" };
+    const legend = (curId === "off") ? "silent" : (CP.droneRatioLegend ? CP.droneRatioLegend(nowSet) : "");
+    cd.appendChild(h("div", "sub-l", "Now: " + nowSet.name + "  ·  " + legend + (nowSet.sub && curId !== "off" ? "  (" + nowSet.sub + ")" : "")));
+    cd.appendChild(h("div", "sub-l", "Sounds while Play is on. If pads are latched or held red, Play uses those instead."));
     // Segment timers
     const ct = card(body, "Practice timer");
     if (seg.idx >= 0) {
