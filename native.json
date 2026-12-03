@@ -1,9 +1,9 @@
 {
-  "versionCode": 104,
-  "versionName": "2.0.4",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.4.apk",
-  "sha256": "566dbd958103e5944d9823b844df9097c38720b5793088b85d6e9bcd0676204c",
-  "sizeBytes": 13598975,
+  "versionCode": 105,
+  "versionName": "2.0.5",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.5.apk",
+  "sha256": "92e7429e53a5433277a1dfb08ec3187a104110db7b4417e6e54239e6c9c0058a",
+  "sizeBytes": 13367145,
   "minSdk": 26,
-  "notes": "Play-tab Drones layout uses the full JI catalog with a Basic / Triads / Raag colors / Custom group selector, a Suggested pad from the raag's vadi/samvadi, an inline Custom builder, and the same catalog snapped for 12-TET Drones. Low Sa / High Sa, latch, and multitouch unchanged."
+  "notes": "Raag/scale rows fill the full width; repeated Re above Sa"
 }
