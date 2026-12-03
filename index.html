@@ -67,7 +67,7 @@
     flex-direction: column;
     padding-top: calc(8px + var(--safe-t));
     padding-right: calc(10px + var(--safe-r));
-    padding-bottom: var(--dead-bottom);
+    padding-bottom: calc(var(--dead-bottom) + 48px);
     padding-left: calc(10px + var(--safe-l));
     gap: 8px;
     background: radial-gradient(120% 60% at 50% 0%, var(--bg1), var(--bg2) 70%) no-repeat, var(--bg2);
@@ -343,6 +343,23 @@
   @keyframes sheetIn { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
   /* swara big-pad shapes + octave banding */
+  .st-tabs { display: flex; gap: 6px; margin: 2px 0 10px; position: sticky; top: 0; z-index: 2; }
+  .st-tabs .chip { flex: 1 1 0; text-align: center; padding: 9px 4px; }
+  .st-tabs .chip[aria-selected="true"] { background: var(--accent, #7aa2ff); color: var(--on-accent, #0b0f14); font-weight: 700; }
+  #sheet-setups .panel { overflow-y: scroll; scrollbar-width: auto; scrollbar-color: color-mix(in srgb, var(--accent, #7aa2ff) 70%, transparent) color-mix(in srgb, var(--text) 10%, transparent); }
+  #sheet-setups .panel::-webkit-scrollbar { width: 14px; }
+  #sheet-setups .panel::-webkit-scrollbar-track { background: color-mix(in srgb, var(--text) 10%, transparent); border-radius: 7px; margin: 8px 0; }
+  #sheet-setups .panel::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--accent, #7aa2ff) 70%, transparent); border-radius: 7px; min-height: 56px; border: 2px solid transparent; background-clip: padding-box; }
+  #swara-strip[hidden] { display: none; }
+  #swara-strip { flex: none; margin: 0 0 6px; touch-action: none; }
+  #swara-strip.oct-slider .sl-track { position: relative; height: 34px; border-radius: 17px; background: color-mix(in srgb, var(--text) 8%, transparent); border: 1px solid var(--line, rgba(128,128,128,.3)); touch-action: none; }
+  #swara-strip .sl-thumb { position: absolute; top: 2px; bottom: 2px; border-radius: 15px; background: color-mix(in srgb, var(--accent, #7aa2ff) 70%, transparent); display: flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; pointer-events: none; }
+  #swara-strip.dim-bar { display: flex; gap: 14px; align-items: center; justify-content: center; }
+  #swara-strip .dim-g { display: flex; align-items: center; gap: 6px; }
+  #swara-strip .dim-l { font-size: .78rem; opacity: .7; }
+  #swara-strip .dim-g button { width: 40px; height: 34px; border-radius: 10px; border: 1px solid var(--line, rgba(128,128,128,.3)); background: transparent; color: inherit; font-size: 1.1rem; }
+  #swara-strip .dim-v { min-width: 1.6em; text-align: center; font-weight: 700; }
+  #pads.swara-grid .pad.edge { opacity: .72; border-style: dashed; }
   #pads.shape-big { gap: 6px; }
   #pads.shape-big .pad { border-radius: 14px; padding: 4px; }
   #pads.shape-big .pad .name { font-size: clamp(1rem, 5vw, 1.35rem); }
@@ -844,6 +861,25 @@
   .pad.mark-5::after { background: #4a7a48; }
   .pad.flip { animation: cp-flip 150ms ease; }
   @keyframes cp-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.04); } 100% { transform: scaleX(1); } }
+
+  #app-nav {
+    display: flex; align-items: stretch; flex: 0 0 auto;
+    margin: 0 -10px calc(-1 * var(--dead-bottom, 0px));
+    padding: 2px 0 var(--safe-b, 0px);
+    background: var(--s1);
+    box-shadow: inset 0 1px 0 var(--line);
+    z-index: 8;
+    min-height: 48px;
+  }
+  #app-nav button {
+    flex: 1 1 0; margin: 0; padding: 12px 2px; border: 0; background: transparent;
+    color: var(--text2); font: inherit; font-size: .66rem; font-weight: 500;
+    letter-spacing: .02em; display: flex; align-items: center; justify-content: center;
+    min-height: 44px; touch-action: manipulation;
+  }
+  #app-nav button[aria-current="page"] { color: var(--accent); font-weight: 650; }
+  #app-nav button .gear { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
+  #app-nav .nav-div { width: 1px; flex: 0 0 1px; margin: 8px 0; background: var(--line); opacity: .55; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -953,6 +989,22 @@
     <div id="drone-bar" hidden aria-label="Drone sets"></div>
     <div id="pads" role="group" aria-label="Chord pads"></div>
   </div>
+  <nav id="app-nav" aria-label="Main">
+    <button type="button" data-nav="play">Play</button>
+    <span class="nav-div" aria-hidden="true"></span>
+    <button type="button" data-nav="synth">Synth</button>
+    <span class="nav-div" aria-hidden="true"></span>
+    <button type="button" data-nav="mix">Mix · FX</button>
+    <span class="nav-div" aria-hidden="true"></span>
+    <button type="button" data-nav="metro">Metronome</button>
+    <span class="nav-div" aria-hidden="true"></span>
+    <button type="button" data-nav="settings" aria-label="Settings">
+      <svg class="gear" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3" stroke-width="1.6"/>
+        <path stroke-width="1.6" stroke-linejoin="round" d="M19.4 13a7.8 7.8 0 0 0 .05-2l2.05-1.6-2-3.46-2.45 1a8 8 0 0 0-1.73-1L15 2h-4l-.32 2.34a8 8 0 0 0-1.73 1l-2.45-1-2 3.46L6.55 11a7.8 7.8 0 0 0 0 2l-2.05 1.6 2 3.46 2.45-1a8 8 0 0 0 1.73 1L11 22h4l.32-2.34a8 8 0 0 0 1.73-1l2.45 1 2-3.46Z"/>
+      </svg>
+    </button>
+  </nav>
   <div id="gesture-dead-zone" aria-hidden="true"></div>
 
   <!-- Sheets -->
@@ -1167,29 +1219,23 @@
 </script>
 
 <script>
-/* Shared Bend mapping (native BendMap.kt).
-   Centre = 0. [u] is signed offset in pad half-heights (raw).
-   ATTACK_ZERO = HARD = 0.20: exact 0 on attack and slow rest (easy unbent taps).
-   EDGE = 0.75: full bend (±1), clamped beyond (outer 25% of half-height starts fully bent).
-   SOFT = 0.30: soft attraction cubic ends; then the power curve.
-   EXP = 1.6. shaped(u) = sign(u) · ((|u|−ATTACK_ZERO)/(EDGE−ATTACK_ZERO))^EXP
-     for ATTACK_ZERO < |u| < EDGE; 0 inside the zero zone; ±1 at/beyond EDGE.
-   Cubic is C1 at SOFT with shaped: f(HARD)=0, f'(HARD)=0,
-   f(SOFT)=shaped(SOFT), f'(SOFT)=shaped'(SOFT).
-   Attack outside ATTACK_ZERO and flicks ≥ FLICK use shaped (continuous at the
-   zero-zone boundary; no jump when the magnet releases). */
+/* Shared Bend mapping (native BendMap.kt): ONE unified soft-stop model.
+   Plain curve shaped(u): 0 within CURVE_REST of centre, convex power curve to +-1 at EDGE.
+   Stops (amount space): 0, +-NOTE1 (+-1 scale degree), +-1 (edge plateau) for scales; 0, +-1 for chords.
+   Strength: STRENGTH_ZERO > STRENGTH_ONE > STRENGTH_EDGE. Same three rules at every stop:
+   (a) first-tap capture within CAPTURE_BASE*strength snaps exactly to the stop;
+   (b) slow settle: below SETTLE_SPEED the magnet is on, drawing pitch smoothly to the nearest stop
+       within PULL_BASE*strength (exactly on it inside the capture width);
+   (c) pass-through: at/above FLICK the magnet is off and pitch follows the plain curve.
+   The magnet weight eases over BLEND_SEC, so engaging / releasing never jumps. */
 (function (root) {
-  var ATTACK_ZERO = 0.20, HARD = 0.20, SOFT = 0.30, EDGE = 0.75, FLICK = 1.5, EXP = 1.6;
-  var BAND = SOFT - HARD, SPAN = EDGE - ATTACK_ZERO;
-  function tOf(au) {
-    var t = (au - ATTACK_ZERO) / SPAN;
-    if (t < 0) t = 0; else if (t > 1) t = 1;
-    return t;
-  }
-  var JOIN = Math.pow(tOf(SOFT), EXP);
-  var JOIN_SLOPE = EXP * Math.pow(tOf(SOFT), EXP - 1) / SPAN;
-  var CUBIC_A = JOIN_SLOPE / (BAND * BAND) - 2 * JOIN / (BAND * BAND * BAND);
-  var CUBIC_B = 3 * JOIN / (BAND * BAND) - JOIN_SLOPE / BAND;
+  var CURVE_REST = 0.20, EDGE = 0.75, EXP = 1.6, FLICK = 1.5, SETTLE_SPEED = 0.6, BLEND_SEC = 0.045;
+  var CAPTURE_BASE = 0.08, PULL_BASE = 0.24, STRENGTH_ZERO = 1.0, STRENGTH_ONE = 0.60, STRENGTH_EDGE = 0.35;
+  var NOTE1 = 0.50;
+  var SCALE_STOPS = [-1, -NOTE1, 0, NOTE1, 1], CHORD_STOPS = [-1, 0, 1];
+  function clamp01(x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  function smooth(t) { var x = clamp01(t); return x * x * (3 - 2 * x); }
+  function tOf(au) { return clamp01((au - CURVE_REST) / (EDGE - CURVE_REST)); }
   function raw(y, cy, half) {
     var h = half < 1 ? 1 : half;
     var u = (cy - y) / h;
@@ -1198,23 +1244,43 @@
   }
   function shaped(u) {
     var au = u < 0 ? -u : u;
-    if (au <= ATTACK_ZERO) return 0;
+    if (au <= CURVE_REST) return 0;
     var v = Math.pow(tOf(au), EXP);
     return u >= 0 ? v : -v;
   }
-  function magnet(u) {
-    var au = u < 0 ? -u : u;
-    if (au <= HARD) return 0;
-    if (au >= SOFT) return shaped(u);
-    var w = au - HARD;
-    var f = (CUBIC_A * w + CUBIC_B) * w * w;
-    return u >= 0 ? f : -f;
+  function strengthOf(stop) { var s = Math.abs(stop); return s < 1e-4 ? STRENGTH_ZERO : (s < 0.999 ? STRENGTH_ONE : STRENGTH_EDGE); }
+  function stops(scale) { return scale ? SCALE_STOPS : CHORD_STOPS; }
+  function nearestStop(a, scale) {
+    var S = stops(scale), best = 0, bd = Infinity;
+    for (var i = 0; i < S.length; i++) { var d = Math.abs(a - S[i]); if (d < bd) { bd = d; best = S[i]; } }
+    return best;
   }
-  function amount(y, cy, half, speed, attack) {
-    var u = raw(y, cy, half);
-    if (attack) return (u < 0 ? -u : u) <= ATTACK_ZERO ? 0 : shaped(u);
-    if ((speed || 0) >= FLICK) return shaped(u);
-    return magnet(u);
+  function captureWidth(stop) { return CAPTURE_BASE * strengthOf(stop); }
+  function pullWidth(stop) { return PULL_BASE * strengthOf(stop); }
+  function pullGain(d, stop) {
+    var c = captureWidth(stop), w = pullWidth(stop);
+    if (d <= c) return 1;
+    if (d >= w) return 0;
+    return 1 - smooth((d - c) / (w - c));
+  }
+  function magnet(a, scale, weight) {
+    var s = nearestStop(a, scale), w = weight == null ? 1 : clamp01(weight);
+    return a + (s - a) * pullGain(Math.abs(a - s), s) * w;
+  }
+  function attackCapture(a, scale) {
+    var s = nearestStop(a, scale);
+    return Math.abs(a - s) <= captureWidth(s) + 1e-6 ? s : a;
+  }
+  function attackWeight(a, scale) { var s = nearestStop(a, scale); return Math.abs(a - s) <= captureWidth(s) + 1e-6 ? 1 : 0; }
+  function magnetTarget(speed) { return 1 - smooth(((speed || 0) - SETTLE_SPEED) / (FLICK - SETTLE_SPEED)); }
+  function blend(cur, target, dtSec) {
+    var k = 1 - Math.exp(-Math.max(0, dtSec) / (BLEND_SEC / 3));
+    return cur + (target - cur) * k;
+  }
+  function amount(y, cy, half, speed, attack, scale, weight) {
+    var a = shaped(raw(y, cy, half));
+    if (attack) return attackCapture(a, !!scale);
+    return magnet(a, !!scale, weight == null ? magnetTarget(speed) : weight);
   }
   function ratio(amt, range) {
     return Math.pow(2, (amt * (range || 2)) / 12);
@@ -1223,23 +1289,6 @@
     var a = amt || 0;
     var st = a >= 0 ? (upSemis || 0) * a : -((downSemis || 0) * (-a));
     return Math.pow(2, st / 12);
-  }
-  var NOTE1 = 0.50, ATTACK_NOTE1 = 0.08, NOTE1_RELEASE = 0.20;
-  function inAttackNote1(amt) {
-    var a = amt || 0; if (a > 1) a = 1; else if (a < -1) a = -1;
-    return Math.abs(Math.abs(a) - NOTE1) <= ATTACK_NOTE1 + 1e-9;
-  }
-  function attackCaptureNote1(amt) {
-    var a = amt || 0; if (a > 1) a = 1; else if (a < -1) a = -1;
-    if (!inAttackNote1(a)) return a;
-    return a >= 0 ? NOTE1 : -NOTE1;
-  }
-  function releaseNote1Capture(live, captured, originLive, release) {
-    var a = live || 0; if (a > 1) a = 1; else if (a < -1) a = -1;
-    var span = (release == null ? NOTE1_RELEASE : release); if (span < 1e-4) span = 1e-4;
-    var t = Math.abs(a - originLive) / span; if (t < 0) t = 0; else if (t > 1) t = 1;
-    var fade = 1 - t * t * (3 - 2 * t);
-    return a + (captured - originLive) * fade;
   }
   function semisScale(amt, down1, down2, up1, up2) {
     var a = amt || 0, t = NOTE1;
@@ -1287,14 +1336,13 @@
     return a * EDGE;
   }
   var api = {
-    ATTACK_ZERO: ATTACK_ZERO, HARD: HARD, SOFT: SOFT, EDGE: EDGE, FLICK: FLICK, EXP: EXP,
-    NOTE1: NOTE1, ATTACK_NOTE1: ATTACK_NOTE1, NOTE1_RELEASE: NOTE1_RELEASE,
-    BAND: BAND, SPAN: SPAN, JOIN: JOIN, JOIN_SLOPE: JOIN_SLOPE, CUBIC_A: CUBIC_A, CUBIC_B: CUBIC_B,
-    raw: raw, shaped: shaped, magnet: magnet, amount: amount, ratio: ratio, ratioAsym: ratioAsym,
-    lerpLog: lerpLog, hzScale: hzScale, hzRange: hzRange,
-    semisScale: semisScale, ratioScale: ratioScale, inAttackNote1: inAttackNote1,
-    attackCaptureNote1: attackCaptureNote1, releaseNote1Capture: releaseNote1Capture,
-    smoothTauSec: smoothTauSec, indicatorFrac: indicatorFrac
+    CURVE_REST: CURVE_REST, EDGE: EDGE, EXP: EXP, FLICK: FLICK, SETTLE_SPEED: SETTLE_SPEED, BLEND_SEC: BLEND_SEC,
+    CAPTURE_BASE: CAPTURE_BASE, PULL_BASE: PULL_BASE, STRENGTH_ZERO: STRENGTH_ZERO, STRENGTH_ONE: STRENGTH_ONE, STRENGTH_EDGE: STRENGTH_EDGE,
+    NOTE1: NOTE1, raw: raw, shaped: shaped, strengthOf: strengthOf, stops: stops, nearestStop: nearestStop,
+    captureWidth: captureWidth, pullWidth: pullWidth, pullGain: pullGain, magnet: magnet,
+    attackCapture: attackCapture, attackWeight: attackWeight, magnetTarget: magnetTarget, blend: blend, amount: amount,
+    ratio: ratio, ratioAsym: ratioAsym, lerpLog: lerpLog, hzScale: hzScale, hzRange: hzRange,
+    semisScale: semisScale, ratioScale: ratioScale, smoothTauSec: smoothTauSec, indicatorFrac: indicatorFrac
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.CPBend = api;
@@ -1948,11 +1996,16 @@
       filter: { type: "off", cutoff: 8000, res: 0, keytrack: 0.5, envAmt: 0 },
       fenv: { a: 0.01, d: 0.3, s: 0.5, r: 0.2 },
       aenv: { a: 0.02, d: 0.1, s: 1, r: 0.06 },
-      lfo: { wave: "sine", rate: 5, sync: "off", dest: "off", depth: 0.2, delay: 0, fade: 0.3 },
+      lfo: { wave: "sine", rate: 5, sync: "off", dest: "off", depth: 0.2, delay: 0, fade: 0.3, mode: "free", jitter: 0.08 },
       unison: { voices: 1, spread: 12 },
-      vel: { source: "off", amp: 0.5, filter: 0.5 },
+      vel: { source: "pressure", amp: 0.5, filter: 0.5 },
       level: 1,
       body: { f1: 250, g1: 0, q1: 4, f2: 500, g2: 0, q2: 3.2, f3: 1800, g3: 0, q3: 2.4 },
+      engine: "sub",          // sub | fm
+      quality: "1x",          // 1x | 2x
+      filterShape: "clean",   // clean | sat | ladder
+      mods: [{ src: "pressure", dst: "velocity", amt: 1 }],
+
     };
     function clonePatch(p) { return JSON.parse(JSON.stringify(p)); }
     function mergePatch(p) {
@@ -2087,7 +2140,30 @@
           ns.connect(ng); ng.connect(mixer); ns.start(t, Math.random() * 1.9);
           v.noiseSrc = ns; v.nodes.push(ng);
         }
+        if ((p.engine === "fm") && v.oscs.length >= 2) {
+          const car = v.oscs[0], mod = v.oscs[1];
+          try { mod.osc.disconnect(); } catch (e) {}
+          const fmG = ctx.createGain();
+          fmG.gain.value = note.hz * 2 * (p.mix > 0 ? p.mix : 0.5);
+          mod.osc.connect(fmG);
+          fmG.connect(car.osc.frequency);
+          v.nodes.push(fmG);
+        }
         let head = mixer;
+        if (p.filterShape === "sat" || p.filterShape === "ladder") {
+          const sh = ctx.createWaveShaper();
+          const N = 1025, c = new Float32Array(N);
+          const drive = p.filterShape === "ladder" ? 2.2 : 1.6;
+          for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; c[i] = Math.tanh(x * drive); }
+          sh.curve = c; sh.oversample = p.quality === "2x" ? "2x" : "none";
+          head.connect(sh); head = sh; v.nodes.push(sh);
+        } else if (p.quality === "2x") {
+          const sh = ctx.createWaveShaper();
+          const N = 257, c = new Float32Array(N);
+          for (let i = 0; i < N; i++) { const x = (i / (N - 1)) * 2 - 1; c[i] = x; }
+          sh.curve = c; sh.oversample = "2x";
+          head.connect(sh); head = sh; v.nodes.push(sh);
+        }
         const ft = p.filter.type;
         if (ft && ft !== "off") {
           const kind = ft.slice(0, 2) === "lp" ? "lowpass" : (ft.slice(0, 2) === "hp" ? "highpass" : "bandpass");
@@ -2132,9 +2208,12 @@
           });
         }
         const env = ctx.createGain(); v.env = env; v.nodes.push(env);
-        const velAmp = p.vel.source !== "off" ? 1 - p.vel.amp * (1 - vel) : 1;
+        const usesVel = p.vel.source !== "off" || (p.mods && p.mods.some(function (m) { return m && m.dst === "velocity" && Math.abs(m.amt) > 0.001; }));
+        const velAmp = usesVel ? 1 - (p.vel.amp || 0.5) * (1 - vel) : 1;
         const level = note.amp * velAmp * (p.level || 1);
+        v.baseLevel = note.amp * (p.level || 1);
         v.level = level;
+        v.pressAmt = usesVel ? (p.vel.amp || 0.5) : 0;
         const ae = p.aenv;
         if (opts.fadeIn) {
           const fade = Math.max(0.02, opts.fadeIn);
@@ -2154,7 +2233,18 @@
           fade.gain.setValueAtTime(0, t);
           fade.gain.setValueAtTime(0, t + L.delay);
           fade.gain.linearRampToValueAtTime(1, t + L.delay + Math.max(0.01, L.fade));
-          lfo.connect(fade); v.lfoFade = fade;
+          const mode = L.mode || "free";
+          let src = lfo;
+          if (mode !== "global") {
+            const lo = ctx.createOscillator();
+            lo.type = L.wave === "random" ? "square" : (L.wave || "sine");
+            const rt = lfoRate() * (1 + ((L.jitter || 0) * (Math.random() * 2 - 1)));
+            lo.frequency.value = Math.max(0.05, rt);
+            const st = mode === "free" ? t - (Math.random() / Math.max(0.05, rt)) : t;
+            lo.start(Math.max(0, st));
+            v.nodes.push(lo); v.voiceLfo = lo; src = lo;
+          }
+          src.connect(fade); v.lfoFade = fade;
           const dg = ctx.createGain(); v.nodes.push(dg);
           fade.connect(dg);
           if (L.dest === "pitch") { dg.gain.value = L.depth * 100; v.oscs.forEach(function (o) { dg.connect(o.osc.detune); }); }
@@ -2347,6 +2437,22 @@
         startChord: startChord, releaseChord: releaseChord, glideChord: glideChord, bendChord: bendChord, reshapeChord: reshapeChord, tick: tick,
         setVolume: function (v) { master.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
         setMetroVolume: function (v) { metroIn.gain.setTargetAtTime(v, ctx.currentTime, 0.03); },
+        setPressure: function (chord, press) {
+          if (!chord || !chord.voices) return;
+          const pr = Math.max(0, Math.min(1, press));
+          const tnow = ctx.currentTime;
+          chord.voices.forEach(function (v) {
+            if (!v.env) return;
+            v.vel = pr;
+            if (!v.pressAmt) return;
+            const target = (v.baseLevel || v.level || 1) * (1 - v.pressAmt * (1 - pr));
+            hold(v.env.gain, tnow);
+            // keep sustain-ish current envelope by steering toward new peak * current ratio is hard;
+            // setTarget is enough for live pressure.
+            v.env.gain.setTargetAtTime(Math.max(0, target * (patch.aenv.s > 0.05 ? patch.aenv.s : 1)), tnow, 0.03);
+            v.level = target;
+          });
+        },
         setAutoLevel: function (on, amt) {
           if (on != null) autoLevel = !!on;
           if (typeof amt === "number") autoLevelAmt = Math.max(0, Math.min(1, amt));
@@ -2652,7 +2758,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.11";
+  const WEB_VERSION = "1.5.0";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -2815,7 +2921,11 @@
     saFine: 0,               // cents offset applied to every pitch (Sa transposer)
     bb: false,               // display names for Bb trumpet (written = concert + 2)
     menuMode: "auto",        // auto (compact on swar grid) | compact | full
+    settingsTab: "play",     // play | sound | display | system
     swaraShape: "4x8",       // 4x8 | focus | octrows
+    swaraOffset: 0,          // octave rows: which of the 13 columns holds Sa (0..12)
+    swaraRows: 8,            // 4x8 shape rows (2..8)
+    swaraCols: 4,            // 4x8 shape columns (4..12)
     focusStart: 7,           // first swara index shown in focus mode (7 = madhya Sa)
     haptics: "subtle",       // off | subtle | full
     metroHaptic: false,
@@ -2840,8 +2950,11 @@
     autoLevelAmt: 1,          // 0 = no drop, 1 = 1/sqrt(n)
     droneGroup: "basic",      // basic | triad | color | custom
     droneCustom: [0, 7],      // pitch classes for the Custom builder (shared with native)
+    pressEnabled: true,       // 1.5.0: map pointer size/pressure onto velocity
+    pressMin: 8,
+    pressMax: 60,
   };
-  const PREF_KEYS = ["jiEt", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup"];
+  const PREF_KEYS = ["jiEt", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "settingsTab", "swaraShape", "swaraOffset", "swaraRows", "swaraCols", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup", "pressEnabled", "pressMin", "pressMax"];
   let patch = ChordPadsAudio.mergePatch(null);
 
   // latch / latchMode stay in sync. Writing the old boolean (tests, saved setups) maps
@@ -3532,7 +3645,49 @@
     if (engine && engine.setAutoLevel) engine.setAutoLevel(state.autoLevel, state.autoLevelAmt);
   }
 
+  const SW_SPAN = 13, SW_ROWS = 3;
+  function clampInt(v, lo, hi) { v = Math.round(Number(v)); if (!isFinite(v)) v = lo; return Math.max(lo, Math.min(hi, v)); }
+  function swaraPadAt(oct, idx, edge, col) {
+    const sw = SWARAS[idx];
+    let octDots = 0;
+    if (oct < 0) octDots = -1; else if (oct === 1) octDots = 1; else if (oct >= 2) octDots = 2;
+    return { id: "sw-" + oct + "-" + sw.id, kind: "swara", title: sw.name, name: sw.name, sargam: sw.name,
+      octDots: octDots, col: col + 1, tonic: sw.id === "Sa", edge: !!edge, ratio: (sw.num / sw.den) * Math.pow(2, oct), sub: "" };
+  }
+  /** Cells of the current swar grid: [{pad,row,col}] with row 0 at the top (highest). */
+  function swaraCells(shape, offset, rows, cols) {
+    shape = shape || state.swaraShape;
+    const cells = [];
+    if (shape === "octrows") {
+      const off = clampInt(offset == null ? state.swaraOffset : offset, 0, SW_SPAN - 1);
+      for (let r = 0; r < SW_ROWS; r++) {
+        const octRel = -1 + (SW_ROWS - 1 - r);
+        for (let c = 0; c < SW_SPAN; c++) {
+          const deg = c - off;
+          const oct = octRel + Math.floor(deg / 12);
+          const idx = ((deg % 12) + 12) % 12;
+          const edge = !(deg >= 0 && deg <= 12) || deg === 12;
+          cells.push({ pad: swaraPadAt(oct, idx, edge, c), row: r, col: c });
+        }
+      }
+    } else {
+      const nc = clampInt(cols == null ? state.swaraCols : cols, 4, 12), nr = clampInt(rows == null ? state.swaraRows : rows, 2, 8);
+      let oct = -1, idx = 5;
+      for (let i = 0; i < nc * nr; i++) {
+        const r = nr - 1 - Math.floor(i / nc);
+        cells.push({ pad: swaraPadAt(oct, idx, false, i % nc), row: r, col: i % nc });
+        idx++; if (idx >= 12) { idx = 0; oct++; }
+      }
+    }
+    return cells;
+  }
   function swaraPads() {
+    if (state.swaraShape === "focus") return swaraPadsAll();
+    const seen = {}, out = [];
+    swaraCells().forEach(function (c) { if (!seen[c.pad.id]) { seen[c.pad.id] = 1; out.push(c.pad); } });
+    return out;
+  }
+  function swaraPadsAll() {
     const pads = [];
     let oct = SWARA_START.oct;
     let idx = SWARA_START.idx;
@@ -3829,6 +3984,82 @@
     el.appendChild(below);
   }
 
+  function swaraButton(pad) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "pad band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.edge ? " edge" : "");
+    btn.dataset.id = pad.id;
+    btn.setAttribute("aria-label", pad.title);
+    btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
+    renderSargam(btn.querySelector(".name"), pad);
+    bindPad(btn, pad);
+    return btn;
+  }
+
+  /** Slider strip (octave rows) / dimension toolbar (4x8) directly above the pad grid. */
+  function renderSwaraStrip() {
+    const box = document.getElementById("pads");
+    let strip = document.getElementById("swara-strip");
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "swara-strip";
+      box.parentNode.insertBefore(strip, box);
+    }
+    const on = state.tuning === "ji" && state.layout === "swara" && state.swaraShape !== "focus";
+    strip.hidden = !on;
+    if (on && state.swaraShape === "octrows" && strip.className === "oct-slider" && strip.firstChild) {
+      // keep the live slider element (a drag in progress holds pointer capture on it)
+      const th = strip.querySelector(".sl-thumb");
+      th.style.left = (state.swaraOffset * 100 / SW_SPAN) + "%"; th.setAttribute("aria-valuenow", String(state.swaraOffset));
+      return;
+    }
+    strip.innerHTML = "";
+    strip.className = "";
+    if (!on) return;
+    if (state.swaraShape === "octrows") {
+      strip.className = "oct-slider";
+      const track = document.createElement("div");
+      track.className = "sl-track";
+      const thumb = document.createElement("div");
+      thumb.className = "sl-thumb";
+      thumb.setAttribute("role", "slider");
+      thumb.setAttribute("aria-label", "Sa column");
+      thumb.setAttribute("aria-valuemin", "0"); thumb.setAttribute("aria-valuemax", String(SW_SPAN - 1));
+      thumb.setAttribute("aria-valuenow", String(state.swaraOffset));
+      thumb.style.width = (100 / SW_SPAN) + "%";
+      thumb.style.left = (state.swaraOffset * 100 / SW_SPAN) + "%";
+      thumb.textContent = swaraLabel("Sa");
+      track.appendChild(thumb); strip.appendChild(track);
+      let drag = false;
+      function setFrom(ev) {
+        const r = track.getBoundingClientRect();
+        const c = clampInt(Math.floor((ev.clientX - r.left) / r.width * SW_SPAN), 0, SW_SPAN - 1);
+        if (c !== state.swaraOffset) {
+          state.swaraOffset = c; persist();
+          thumb.style.left = (c * 100 / SW_SPAN) + "%"; thumb.setAttribute("aria-valuenow", String(c));
+          renderPads();
+        }
+      }
+      track.addEventListener("pointerdown", function (ev) { drag = true; try { track.setPointerCapture(ev.pointerId); } catch (e) {} setFrom(ev); ev.preventDefault(); ev.stopPropagation(); });
+      track.addEventListener("pointermove", function (ev) { if (drag) { setFrom(ev); ev.preventDefault(); } });
+      const end = function () { drag = false; };
+      track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
+    } else {
+      strip.className = "dim-bar";
+      [["Rows", "swaraRows", 2, 8], ["Cols", "swaraCols", 4, 12]].forEach(function (d) {
+        const g = document.createElement("div"); g.className = "dim-g";
+        const lab = document.createElement("span"); lab.className = "dim-l"; lab.textContent = d[0];
+        const minus = document.createElement("button"); minus.type = "button"; minus.textContent = "−"; minus.setAttribute("aria-label", d[0] + " fewer");
+        const val = document.createElement("span"); val.className = "dim-v"; val.textContent = String(state[d[1]]);
+        const plus = document.createElement("button"); plus.type = "button"; plus.textContent = "+"; plus.setAttribute("aria-label", d[0] + " more");
+        function step(k) { return function () { const n = clampInt(state[d[1]] + k, d[2], d[3]); if (n !== state[d[1]]) { state[d[1]] = n; persist(); renderPads(); } }; }
+        minus.addEventListener("click", step(-1)); plus.addEventListener("click", step(1));
+        g.appendChild(lab); g.appendChild(minus); g.appendChild(val); g.appendChild(plus);
+        strip.appendChild(g);
+      });
+    }
+  }
+
   function renderPads() {
     invalidatePadCache();
     const box = document.getElementById("pads");
@@ -3865,43 +4096,28 @@
         bindPad(btn, pad);
         box.appendChild(btn);
       });
-    } else if (swara && state.swaraShape !== "octrows") {
-      // Big-pad shapes: lowest note bottom-left, rising left->right, bottom->top, so the
-      // much-used madhya Sa..Pa stretch sits in the lower-middle of the screen (thumb reach).
-      let list = pads, cols = 4;
-      if (state.swaraShape === "focus") {
-        const st0 = Math.max(0, Math.min(pads.length - 18, state.focusStart));
-        list = pads.slice(st0, st0 + 18); cols = 3;
-      }
+    } else if (swara && state.swaraShape === "focus") {
+      const st0 = Math.max(0, Math.min(pads.length - 18, state.focusStart));
+      const list = pads.slice(st0, st0 + 18), cols = 3;
       const rows = Math.ceil(list.length / cols);
       box.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
       box.style.gridTemplateRows = "repeat(" + rows + ", 1fr)";
       list.forEach(function (pad, i) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pad band" + pad.octDots + (pad.tonic ? " tonic" : "");
-        btn.dataset.id = pad.id;
-        btn.setAttribute("aria-label", pad.title);
+        const btn = swaraButton(pad);
         btn.style.gridColumn = String((i % cols) + 1);
         btn.style.gridRow = String(rows - Math.floor(i / cols));
-        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
-        renderSargam(btn.querySelector(".name"), pad);
-        bindPad(btn, pad);
         box.appendChild(btn);
       });
     } else if (swara) {
-      box.style.gridTemplateColumns = "repeat(12, 1fr)";
-      box.style.gridTemplateRows = "auto";
-      pads.forEach(function (pad) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pad band" + pad.octDots + (pad.tonic ? " tonic" : "");
-        btn.dataset.id = pad.id;
-        btn.setAttribute("aria-label", pad.title);
-        btn.style.gridColumn = String(pad.col);
-        btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
-        renderSargam(btn.querySelector(".name"), pad);
-        bindPad(btn, pad);
+      const cells = swaraCells();
+      const nc = state.swaraShape === "octrows" ? SW_SPAN : clampInt(state.swaraCols, 4, 12);
+      const nr = state.swaraShape === "octrows" ? SW_ROWS : clampInt(state.swaraRows, 2, 8);
+      box.style.gridTemplateColumns = "repeat(" + nc + ", 1fr)";
+      box.style.gridTemplateRows = "repeat(" + nr + ", 1fr)";
+      cells.forEach(function (c) {
+        const btn = swaraButton(c.pad);
+        btn.style.gridColumn = String(c.col + 1);
+        btn.style.gridRow = String(c.row + 1);
         box.appendChild(btn);
       });
     } else {
@@ -3925,6 +4141,7 @@
         box.appendChild(btn);
       });
     }
+    renderSwaraStrip();
     highlightPads();
     applyMenuMode();
     refreshDroneBar();
@@ -4174,6 +4391,28 @@
       pendingTwoTap = { cellKey: ptr.cellKey, endedAt: now };
     }
   }
+
+  function pointerRaw(ev) {
+    const w = (ev.width || 0), h = (ev.height || 0);
+    if (w > 0 || h > 0) return Math.max(w, h);
+    if (typeof ev.pressure === "number" && ev.pressure > 0 && ev.pressure < 1) return ev.pressure * 50;
+    return 30;
+  }
+  function mapPressure(ev) {
+    if (state.pressEnabled === false) return 0.7;
+    const raw = ev == null ? 30 : pointerRaw(ev);
+    const lo = state.pressMin == null ? 8 : state.pressMin;
+    const hi = state.pressMax == null ? 60 : state.pressMax;
+    const span = Math.max(4, hi - lo);
+    return Math.max(0, Math.min(1, (raw - lo) / span));
+  }
+  function applyLivePressure(pad, ev) {
+    if (!engine || !pad || !sounding.has(pad.id)) return;
+    const ch = sounding.get(pad.id);
+    const pr = mapPressure(ev);
+    if (ch && ch.chord && engine.setPressure) engine.setPressure(ch.chord, pr);
+  }
+
   function onPadDown(ev) {
     if (!ev.target || !ev.target.closest || !ev.target.closest("#pads")) return;
     if (ev.clientY >= window.innerHeight - deadBottomPx) return;
@@ -4191,6 +4430,8 @@
     if (patch.vel && patch.vel.source === "position") {
       const pel = document.querySelector('#pads .pad[data-id="' + pad.id + '"]');
       if (pel) { const r = pel.getBoundingClientRect(); nextVel = 0.35 + 0.65 * Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)); }
+    } else if (!patch.vel || patch.vel.source !== "off") {
+      nextVel = mapPressure(ev);
     }
     const alreadyPinned = pinned.has(pad.id);
     const alreadyLatched = state.latch && latched.has(pad.id) && sounding.has(pad.id);
@@ -4355,16 +4596,13 @@
     const now = performance.now();
     const dt = now - (ptr.lastT || now);
     const speed = dt <= 0 ? 0 : Math.abs(y - (ptr.lastY || y)) / (dt / 1000) / Math.max(1, ptr.padH);
-    let live = CPBend.amount(y, ptr.padCy, ptr.padH / 2, speed, !!instant);
-    let amt = live;
-    if (state.layout === "scale") {
-      if (instant && CPBend.attackCaptureNote1) {
-        const cap = CPBend.attackCaptureNote1(live);
-        if (cap !== live) { ptr.note1Live = live; ptr.note1Captured = cap; amt = cap; }
-      } else if (ptr.note1Captured != null && CPBend.releaseNote1Capture) {
-        amt = CPBend.releaseNote1Capture(live, ptr.note1Captured, ptr.note1Live);
-        if (Math.abs(live - ptr.note1Live) >= (CPBend.NOTE1_RELEASE || 0.2)) { ptr.note1Live = null; ptr.note1Captured = null; }
-      }
+    const scaleBend = state.layout === "scale";
+    const plain = CPBend.shaped(CPBend.raw(y, ptr.padCy, ptr.padH / 2));
+    let amt;
+    if (instant) { amt = CPBend.attackCapture(plain, scaleBend); ptr.magnetW = CPBend.attackWeight(plain, scaleBend); }
+    else {
+      ptr.magnetW = CPBend.blend(ptr.magnetW || 0, CPBend.magnetTarget(speed), Math.max(0, dt) / 1000);
+      amt = CPBend.magnet(plain, scaleBend, ptr.magnetW);
     }
     ptr.lastY = y; ptr.lastT = now;
     ptr.bendAmt = amt;
@@ -4382,6 +4620,7 @@
   function onPadMove(ev) {
     const ptr = pointers.get(ev.pointerId);
     if (!ptr) return;
+    if (ptr.pad) applyLivePressure(ptr.pad, ev);
     if (ptr.pinch && window.CPPinch) {
       let partner = null;
       pointers.forEach(function (q, id) { if (id !== ev.pointerId && q.cellKey === ptr.cellKey && q.pinch) partner = q; });
@@ -5123,10 +5362,12 @@
 
   window.CP = window.CP || {};
   Object.assign(window.CP, {
+    swaraCells: swaraCells,
     state: state, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
     setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
+    mapPressure: mapPressure, pointerRaw: pointerRaw,
     JI_CHORDS: JI_CHORDS, JI_DRONE_GROUPS: JI_DRONE_GROUPS, PLAY_DRONE_LEGACY: PLAY_DRONE_LEGACY,
     droneById: droneById, suggestedDrone: suggestedDrone, customDronePad: customDronePad,
     suggestedPcs: suggestedPcs, droneRatios: droneRatios, droneRatioLegend: droneRatioLegend,
@@ -5902,6 +6143,31 @@
     });
     const body = $("synth-body"); body.innerHTML = "";
     const mod = function (fn) { const q = CP.getPatch(); fn(q); if (!/\*$/.test(q.name) && PRESETS.some(function (x) { return x.name === q.name; })) q.name = q.name + " *"; applyPatch(q, true); return q; };
+    // Prominent default routing panel (1.5.0)
+    (function () {
+      if (!p.mods || !p.mods.length) p.mods = [{ src: "pressure", dst: "velocity", amt: 1 }];
+      const SOURCES = [["pressure", "Pressure"], ["lfo", "LFO 1"], ["env", "Amp env"], ["velocity", "Velocity"], ["key", "Key"]];
+      const DESTS = [["velocity", "Velocity"], ["amp", "Amp"], ["filter", "Cutoff"], ["pitch", "Pitch"], ["off", "Off"]];
+      const cmx = card(body, "Mod matrix");
+      cmx.appendChild(h("div", "sub-l", "Ready to customize. Active routings are listed first; Pressure → Velocity is the default."));
+      p.mods.forEach(function (slot, i) {
+        const row = h("div", "row");
+        const lab = h("span", "sub-l", (i + 1) + ".");
+        row.appendChild(lab);
+        chipRow(row, SOURCES, slot.src || "pressure", function (v) { mod(function (q) { q.mods = (q.mods || p.mods).slice(); q.mods[i] = Object.assign({}, q.mods[i], { src: v }); }); buildSynth(); });
+        row.appendChild(h("span", "sub-l", "→"));
+        chipRow(row, DESTS, slot.dst || "velocity", function (v) { mod(function (q) { q.mods = (q.mods || p.mods).slice(); q.mods[i] = Object.assign({}, q.mods[i], { dst: v }); }); buildSynth(); });
+        const amt = h("span", "sub-l"); amt.textContent = Math.round((slot.amt == null ? 1 : slot.amt) * 100) + "%";
+        const sl = h("input"); sl.type = "range"; sl.min = 0; sl.max = 100; sl.value = String(Math.round((slot.amt == null ? 1 : slot.amt) * 100));
+        sl.setAttribute("aria-label", "Amount");
+        sl.addEventListener("input", function () {
+          amt.textContent = sl.value + "%";
+          mod(function (q) { q.mods = (q.mods || p.mods).slice(); q.mods[i] = Object.assign({}, q.mods[i], { amt: +sl.value / 100 }); });
+        });
+        row.appendChild(sl); row.appendChild(amt);
+        cmx.appendChild(row);
+      });
+    })();
     const WAVES = [["sine", "Sin"], ["triangle", "Tri"], ["sawtooth", "Saw"], ["square", "Sqr"], ["pulse", "Pls"]];
     const kn = function (grid, label, path, cfg) {
       const get = function (o) { return path.reduce(function (a, k) { return a[k]; }, o); };
@@ -5954,6 +6220,8 @@
     const cl = card(body, "LFO");
     const lr = h("div", "row"); cl.appendChild(lr);
     chipRow(lr, [["off", "Off"], ["pitch", "Pitch"], ["filter", "Filter"], ["amp", "Amp"]], p.lfo.dest, function (v) { mod(function (q) { q.lfo.dest = v; }); buildSynth(); });
+    const lm = h("div", "row"); lm.appendChild(h("span", "sub-l", "Voice LFO")); cl.appendChild(lm);
+    chipRow(lm, [["global", "Shared"], ["sync", "Key-sync"], ["free", "Per-voice"]], p.lfo.mode || "free", function (v) { mod(function (q) { q.lfo.mode = v; }); buildSynth(); });
     const lr2 = h("div", "row"); cl.appendChild(lr2);
     chipRow(lr2, [["sine", "Sin"], ["triangle", "Tri"], ["sawtooth", "Saw"], ["square", "Sqr"]], p.lfo.wave, function (v) { mod(function (q) { q.lfo.wave = v; }); buildSynth(); });
     chipRow(lr2, [["off", "Free"], ["1/4", "♩ sync"], ["1/8", "♪ sync"], ["1/16", "16th"], ["1/1", "bar"]], p.lfo.sync, function (v) { mod(function (q) { q.lfo.sync = v; }); buildSynth(); });
@@ -5963,6 +6231,7 @@
     kn(gl, "Depth", ["lfo", "depth"], { min: 0, max: 1, step: 0.01, format: pct });
     kn(gl, "Delay", ["lfo", "delay"], { min: 0, max: 4, step: 0.01, format: ms });
     kn(gl, "Fade in", ["lfo", "fade"], { min: 0, max: 4, step: 0.01, format: ms });
+    kn(gl, "Jitter", ["lfo", "jitter"], { min: 0, max: 0.4, step: 0.01, format: pct });
     // VOICE
     const cv = card(body, "VOICE");
     const gv = h("div", "kgrid"); cv.appendChild(gv);
@@ -5971,10 +6240,18 @@
     kn(gv, "Vel→amp", ["vel", "amp"], { min: 0, max: 1, step: 0.01, format: pct });
     kn(gv, "Vel→filt", ["vel", "filter"], { min: 0, max: 1, step: 0.01, format: pct });
     const vr = h("div", "row"); vr.appendChild(h("span", "sub-l", "Velocity from")); cv.appendChild(vr);
-    chipRow(vr, [["off", "Off"], ["position", "Tap position (low = soft)"]], p.vel.source, function (v) { mod(function (q) { q.vel.source = v; }); buildSynth(); });
+    chipRow(vr, [["off", "Off"], ["pressure", "Finger pressure"], ["position", "Tap position (low = soft)"]], p.vel.source, function (v) { mod(function (q) { q.vel.source = v; }); buildSynth(); });
     const eng = CP.getEngine();
     const cap = eng ? eng.oscPerVoice() : null;
     cv.appendChild(h("div", "sub-l", "Oscillators per note: " + (cap || "—") + ". Polyphony cap scales down automatically for heavy patches so the Pixel stays smooth."));
+    const cq = card(body, "ENGINE");
+    const er = h("div", "row"); er.appendChild(h("span", "sub-l", "Engine")); cq.appendChild(er);
+    chipRow(er, [["sub", "Subtractive"], ["fm", "4-op FM"]], p.engine || "sub", function (v) { mod(function (q) { q.engine = v; }); buildSynth(); });
+    const qr = h("div", "row"); qr.appendChild(h("span", "sub-l", "Osc quality")); cq.appendChild(qr);
+    chipRow(qr, [["1x", "1×"], ["2x", "2×"]], p.quality || "1x", function (v) { mod(function (q) { q.quality = v; }); buildSynth(); });
+    const fsr = h("div", "row"); fsr.appendChild(h("span", "sub-l", "Filter shape")); cq.appendChild(fsr);
+    chipRow(fsr, [["clean", "Clean"], ["sat", "Sat SVF"], ["ladder", "Ladder"]], p.filterShape || "clean", function (v) { mod(function (q) { q.filterShape = v; }); buildSynth(); });
+    cq.appendChild(h("div", "sub-l", "On the web layer these are lighter stand-ins for the native oversampled engines. 2× uses a slightly softer waveshape; sat/ladder add a drive shaper on the filter."));
     // MASTER: pad-bus auto gain (before the master volume fader on the main screen)
     const cm = card(body, "MASTER");
     const ar = h("div", "row"); ar.appendChild(h("span", "sub-l", "Auto level"));
@@ -6147,6 +6424,42 @@
 
   const setupsSheet = K.sheet("sheet-setups");
   $("open-setups").addEventListener("click", function () { renderSetups(); setupsSheet.open(); });
+
+  (function navBar() {
+    const nav = document.getElementById("app-nav");
+    if (!nav) return;
+    function current() {
+      if (document.getElementById("sheet-setups") && !document.getElementById("sheet-setups").hidden) return "settings";
+      if (document.getElementById("sheet-metro") && !document.getElementById("sheet-metro").hidden) return "metro";
+      if (document.getElementById("sheet-synth") && !document.getElementById("sheet-synth").hidden) return "synth";
+      return "play";
+    }
+    function paint() {
+      const cur = current();
+      nav.querySelectorAll("button[data-nav]").forEach(function (b) {
+        if (b.getAttribute("data-nav") === cur) b.setAttribute("aria-current", "page");
+        else b.removeAttribute("aria-current");
+      });
+    }
+    function closeSheets() {
+      document.querySelectorAll(".sheet").forEach(function (s) { s.hidden = true; s.classList.remove("open"); });
+    }
+    nav.addEventListener("click", function (e) {
+      const b = e.target.closest("button[data-nav]");
+      if (!b) return;
+      const id = b.getAttribute("data-nav");
+      if (id === "play") { closeSheets(); paint(); return; }
+      if (id === "synth") { const t = document.getElementById("open-synth"); if (t) t.click(); else closeSheets(); }
+      else if (id === "mix") { const t = document.getElementById("open-synth"); if (t) t.click(); }
+      else if (id === "metro") { const t = document.getElementById("open-metro"); if (t) t.click(); }
+      else if (id === "settings") { const t = document.getElementById("open-setups"); if (t) t.click(); }
+      setTimeout(paint, 0);
+    });
+    const mo = new MutationObserver(paint);
+    document.querySelectorAll(".sheet").forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ["hidden", "class"] }); });
+    paint();
+  })();
+
   function renderSetups() {
     const body = $("setups-body"); if (!body) return; body.innerHTML = "";
     // Save + list
@@ -6295,6 +6608,51 @@
     chipRow(row("Haptics"), [["off", "Off"], ["subtle", "Subtle"], ["full", "Full"]], CP.state.haptics, function (v) { CP.state.haptics = v; H.mode = v; CP.persist(); H.play("click", 0.8, { force: true }); renderSetups(); });
     chipRow(row("Top menu"), [["auto", "Auto (slim on swar grid)"], ["compact", "Always slim"], ["full", "Always full"]], CP.state.menuMode, function (v) { CP.state.menuMode = v; CP.persist(); CP.applyMenuMode(); renderSetups(); });
     chipRow(row("Hold to lock"), [[1000, "1 s"], [1400, "1.4"], [1800, "1.8 s"], [2500, "2.5"], [3200, "3.2"], [4000, "4 s"]], CP.state.holdMs, function (v) { CP.state.holdMs = +v; CP.persist(); H.play("click", 0.6); renderSetups(); });
+    cs.appendChild(h("div", "sub-l", "Finger pressure uses the contact size (or pointer pressure if the browser reports it). Turn it off to play at a steady 0.7."));
+    const prOn = CP.state.pressEnabled !== false;
+    chipRow(row("Use finger pressure"), [[true, "On"], [false, "Off"]], prOn, function (v) {
+      CP.state.pressEnabled = (v === true || v === "true");
+      CP.persist(); H.play("tick", 0.5); renderSetups();
+    });
+    (function () {
+      const box = h("div");
+      box.appendChild(h("div", "sub-l", "Calibrate pressure"));
+      const hint = h("div", "sub-l");
+      const samples = { soft: [], hard: [] };
+      let phase = "idle";
+      const paint = function () {
+        if (phase === "idle") hint.textContent = "Tap the pad softly a few times, then firmly. Stored min/max: " + Math.round(CP.state.pressMin || 8) + "–" + Math.round(CP.state.pressMax || 60) + ".";
+        else if (phase === "soft") hint.textContent = "Soft taps: " + samples.soft.length + "/4 — press lightly.";
+        else hint.textContent = "Firm taps: " + samples.hard.length + "/4 — press harder.";
+      };
+      const pad = h("button", "chip"); pad.type = "button"; pad.textContent = "Start calibration";
+      pad.addEventListener("pointerdown", function (ev) {
+        ev.preventDefault();
+        if (phase === "idle") { phase = "soft"; samples.soft = []; samples.hard = []; paint(); return; }
+        const raw = CP.pointerRaw ? CP.pointerRaw(ev) : Math.max(ev.width || 0, ev.height || 0) || 30;
+        if (phase === "soft") {
+          samples.soft.push(raw);
+          if (samples.soft.length >= 4) phase = "hard";
+        } else if (phase === "hard") {
+          samples.hard.push(raw);
+          if (samples.hard.length >= 4) {
+            const avg = function (a) { return a.reduce(function (s, x) { return s + x; }, 0) / a.length; };
+            let lo = avg(samples.soft), hi = avg(samples.hard);
+            if (hi < lo) { const tmp = lo; lo = hi; hi = tmp; }
+            if (hi - lo < 4) hi = lo + 8;
+            CP.state.pressMin = lo; CP.state.pressMax = hi; CP.persist();
+            phase = "idle";
+            hint.textContent = "Saved " + Math.round(lo) + "–" + Math.round(hi) + ". Soft then firm is stored.";
+            return;
+          }
+        }
+        paint();
+      });
+      const reset = h("button", "chip", "Reset"); reset.type = "button";
+      reset.addEventListener("click", function () { CP.state.pressMin = 8; CP.state.pressMax = 60; phase = "idle"; samples.soft = []; samples.hard = []; CP.persist(); paint(); H.play("tick", 0.5); });
+      const rowp = h("div", "row"); rowp.appendChild(pad); rowp.appendChild(reset);
+      box.appendChild(hint); box.appendChild(rowp); cs.appendChild(box); paint();
+    })();
     chipRow(row("Bend smoothing"), [[0, "Off"], [15, "15"], [25, "25 ms"], [40, "40"], [80, "80"], [150, "150"]], CP.state.bendSmoothMs == null ? 25 : CP.state.bendSmoothMs, function (v) { CP.state.bendSmoothMs = +v; CP.persist(); H.play("click", 0.5); renderSetups(); });
     cs.appendChild(h("div", "sub-l", "Eases finger-position pitch bend. The first touch (centre rest or a ±1-note tap) is always instant. Off keeps only the short anti-click ramp. Fast flicks use a shorter lag."));
     cs.appendChild(h("div", "sub-l", "Latch is a three-way control: Latch off (pure momentary — no new red lock), Latch hold (notes stop on lift, but a still tap-hold heats to a red permalatch), Latch on (tap to keep a note ringing). A red pad is always releasable by another tap-hold, even in Latch off, so nothing gets stuck. Latch on + a plain tap is the ordinary, non-red latch."));
@@ -6336,8 +6694,49 @@
     upd.appendChild(updLab);
     upd.appendChild(updStatus);
     upd.appendChild(updBtns);
+    // Engine quality toggles (Sound tab)
+    const qpatch = function (fn) { const q = CP.getPatch(); fn(q); applyPatch(q, true); };
+    chipRow(row("Oscillator quality"), [["1x", "1×"], ["2x", "2×"]], (CP.getPatch().quality) || "1x", function (v) { qpatch(function (q) { q.quality = v; }); renderSetups(); });
+    chipRow(row("Filter shape"), [["clean", "Clean"], ["sat", "Sat SVF"], ["ladder", "Ladder"]], (CP.getPatch().filterShape) || "clean", function (v) { qpatch(function (q) { q.filterShape = v; }); renderSetups(); });
+    cs.appendChild(h("div", "sub-l", "Higher quality costs more CPU. The same two switches live on the Synth tab (ENGINE)."));
     cs.appendChild(upd);
+    const about = h("div", "sub-l", "Chord Pads web " + (window.CHORD_PADS_WEB_VERSION || "") + ". Setups above are your backup: they are saved on this device and imported by the native app.");
+    cs.appendChild(about);
     paintUpdateStatus();
+    applySettingsTabs(body);
+  }
+
+  const ST_TABS = [["play", "Play"], ["sound", "Sound"], ["display", "Display"], ["system", "System"]];
+  const ST_ROWS = { "Script": "play", "Audio latency": "sound", "Oscillator quality": "sound", "Filter shape": "sound", "Haptics": "play", "Top menu": "display", "Hold to lock": "play", "Use finger pressure": "play", "Bend smoothing": "play", "Swar grid": "display" };
+  const ST_CARDS = { "Practice setups": "system", "Play button drone": "system", "Practice timer": "system", "Practice log (minutes, last 14 days)": "system" };
+  function applySettingsTabs(body) {
+    let cur = CP.state.settingsTab; if (!ST_TABS.some(function (x) { return x[0] === cur; })) cur = "play";
+    const bar = h("div", "st-tabs"); bar.setAttribute("role", "tablist");
+    ST_TABS.forEach(function (x) {
+      const b = h("button", "chip", x[1]); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.tab = x[0]; b.setAttribute("aria-selected", String(cur === x[0])); b.setAttribute("aria-pressed", String(cur === x[0]));
+      b.addEventListener("click", function () { if (CP.state.settingsTab === x[0]) return; CP.state.settingsTab = x[0]; CP.persist(); H.play("tick", 0.5); renderSetups(); const pn = body.closest(".panel"); if (pn) pn.scrollTop = 0; });
+      bar.appendChild(b);
+    });
+    body.insertBefore(bar, body.firstChild);
+    Array.prototype.forEach.call(body.querySelectorAll(":scope > .card"), function (card) {
+      const title = (card.querySelector(".card-t") || {}).textContent || "";
+      if (ST_CARDS[title]) { card.hidden = ST_CARDS[title] !== cur; card.style.display = card.hidden ? "none" : ""; card.dataset.stab = ST_CARDS[title]; return; }
+      let tab = "play", shown = 0;
+      Array.prototype.forEach.call(card.children, function (el, i) {
+        if (i === 0) return;
+        const lab = el.classList.contains("row") && el.firstChild ? el.firstChild.textContent : "";
+        const txt = el.textContent || "";
+        if (ST_ROWS[lab]) tab = ST_ROWS[lab];
+        else if (el.classList.contains("update-box")) tab = "system";
+        else if (/^Chord Pads web/.test(txt)) tab = "system";
+        else if (/^Haptic engine/.test(txt)) tab = "play";
+        else if (/^Higher quality/.test(txt)) tab = "sound";
+        else if (/^Measured|^Lowest is/.test(txt)) tab = "sound";
+        el.dataset.stab = tab;
+        const vis = tab === cur; el.style.display = vis ? "" : "none"; if (vis) shown++;
+      });
+      card.style.display = shown ? "" : "none";
+    });
   }
 
   function paintUpdateStatus(s) {

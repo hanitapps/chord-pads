@@ -1,9 +1,9 @@
 {
-  "versionCode": 114,
-  "versionName": "2.0.14",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.14.apk",
-  "sha256": "379bc113641128c4cd14b9dcc44d05409b9c5462295baf991c23feabbe004c07",
-  "sizeBytes": 13533478,
+  "versionCode": 115,
+  "versionName": "2.1.0",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.0.apk",
+  "sha256": "c59bbd950a25b4d52a5b04c9870c13d032d95d7dc71ecf7a0e366dc2925ade5b",
+  "sizeBytes": 13582635,
   "minSdk": 26,
-  "notes": "Cleaner controls, CUT button, cello preset"
+  "notes": "Touch pressure, richer synth, swar slider, tabbed settings"
 }
