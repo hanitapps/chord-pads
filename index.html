@@ -1391,75 +1391,56 @@
     const octs = Math.max(1, Math.min(3, p.octs | 0 || 1));
     const low = Math.max(-2, Math.min(2, p.lowOct | 0));
     const cnt = p.chord === "seventh" ? 4 : (p.chord === "triad" ? 3 : 1);
+    const ov = Math.max(0, Math.min(2, p.overlap | 0));
+    const shape = p.shape || "rows";
+    const octaveRows = shape !== "ladder" && n <= 8;
+    const stride = shape === "ladder" ? 4 : (n <= 8 ? n + 1 : Math.ceil((n + 1) / 2));
+    const rows = octaveRows ? octs : Math.ceil((n * octs + 1) / (shape === "ladder" ? 4 : stride));
     const pads = [];
-    const total = n * octs + (p.cap === false ? 0 : 1);
-    for (let i = 0; i < total; i++) pads.push(padFromIndex(p, set, n, low, cnt, i));
-    return applyRowOverlap(pads, p);
+    for (let r = 0; r < rows; r++) {
+      const origin = octaveRows ? r * n : r * stride;
+      const mainEnd = origin + stride - 1;
+      let c = 0;
+      for (let k = origin - ov; k <= mainEnd + ov; k++) {
+        const pd = padFromIndex(p, set, n, low, cnt, k);
+        const own = k >= origin && k <= mainEnd;
+        pd.overlap = own ? null : (k < origin ? "left" : "right");
+        pd.rowIndex = r;
+        pd.colIndex = c++;
+        pd.id = "sc-" + pd.abs;
+        if (pads.some(function (q) { return q.abs === pd.abs; })) pd.id += "-r" + r + (pd.overlap ? "-o" + pd.overlap[0] : "");
+        pads.push(pd);
+      }
+    }
+    return pads;
   }
   function rowStride(n, shape) {
     if (shape === "ladder") return 4;
-    if (n <= 8) return n;
-    return Math.ceil(n / 2);
+    if (n <= 8) return n + 1;
+    return Math.ceil((n + 1) / 2);
   }
-  // Repeat k notes of the neighbouring rows at each end so a slur does not have to wrap.
-  // Off (0) keeps the original grid, including a closing-Sa cap row on octave-row layouts.
-  function applyRowOverlap(pads, p) {
-    const k = Math.max(0, Math.min(2, p.overlap | 0));
-    if (!k || !pads.length) return pads;
-    const set = activeSet(p), n = set.length;
-    const low = Math.max(-2, Math.min(2, p.lowOct | 0));
-    const cnt = p.chord === "seventh" ? 4 : (p.chord === "triad" ? 3 : 1);
-    const shape = p.shape || "rows";
-    const stride = rowStride(n, shape);
-    let core = pads;
-    if (shape !== "ladder" && n <= 8 && pads[pads.length - 1].cap && (pads.length - 1) % stride === 0) {
-      core = pads.slice(0, -1); // closing Sa becomes the first right-hand overlap of the top row
-    }
-    const out = [];
-    const rows = Math.ceil(core.length / stride);
-    for (let r = 0; r < rows; r++) {
-      const start = r * stride;
-      const len = Math.min(stride, core.length - start);
-      let c = 0;
-      const tag = function (pd, side) {
-        pd.overlap = side;
-        pd.rowIndex = r;
-        pd.colIndex = c++;
-        pd.id = "sc-" + pd.abs + "-r" + r + (side ? "-o" + side[0] : "");
-        return pd;
-      };
-      for (let t = k; t >= 1; t--) out.push(tag(padFromIndex(p, set, n, low, cnt, start - t), "left"));
-      for (let j = 0; j < len; j++) out.push(tag(core[start + j], null));
-      for (let t = 1; t <= k; t++) out.push(tag(padFromIndex(p, set, n, low, cnt, start + len - 1 + t), "right"));
-    }
-    return out;
-  }
-  // Pixel-free grid placement. rows: one octave per row (long scales wrap to two rows); ladder: fixed width, one run.
-  // overlap (0-2) widens each row by that many notes on both ends.
+  // Kept as a name for older tests / callers; buildPads now applies overlap itself.
+  function applyRowOverlap(pads, p) { return pads; }
+  // Pixel-free grid placement. Every row is the same width (Sa..Sa + overlap on both ends).
   function gridFor(pads, n, shape, overlap) {
-    const k = Math.max(0, Math.min(2, overlap | 0));
-    if (k > 0 && pads.length && pads[0].colIndex != null) {
-      const cols = rowStride(n, shape) + 2 * k;
-      let rows = 1;
-      pads.forEach(function (pd) { if ((pd.rowIndex | 0) + 1 > rows) rows = (pd.rowIndex | 0) + 1; });
+    if (pads.length && pads[0].colIndex != null) {
+      let cols = 0, rows = 1;
+      pads.forEach(function (pd) {
+        const c = (pd.colIndex | 0) + 1; if (c > cols) cols = c;
+        const rr = (pd.rowIndex | 0) + 1; if (rr > rows) rows = rr;
+      });
       return pads.map(function (pd) {
         return { id: pd.id, col: (pd.colIndex | 0) + 1, row: rows - (pd.rowIndex | 0), cols: cols, rows: rows };
       });
     }
-    const total = pads.length;
-    let cols, perRow;
-    if (shape === "ladder") { cols = 4; perRow = cols; }
-    else if (n <= 8) { cols = n; perRow = n; }
-    else { cols = Math.ceil(n / 2); perRow = cols; }
-    const rows = Math.ceil(total / perRow);
-    const capAlone = shape !== "ladder" && n <= 8 && pads.length && pads[pads.length - 1].cap && (total - 1) % perRow === 0;
+    const stride = rowStride(n, shape || "rows");
+    const rows = Math.ceil(pads.length / stride) || 1;
     return pads.map(function (pd, i) {
-      if (capAlone && pd.cap) return { id: pd.id, col: 1, span: cols, row: 1, cols: cols, rows: rows, capRow: true };
-      const col = i % perRow, rowFromBottom = Math.floor(i / perRow);
-      return { id: pd.id, col: col + 1, row: rows - rowFromBottom, cols: cols, rows: rows };
+      const col = i % stride, rowFromBottom = Math.floor(i / stride);
+      return { id: pd.id, col: col + 1, row: rows - rowFromBottom, cols: stride, rows: rows };
     });
   }
-  // Pitch of an absolute semitone above Sa. ET: equal; JI: 5-limit table (45/32 tivra Ma).
+    // Pitch of an absolute semitone above Sa. ET: equal; JI: 5-limit table (45/32 tivra Ma).
   function ratioJI(abs) {
     const o = Math.floor(abs / 12), pc = ((abs % 12) + 12) % 12;
     return JI[pc][0] / JI[pc][1] * Math.pow(2, o);
@@ -2162,7 +2143,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.2";
+  const WEB_VERSION = "1.4.3";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
