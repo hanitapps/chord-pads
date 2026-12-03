@@ -1,9 +1,9 @@
 {
-  "versionCode": 107,
-  "versionName": "2.0.7",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.7.apk",
-  "sha256": "a437a7572ad763861cb937c28c06305ab7a0cbda2d5501386bda6ae862773068",
-  "sizeBytes": 13399907,
+  "versionCode": 108,
+  "versionName": "2.0.8",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.8.apk",
+  "sha256": "06d63dd11883df9a98a2f36389b4ba5ddd9dda3a8f99737626166f904c8a596d",
+  "sizeBytes": 13662052,
   "minSdk": 26,
-  "notes": "Raag/scale back to 3 full rows"
+  "notes": "Play slide modes: Bend / Glide / Meend per layer"
 }
