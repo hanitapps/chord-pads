@@ -1,9 +1,9 @@
 {
-  "versionCode": 113,
-  "versionName": "2.0.13",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.13.apk",
-  "sha256": "95ee793a4cad4109bbe8601ed898e2ad862ca1bd1c7e0d199251e25d2f145217",
-  "sizeBytes": 13416289,
+  "versionCode": 114,
+  "versionName": "2.0.14",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.14.apk",
+  "sha256": "379bc113641128c4cd14b9dcc44d05409b9c5462295baf991c23feabbe004c07",
+  "sizeBytes": 13533478,
   "minSdk": 26,
-  "notes": "Full bend at 75% of the pad; indicator matches"
+  "notes": "Cleaner controls, CUT button, cello preset"
 }
