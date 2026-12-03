@@ -1,9 +1,9 @@
 {
-  "versionCode": 106,
-  "versionName": "2.0.6",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.6.apk",
-  "sha256": "141a45454ffc1272ae26b289b4d00ccc68282a4b469002b877c3a3ed12eb8132",
-  "sizeBytes": 13399915,
+  "versionCode": 107,
+  "versionName": "2.0.7",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.7.apk",
+  "sha256": "a437a7572ad763861cb937c28c06305ab7a0cbda2d5501386bda6ae862773068",
+  "sizeBytes": 13399907,
   "minSdk": 26,
-  "notes": "Play tab A/B layers: two synths at once; drone can use A or B"
+  "notes": "Raag/scale back to 3 full rows"
 }
