@@ -236,6 +236,20 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px;
     position: relative; isolation: isolate;
   }
+
+  .pad .bend-zero, .pad .bend-bar {
+    position: absolute; left: 12%; right: 12%; pointer-events: none; z-index: 3;
+    border-radius: 1px; opacity: 0; transition: opacity .22s ease;
+  }
+  .pad .bend-zero { height: 1px; top: 50%; background: var(--accent); }
+  .pad.show-bend .bend-zero { opacity: 0.28; }
+  .pad .bend-bar {
+    height: 2px; top: 50%; background: var(--accent);
+    box-shadow: 0 0 5px var(--accent-soft);
+    transform: translateY(-50%);
+    transition: opacity .22s ease, top .04s linear;
+  }
+  .pad.show-bend .bend-bar { opacity: 0.9; }
   .pad .face, .pad .glow { position: absolute; inset: 0; border-radius: inherit; z-index: -2; pointer-events: none; }
   .pad .face {
     background:
@@ -834,7 +848,7 @@
         <span class="seg2" id="slide-mode" role="radiogroup" aria-label="Slide mode">
           <button type="button" data-slide="bend" aria-checked="false">Bend</button>
           <button type="button" data-slide="glide" aria-checked="true">Glide</button>
-          <button type="button" data-slide="meend" aria-checked="false">Meend</button>
+          <button type="button" data-slide="porta" aria-checked="false">Portamento</button>
         </span>
       </div>
       <div class="row" id="slide-bend-row" hidden>
@@ -903,7 +917,7 @@
     <div class="chips" id="patch-chips"></div>
     <div id="synth-body"></div>
     <div class="card"><div class="card-t">Glide</div>
-      <div class="sub-l">Slide mode (Bend, Glide, Meend) is on the Play tab, next to Latch. Glide time and Bend range appear there in those modes.</div>
+      <div class="sub-l">Slide mode (Bend, Glide, or Portamento) is on the Play tab. The time slider appears for Glide and Portamento; Bend range appears in Bend.</div>
       <div class="row" id="glide-row" hidden>
         <button class="chip led" type="button" id="glide-toggle" aria-pressed="true">On</button>
         <button class="flip" type="button" id="glide-mode" role="switch" aria-checked="false" aria-label="Portamento"><span class="fl a">Gliss</span><span class="fl b">Porta</span><i class="thumb"></i></button>
@@ -1101,6 +1115,41 @@
 </script>
 
 <script>
+/* Shared Bend mapping (native BendMap.kt).
+   Centre = 0, top = +1, bottom = −1, in units of half pad-height.
+   HARD (±5%): exact 0 when the magnet is active (slow rest).
+   SOFT (±15%): gentle attraction cubic (not a plateau), then raw to the edge.
+   Attack outside HARD uses raw (no snap). Flicks ≥ FLICK pad-heights/sec bypass the magnet. */
+(function (root) {
+  var HARD = 0.05, SOFT = 0.15, FLICK = 1.5;
+  function raw(y, cy, half) {
+    var h = half < 1 ? 1 : half;
+    var u = (cy - y) / h;
+    if (u > 1) u = 1; else if (u < -1) u = -1;
+    return u;
+  }
+  function magnet(u) {
+    var au = u < 0 ? -u : u;
+    if (au <= HARD) return 0;
+    if (au >= SOFT) return u >= 0 ? (au > 1 ? 1 : au) : -(au > 1 ? 1 : au);
+    var w = au - HARD;
+    var f = (-200 * w + 35) * w * w;
+    return u >= 0 ? f : -f;
+  }
+  function amount(y, cy, half, speed, attack) {
+    var u = raw(y, cy, half);
+    if (attack) return (u < 0 ? -u : u) <= HARD ? 0 : u;
+    if ((speed || 0) >= FLICK) return u;
+    return magnet(u);
+  }
+  function ratio(amt, range) {
+    return Math.pow(2, (amt * (range || 2)) / 12);
+  }
+  var api = { HARD: HARD, SOFT: SOFT, FLICK: FLICK, raw: raw, magnet: magnet, amount: amount, ratio: ratio };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.CPBend = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
 // Harmony meter maths: Plomp-Levelt / Sethares roughness over the partials of every sounding note.
 // Pure functions so they can be unit-tested in node. Exposed as window.CPConsonance.
 (function (root) {
@@ -2172,7 +2221,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.5";
+  const WEB_VERSION = "1.4.6";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -2323,7 +2372,7 @@
     jiEt: false,             // hybrid: just-intonation layout, 12-TET pitches (tap-hold the Just intonation button)
     holdMs: 1800,            // tap-hold window: a finger held still this long permalatches the pad (1000-4000)
     glideMode: "gliss",      // gliss: hop pad to pad (slurred)  |  porta: pitch follows the finger continuously
-    slideMode: "glide",      // bend | glide | meend  (1.4.5; mirrors glide/glideMode for older saves)
+    slideMode: "glide",      // bend | glide | porta  (1.4.6; "meend" migrates to porta)
     bendRange: 2,            // semitones in Bend mode: 1, 2, 3, 5, 7, 12
     theme: "auto",           // auto | dark | light
     a4: 440,                 // reference pitch
@@ -2510,26 +2559,29 @@
 
   let lastJiLayout = "chords";
 
+  function normalizeSlideMode(m) {
+    if (m === "bend") return "bend";
+    if (m === "porta" || m === "meend") return "porta";
+    return "glide";
+  }
   function slideModeFromLegacy(on, mode) {
     if (!on) return "bend";
-    return mode === "porta" ? "meend" : "glide";
+    return mode === "porta" ? "porta" : "glide";
   }
   function syncGlideMirrors() {
     if (state.slideMode === "bend") { state.glide = false; state.glideMode = "gliss"; }
-    else if (state.slideMode === "meend") { state.glide = true; state.glideMode = "porta"; }
+    else if (state.slideMode === "porta") { state.glide = true; state.glideMode = "porta"; }
     else { state.glide = true; state.glideMode = "gliss"; }
   }
   function applyLoadedSlide(data) {
-    const allowed = { bend: 1, glide: 1, meend: 1 };
-    if (data && allowed[data.slideMode]) state.slideMode = data.slideMode;
+    if (data && data.slideMode) state.slideMode = normalizeSlideMode(data.slideMode);
     else state.slideMode = slideModeFromLegacy(state.glide, state.glideMode);
     const br = data && +data.bendRange;
     if (br === 1 || br === 2 || br === 3 || br === 5 || br === 7 || br === 12) state.bendRange = br;
     syncGlideMirrors();
   }
   function setSlideMode(mode) {
-    if (mode !== "bend" && mode !== "glide" && mode !== "meend") mode = "glide";
-    state.slideMode = mode;
+    state.slideMode = normalizeSlideMode(mode);
     syncGlideMirrors();
     persist();
     if (typeof refreshSlide === "function") refreshSlide();
@@ -2607,6 +2659,8 @@
   let ctx = null;
   let engine = null;
   const pointers = new Map(); // pointerId -> { pad }
+  let lastPitches = null; // last played pad pitches on this instrument (for Portamento)
+  let lastAttack = null; // { from, to, glided } for tests
   const sounding = new Map(); // padId -> { voices, pad }
   const held = new Set();
   const latched = new Set();
@@ -2797,7 +2851,7 @@
   }
 
   let nextVel = 1;
-  function startVoices(pad) {
+  function startVoices(pad, fromLast) {
     ensureAudio();
     if (sounding.has(pad.id)) return;
     const notes = chordNotes(pad);
@@ -2822,7 +2876,14 @@
       stole = true;
     }
     if (stole) persist();
-    const chord = engine.startChord(notes, nextVel);
+    const dest = notes.slice().sort(function (a, b) { return a.hz - b.hz; });
+    const useLast = fromLast && lastPitches && lastPitches.length;
+    const startNotes = useLast
+      ? dest.map(function (n, i) { const o = {}; for (const k in n) o[k] = n[k]; o.hz = lastPitches[Math.min(i, lastPitches.length - 1)]; return o; })
+      : dest;
+    const chord = engine.startChord(startNotes, nextVel);
+    if (useLast) engine.glideChord(chord, dest, state.glideMs / 1000);
+    lastAttack = { from: startNotes.map(function (n) { return n.hz; }), to: dest.map(function (n) { return n.hz; }), glided: !!useLast };
     sounding.set(pad.id, { chord: chord, pad: pad });
     highlightPads();
   }
@@ -2830,11 +2891,11 @@
   function glidePad(from, to) {
     const rec = sounding.get(from.id);
     if (!rec) return false;
-    // Porta: the voice keeps following the finger (see bendPtr); only the bookkeeping moves.
-    if (state.slideMode !== "meend") engine.glideChord(rec.chord, chordNotes(to), state.glideMs / 1000);
+    engine.glideChord(rec.chord, chordNotes(to), state.glideMs / 1000);
     sounding.delete(from.id);
     rec.pad = to;
     sounding.set(to.id, rec);
+    lastPitches = chordNotes(to).slice().sort(function (a, b) { return a.hz - b.hz; }).map(function (n) { return n.hz; });
     return true;
   }
 
@@ -2847,7 +2908,7 @@
     });
   }
 
-  function playPad(pad) {
+  function playPad(pad, fromLast) {
     // Chord / drone pads replace each other (latched leftovers go), but a chord another
     // finger is still holding is never cut: two fingers, two chords.
     // The swara grid is polyphonic so multi-touch and multi-latch work.
@@ -2859,7 +2920,8 @@
         }
       });
     }
-    startVoices(pad);
+    startVoices(pad, fromLast);
+    lastPitches = chordNotes(pad).slice().sort(function (a, b) { return a.hz - b.hz; }).map(function (n) { return n.hz; });
   }
 
   function releasePad(pad) {
@@ -2873,7 +2935,7 @@
       stopPad(pad.id, false);
     } else {
       latched.add(pad.id);
-      playPad(pad);
+      playPad(pad, state.slideMode === "porta");
     }
     persist();
   }
@@ -3397,7 +3459,7 @@
 
   // Pointer handling: one entry per finger. Delegated on the pad grid for down, and on
   // the document for move/up so a finger that slides off its pad is still tracked.
-  function bindPad(el, pad) { el._pad = pad; }
+  function bindPad(el, pad) { el._pad = pad; ensureBendMarks(el); }
 
   function syncHeld() {
     held.clear();
@@ -3454,12 +3516,11 @@
     const from = ptr.pad;
     if (state.latch) {
       // Latch: only a press that just switched a pad on can be slid, and it moves the latch.
-      if (!ptr.canSlide || (state.slideMode !== "glide" && state.slideMode !== "meend") || !sounding.has(from.id)) return;
+      if (!ptr.canSlide || (state.slideMode !== "porta" && state.slideMode !== "glide") || !sounding.has(from.id)) return;
       if (sounding.has(to.id)) {
         latched.delete(from.id);
         stopPad(from.id, false);
       } else {
-        if (state.slideMode === "meend") ptr.bend = true;
         glidePad(from, to);
         latched.delete(from.id);
         latched.add(to.id);
@@ -3472,14 +3533,13 @@
     const shared = otherPointerOn(from.id, pointerId);
     // A pad the user pinned (or a leftover latch) is not this finger's note to slur away.
     const owned = !pinned.has(from.id) && !latched.has(from.id);
-    if ((state.slideMode === "glide" || state.slideMode === "meend") && !shared && owned && sounding.has(from.id) && !sounding.has(to.id)) {
-      if (state.slideMode === "meend") ptr.bend = true;
+    if ((state.slideMode === "porta" || state.slideMode === "glide") && !shared && owned && sounding.has(from.id) && !sounding.has(to.id)) {
       glidePad(from, to);
     } else {
       // Glide off (or the old pad is also held by another finger): plain re-trigger.
       ptr.pad = to;
       if (!shared) releasePad(from);
-      playPad(to);
+      playPad(to, state.slideMode === "porta");
     }
     ptr.pad = to;
     syncHeld();
@@ -3579,7 +3639,9 @@
     }
     const alreadyPinned = pinned.has(pad.id);
     const alreadyLatched = state.latch && latched.has(pad.id) && sounding.has(pad.id);
-    const ptr = { pad: pad, canSlide: false, pinHold: false, pinFired: false, type: ev.pointerType, x0: ev.clientX, y0: ev.clientY, bend: false };
+    const pel = padEl(pad);
+    const pr = pel ? pel.getBoundingClientRect() : { top: ev.clientY - 40, height: 80 };
+    const ptr = { pad: pad, canSlide: false, pinHold: false, pinFired: false, type: ev.pointerType, x0: ev.clientX, y0: ev.clientY, bend: false, padCy: pr.top + pr.height / 2, padH: pr.height, bendAmt: 0, lastY: ev.clientY, lastT: performance.now() };
     pointers.set(ev.pointerId, ptr);
     // Pin / unpin is a long-press: on an already-latched pad (latch on) or any pinned pad.
     // A plain tap on a pinned pad does nothing; a short tap on a merely-latched pad still unlatches.
@@ -3596,59 +3658,66 @@
       highlightPads();
       padHaptic(pad);
       startPinHold(ptr);
+      pitchBendPtr(ptr, ev.clientX, ev.clientY, true);
       return;
     }
     held.add(pad.id);
-    playPad(pad);
+    playPad(pad, state.slideMode === "porta");
     highlightPads();
     padHaptic(pad);
     if (state.latchMode === "hold") startPinHold(ptr); // Latch off: pure momentary, no new permalatch
+    pitchBendPtr(ptr, ev.clientX, ev.clientY, true);
   }
 
-  // Portamento: while this finger alone owns its voice, the pitch is the anchor pad's note leaned
-  // toward the nearest other pad by how far the finger has travelled, so it never steps at a border.
-  const PORTA_SLOP = 12, PORTA_DEAD = 0.12;
-  function bendPtr(ptr, x, y, pointerId) {
-    if (state.slideMode !== "meend" || !engine) return;
-    if (!ptr.bend) {
-      if (Math.hypot(x - ptr.x0, y - ptr.y0) < PORTA_SLOP) return;   // a tap that wobbles stays in tune
-      ptr.bend = true;
+  function ensureBendMarks(el) {
+    if (!el || el.querySelector(".bend-bar")) return;
+    el.insertAdjacentHTML("beforeend", '<span class="bend-zero" aria-hidden="true"></span><span class="bend-bar" aria-hidden="true"></span>');
+  }
+  function setBendMark(el, amt, on) {
+    if (!el) return;
+    if (el._bendFade) { clearTimeout(el._bendFade); el._bendFade = 0; }
+    ensureBendMarks(el);
+    el.classList.toggle("show-bend", !!on);
+    const bar = el.querySelector(".bend-bar");
+    if (bar) {
+      bar.style.top = (50 - (amt || 0) * 50) + "%";
+      bar.style.opacity = on ? "0.9" : "0";
     }
-    const from = ptr.pad;
-    const rec = sounding.get(from.id);
-    if (!rec || rec.pad !== from || pinned.has(from.id) || (latched.has(from.id) && !ptr.canSlide) || otherPointerOn(from.id, pointerId)) return;
-    let ca = null, nb = null, nbD = Infinity, da = 0;
-    getPadCache().forEach(function (c) {
-      const cx = (c.r.left + c.r.right) / 2, cy = (c.r.top + c.r.bottom) / 2, dd = Math.hypot(x - cx, y - cy);
-      if (c.el._pad.id === from.id) { ca = c; da = dd; } else if (dd < nbD) { nbD = dd; nb = c; }
-    });
-    if (!ca || !nb) return;
-    const t = Math.max(0, da / (da + nbD) - PORTA_DEAD);
-    const A = chordNotes(from).sort(function (a, b) { return a.hz - b.hz; });
-    const B = chordNotes(nb.el._pad).sort(function (a, b) { return a.hz - b.hz; });
-    const notes = A.map(function (n, i) {
-      const m = B[Math.min(i, B.length - 1)];
-      return { id: n.id, label: n.label, amp: n.amp + (m.amp - n.amp) * t, hz: n.hz * Math.pow(m.hz / n.hz, t) };
-    });
-    engine.bendChord(rec.chord, notes, state.glideMs / 1000);
-    updateHarmony();
+    const z = el.querySelector(".bend-zero");
+    if (z) z.style.opacity = on ? "0.28" : "0";
+  }
+  function clearBendMark(el, fade) {
+    if (!el) return;
+    if (el._bendFade) { clearTimeout(el._bendFade); el._bendFade = 0; }
+    const bar = el.querySelector(".bend-bar");
+    const z = el.querySelector(".bend-zero");
+    if (fade) {
+      if (bar) bar.style.opacity = "0";
+      if (z) z.style.opacity = "0";
+      el._bendFade = setTimeout(function () { el._bendFade = 0; el.classList.remove("show-bend"); }, 230);
+    } else {
+      el.classList.remove("show-bend");
+      if (bar) bar.style.opacity = "0";
+      if (z) z.style.opacity = "0";
+    }
   }
 
-  const BEND_DEAD = 0.10, BEND_SEC = 0.03;
-  function pitchBendPtr(ptr, x, y) {
+  const BEND_SEC = 0.03;
+  function pitchBendPtr(ptr, x, y, instant) {
     if (state.slideMode !== "bend" || !engine) return;
     const rec = sounding.get(ptr.pad.id);
     if (!rec) return;
-    const el = padEl(ptr.pad);
-    const h = el ? Math.max(1, el.getBoundingClientRect().height) : 80;
-    const dead = BEND_DEAD * h;
-    const dy = ptr.y0 - y;
-    const t = Math.abs(dy) <= dead ? 0 : Math.max(0, Math.min(1, (Math.abs(dy) - dead) / (h - dead)));
-    const semis = (dy >= 0 ? 1 : -1) * t * (state.bendRange || 2);
-    const ratio = Math.pow(2, semis / 12);
+    const now = performance.now();
+    const dt = now - (ptr.lastT || now);
+    const speed = dt <= 0 ? 0 : Math.abs(y - (ptr.lastY || y)) / (dt / 1000) / Math.max(1, ptr.padH);
+    const amt = CPBend.amount(y, ptr.padCy, ptr.padH / 2, speed, !!instant);
+    ptr.lastY = y; ptr.lastT = now;
+    ptr.bendAmt = amt;
+    const ratio = CPBend.ratio(amt, state.bendRange || 2);
     const A = chordNotes(ptr.pad).sort(function (a, b) { return a.hz - b.hz; });
     const notes = A.map(function (n) { return { id: n.id, label: n.label, amp: n.amp, hz: n.hz * ratio }; });
-    engine.bendChord(rec.chord, notes, BEND_SEC);
+    engine.bendChord(rec.chord, notes, instant ? 0 : BEND_SEC);
+    setBendMark(padEl(ptr.pad), amt, true);
     updateHarmony();
   }
 
@@ -3660,7 +3729,7 @@
         clearPinHold(ptr);
         ptr.pinHold = false;
       }
-      pitchBendPtr(ptr, ev.clientX, ev.clientY);
+      pitchBendPtr(ptr, ev.clientX, ev.clientY, false);
       return;
     }
     // A finger that has just landed makes its neighbours' contact patches shift a little:
@@ -3672,10 +3741,9 @@
       clearPinHold(ptr);
       ptr.pinHold = false;
     }
-    if (!to || to.id === ptr.pad.id) { bendPtr(ptr, ev.clientX, ev.clientY, ev.pointerId); return; }
+    if (!to || to.id === ptr.pad.id) return;
     CPKit.haptics.play("tick", 0.3);
     slideTo(ev.pointerId, ptr, to);
-    bendPtr(ptr, ev.clientX, ev.clientY, ev.pointerId);
   }
 
   function onPadUp(ev) {
@@ -3683,11 +3751,16 @@
     if (!ptr) return;
     pointers.delete(ev.pointerId);
     clearPinHold(ptr);
-    if (state.slideMode === "bend" && engine) {
+    if (state.slideMode === "bend") {
       const rec = sounding.get(ptr.pad.id);
       const sustained = pinned.has(ptr.pad.id) || (state.latch && latched.has(ptr.pad.id));
-      if (rec && (sustained || otherPointerOn(ptr.pad.id, ev.pointerId))) {
-        engine.bendChord(rec.chord, chordNotes(ptr.pad), 0.06);
+      const shared = otherPointerOn(ptr.pad.id, ev.pointerId);
+      const el = padEl(ptr.pad);
+      if (rec && (sustained || shared)) {
+        if (engine) engine.bendChord(rec.chord, chordNotes(ptr.pad), 0.06);
+        setBendMark(el, 0, true);   // latched rest: bar at centre
+      } else {
+        clearBendMark(el, true);
       }
     }
     if (ptr.pinHold && !ptr.pinFired) {
@@ -4068,7 +4141,7 @@
   const volFader = decorateFader(document.getElementById("volume"));
 
   function refreshSlide() {
-    const mode = state.slideMode || "glide";
+    const mode = state.slideMode === "bend" ? "bend" : (state.slideMode === "porta" ? "porta" : "glide");
     document.querySelectorAll("#slide-mode [data-slide]").forEach(function (b) {
       b.setAttribute("aria-checked", b.getAttribute("data-slide") === mode ? "true" : "false");
     });
@@ -4078,7 +4151,7 @@
     const br = document.getElementById("slide-bend-row");
     const gr = document.getElementById("slide-glide-row");
     if (br) br.hidden = mode !== "bend";
-    if (gr) gr.hidden = mode !== "glide";
+    if (gr) gr.hidden = mode === "bend";
     refreshGlide();
   }
   function refreshGlide(fromKnob) {
@@ -4098,14 +4171,15 @@
     const porta = state.glideMode === "porta";
     f.setAttribute("aria-checked", porta ? "true" : "false");
     f.classList.toggle("porta", porta);
-    f.title = porta ? "Portamento: pitch slides continuously with your finger" : "Glissando: pitch hops pad to pad";
+    f.title = "Portamento: timed pad-to-pad pitch slide (see Play tab)";
   }
   document.getElementById("glide-mode").addEventListener("click", function () {
-    setSlideMode(state.slideMode === "meend" ? "glide" : "meend");
-    CPKit.haptics.play(state.slideMode === "meend" ? "slowrise" : "tick", 0.45);
+    // Hidden legacy control: Portamento is the only slur mode now.
+    setSlideMode("porta");
+    CPKit.haptics.play("tick", 0.45);
   });
   document.getElementById("glide-toggle").addEventListener("click", function () {
-    setSlideMode(state.slideMode === "bend" ? "glide" : "bend");
+    setSlideMode(state.slideMode === "bend" ? "porta" : "bend");
   });
   document.getElementById("slide-mode").addEventListener("click", function (e) {
     const b = e.target.closest("[data-slide]");
@@ -4368,7 +4442,7 @@
     setOctEnd: setOctEnd, refreshSaEnds: refreshSaEnds,
     retrigger: retriggerSounding, etHz: etHz, dispPc: dispPc, saHz: function () { return etHz(state.root, state.octave); },
     getPatch: function () { return JSON.parse(JSON.stringify(patch)); },
-    setPatch: function (p, retrig) { patch = ChordPadsAudio.mergePatch(p); if (engine) engine.setPatch(patch); persist(); if (retrig) retriggerSounding(); },
+    setPatch: function (p, retrig) { patch = ChordPadsAudio.mergePatch(p); if (engine) engine.setPatch(patch); lastPitches = null; persist(); if (retrig) retriggerSounding(); },
     rebuildRoots: function () { buildMenu(); refreshChips(); renderPads(); },
     setDia: setDia, getDia: function () { return JSON.parse(JSON.stringify(state.dia)); }, enterScale: enterScale, refreshScaleBar: refreshScaleBar, scaleHz: scaleHz, noteName: noteNameFor, scalePads: scalePads, sanitizeDia: sanitizeDia, diaLabelMode: diaLabelMode,
     applyMenuMode: applyMenuMode, openMenu: openMenu, closeMenu: closeMenu, refreshMenuBar: refreshMenuBar,
@@ -4385,7 +4459,7 @@
       ["et", "ji_chords", "ji_swara", "scale"].forEach(function (k) { if (snap.modes && snap.modes[k]) modes[k] = JSON.parse(JSON.stringify(snap.modes[k])); });
       if (snap.lastJiLayout) lastJiLayout = snap.lastJiLayout;
       if (snap.state.dia) state.dia = sanitizeDia(snap.state.dia);
-      if (snap.patch) { patch = ChordPadsAudio.mergePatch(snap.patch); if (engine) engine.setPatch(patch); }
+      if (snap.patch) { patch = ChordPadsAudio.mergePatch(snap.patch); if (engine) engine.setPatch(patch); lastPitches = null; }
       normalizeLayout();
       applySnapshot(modeKey(), false);
       if (engine) { engine.setVolume(state.volume); engine.setMetroVolume(state.metroVolume); if (engine.setAutoLevel) engine.setAutoLevel(state.autoLevel !== false, state.autoLevelAmt); }
@@ -4400,6 +4474,7 @@
   window.__cpPointers = function () { return Array.from(pointers.entries()).map(function (e) { return [e[0], e[1].pad.id, e[1].type]; }); };
   window.__cpGlideMode = function () { return state.glideMode; };
   window.__cpSlideMode = function () { return state.slideMode; };
+  window.__cpLastAttack = function () { return lastAttack; };
   window.__cpHarmony = function () { return { value: harmVal, sig: harmSig }; };
   window.__cpDebug = function () {
     return { sounding: Array.from(sounding.keys()), held: Array.from(held), latched: Array.from(latched), pinned: Array.from(pinned), octEnds: { low: { on: octEnds.low.on, level: +octEnds.low.level.toFixed(3) }, high: { on: octEnds.high.on, level: +octEnds.high.level.toFixed(3) } }, live: engine ? engine.liveCount() : 0, active: engine ? engine.activeCount() : 0, voices: engine && sounding.size ? Array.from(sounding.values())[0].chord.voices.filter(function (v) { return v.state === "on"; }).map(function (v) { return { id: v.nid, hz: +v.hz.toFixed(2), amp: v.amp }; }) : [], glide: state.glide, glideMs: state.glideMs, state: JSON.stringify(state) };
