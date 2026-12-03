@@ -1,9 +1,9 @@
 {
-  "versionCode": 109,
-  "versionName": "2.0.9",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.9.apk",
-  "sha256": "410dc62475ec201d1b5ef923e1e09358f1e5f22dc23f9d567b4d83e0d9de69b8",
-  "sizeBytes": 13649410,
+  "versionCode": 110,
+  "versionName": "2.0.10",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.10.apk",
+  "sha256": "339ce63bc9e14e5a1e24808eab5e892db33ca87fb9c9a209383e9ffdd3da428c",
+  "sizeBytes": 13416299,
   "minSdk": 26,
-  "notes": "Bend follows touch position with snap to 0 and indicator; new Portamento glides from the last note"
+  "notes": "Stronger snap to 0 in Bend"
 }

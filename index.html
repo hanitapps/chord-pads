@@ -1117,11 +1117,17 @@
 <script>
 /* Shared Bend mapping (native BendMap.kt).
    Centre = 0, top = +1, bottom = −1, in units of half pad-height.
-   HARD (±5%): exact 0 when the magnet is active (slow rest).
-   SOFT (±15%): gentle attraction cubic (not a plateau), then raw to the edge.
-   Attack outside HARD uses raw (no snap). Flicks ≥ FLICK pad-heights/sec bypass the magnet. */
+   HARD (±8%): exact 0 when the magnet is active (slow rest).
+   SOFT (±22%): gentle attraction cubic (not a plateau), then raw to the edge.
+   Attack outside HARD uses raw (no snap). Flicks ≥ FLICK pad-heights/sec bypass the magnet.
+   Soft-band cubic: f(w) = CUBIC_A w³ + CUBIC_B w², w = |u| − HARD, L = SOFT − HARD.
+   CUBIC_A = (1 − 2 SOFT/L) / L² = −37500/343 ≈ −109.329446
+   CUBIC_B = 3 SOFT/L² − 1/L = 1300/49 ≈ 26.530612 */
 (function (root) {
-  var HARD = 0.05, SOFT = 0.15, FLICK = 1.5;
+  var HARD = 0.08, SOFT = 0.22, FLICK = 1.5;
+  var BAND = SOFT - HARD;
+  var CUBIC_A = (1 - 2 * SOFT / BAND) / (BAND * BAND);
+  var CUBIC_B = 3 * SOFT / (BAND * BAND) - 1 / BAND;
   function raw(y, cy, half) {
     var h = half < 1 ? 1 : half;
     var u = (cy - y) / h;
@@ -1133,7 +1139,7 @@
     if (au <= HARD) return 0;
     if (au >= SOFT) return u >= 0 ? (au > 1 ? 1 : au) : -(au > 1 ? 1 : au);
     var w = au - HARD;
-    var f = (-200 * w + 35) * w * w;
+    var f = (CUBIC_A * w + CUBIC_B) * w * w;
     return u >= 0 ? f : -f;
   }
   function amount(y, cy, half, speed, attack) {
@@ -1145,7 +1151,7 @@
   function ratio(amt, range) {
     return Math.pow(2, (amt * (range || 2)) / 12);
   }
-  var api = { HARD: HARD, SOFT: SOFT, FLICK: FLICK, raw: raw, magnet: magnet, amount: amount, ratio: ratio };
+  var api = { HARD: HARD, SOFT: SOFT, FLICK: FLICK, BAND: BAND, CUBIC_A: CUBIC_A, CUBIC_B: CUBIC_B, raw: raw, magnet: magnet, amount: amount, ratio: ratio };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.CPBend = api;
 })(typeof window !== "undefined" ? window : globalThis);
@@ -2221,7 +2227,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.6";
+  const WEB_VERSION = "1.4.7";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
