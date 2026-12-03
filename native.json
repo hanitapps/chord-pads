@@ -1,9 +1,9 @@
 {
-  "versionCode": 110,
-  "versionName": "2.0.10",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.10.apk",
-  "sha256": "339ce63bc9e14e5a1e24808eab5e892db33ca87fb9c9a209383e9ffdd3da428c",
-  "sizeBytes": 13416299,
+  "versionCode": 111,
+  "versionName": "2.0.11",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.11.apk",
+  "sha256": "10e68616f57bb12b228db7f677edf4d220839dfbfc770f1fd2c3abd2d777a10e",
+  "sizeBytes": 13416296,
   "minSdk": 26,
-  "notes": "Stronger snap to 0 in Bend"
+  "notes": "Bend accelerates toward the edges"
 }
