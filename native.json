@@ -1,9 +1,9 @@
 {
-  "versionCode": 108,
-  "versionName": "2.0.8",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.8.apk",
-  "sha256": "06d63dd11883df9a98a2f36389b4ba5ddd9dda3a8f99737626166f904c8a596d",
-  "sizeBytes": 13662052,
+  "versionCode": 109,
+  "versionName": "2.0.9",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.9.apk",
+  "sha256": "410dc62475ec201d1b5ef923e1e09358f1e5f22dc23f9d567b4d83e0d9de69b8",
+  "sizeBytes": 13649410,
   "minSdk": 26,
-  "notes": "Play slide modes: Bend / Glide / Meend per layer"
+  "notes": "Bend follows touch position with snap to 0 and indicator; new Portamento glides from the last note"
 }
