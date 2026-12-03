@@ -1116,19 +1116,26 @@
 
 <script>
 /* Shared Bend mapping (native BendMap.kt).
-   Centre = 0, top = +1, bottom = −1, in units of half pad-height.
-   HARD (±8%): exact 0 when the magnet is active (slow rest).
-   SOFT (±22%): soft attraction cubic, then a convex power curve to the edge.
-   shaped(u) = sign(u) · |u|^EXP  with EXP = 1.8 (full range at |u| = 1).
-   The cubic is C1 at SOFT with shaped: f(HARD)=0, f'(HARD)=0,
+   Centre = 0. [u] is signed offset in pad half-heights (raw).
+   ATTACK_ZERO = HARD = 0.20: exact 0 on attack and slow rest (easy unbent taps).
+   EDGE = 0.85: full bend (±1), clamped beyond (outer 15% starts fully bent).
+   SOFT = 0.30: soft attraction cubic ends; then the power curve.
+   EXP = 1.8. shaped(u) = sign(u) · ((|u|−ATTACK_ZERO)/(EDGE−ATTACK_ZERO))^EXP
+     for ATTACK_ZERO < |u| < EDGE; 0 inside the zero zone; ±1 at/beyond EDGE.
+   Cubic is C1 at SOFT with shaped: f(HARD)=0, f'(HARD)=0,
    f(SOFT)=shaped(SOFT), f'(SOFT)=shaped'(SOFT).
-   Attack outside HARD and flicks ≥ FLICK use shaped (not linear), so there is
-   no jump when the magnet releases. */
+   Attack outside ATTACK_ZERO and flicks ≥ FLICK use shaped (continuous at the
+   zero-zone boundary; no jump when the magnet releases). */
 (function (root) {
-  var HARD = 0.08, SOFT = 0.22, FLICK = 1.5, EXP = 1.8;
-  var BAND = SOFT - HARD;
-  var JOIN = Math.pow(SOFT, EXP);
-  var JOIN_SLOPE = EXP * Math.pow(SOFT, EXP - 1);
+  var ATTACK_ZERO = 0.20, HARD = 0.20, SOFT = 0.30, EDGE = 0.85, FLICK = 1.5, EXP = 1.8;
+  var BAND = SOFT - HARD, SPAN = EDGE - ATTACK_ZERO;
+  function tOf(au) {
+    var t = (au - ATTACK_ZERO) / SPAN;
+    if (t < 0) t = 0; else if (t > 1) t = 1;
+    return t;
+  }
+  var JOIN = Math.pow(tOf(SOFT), EXP);
+  var JOIN_SLOPE = EXP * Math.pow(tOf(SOFT), EXP - 1) / SPAN;
   var CUBIC_A = JOIN_SLOPE / (BAND * BAND) - 2 * JOIN / (BAND * BAND * BAND);
   var CUBIC_B = 3 * JOIN / (BAND * BAND) - JOIN_SLOPE / BAND;
   function raw(y, cy, half) {
@@ -1139,8 +1146,8 @@
   }
   function shaped(u) {
     var au = u < 0 ? -u : u;
-    if (au > 1) au = 1;
-    var v = Math.pow(au, EXP);
+    if (au <= ATTACK_ZERO) return 0;
+    var v = Math.pow(tOf(au), EXP);
     return u >= 0 ? v : -v;
   }
   function magnet(u) {
@@ -1153,7 +1160,7 @@
   }
   function amount(y, cy, half, speed, attack) {
     var u = raw(y, cy, half);
-    if (attack) return (u < 0 ? -u : u) <= HARD ? 0 : shaped(u);
+    if (attack) return (u < 0 ? -u : u) <= ATTACK_ZERO ? 0 : shaped(u);
     if ((speed || 0) >= FLICK) return shaped(u);
     return magnet(u);
   }
@@ -1161,8 +1168,8 @@
     return Math.pow(2, (amt * (range || 2)) / 12);
   }
   var api = {
-    HARD: HARD, SOFT: SOFT, FLICK: FLICK, EXP: EXP, BAND: BAND,
-    JOIN: JOIN, JOIN_SLOPE: JOIN_SLOPE, CUBIC_A: CUBIC_A, CUBIC_B: CUBIC_B,
+    ATTACK_ZERO: ATTACK_ZERO, HARD: HARD, SOFT: SOFT, EDGE: EDGE, FLICK: FLICK, EXP: EXP,
+    BAND: BAND, SPAN: SPAN, JOIN: JOIN, JOIN_SLOPE: JOIN_SLOPE, CUBIC_A: CUBIC_A, CUBIC_B: CUBIC_B,
     raw: raw, shaped: shaped, magnet: magnet, amount: amount, ratio: ratio
   };
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -2240,7 +2247,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.8";
+  const WEB_VERSION = "1.4.9";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
