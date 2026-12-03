@@ -18,6 +18,9 @@
 })();
 </script>
 <title>Chord Pads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: dark;
@@ -81,12 +84,6 @@
   }
   .hdr-l { display: flex; align-items: center; gap: 9px; min-width: 0; }
   /* Harmony LED: thin bright dot, green (consonant) -> amber -> red (rough); dark when fewer than two notes sound. */
-  #harm-led { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%; position: relative; pointer-events: none;
-    background-color: var(--led-off); box-shadow: inset 0 1px 2px rgba(0,0,0,.45), 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 var(--groove-lo);
-    transition: background-color .22s ease-out, box-shadow .22s ease-out; }
-  #harm-led::after { content: ""; position: absolute; left: 2px; top: 1.5px; width: 4px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(.4px); transition: opacity .22s; }
-  #harm-led.off::after { opacity: 0; }
-  @media (prefers-reduced-motion: reduce) { #harm-led { transition: none; } }
   .hdr-r { display: flex; align-items: center; gap: 10px; }
   .web-ver { font-size: 0.7rem; color: var(--muted); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
   h1 { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.05em; margin: 0; text-shadow: 0 1px 0 var(--groove-lo); }
@@ -260,6 +257,16 @@
   }
   .pad .bend-edge::before { left: 0; }
   .pad .bend-edge::after { right: 0; }
+  .pad .bend-mid {
+    position: absolute; left: 12%; right: 12%; height: 1px; pointer-events: none; z-index: 3;
+    background: transparent; opacity: 0; transition: opacity .22s ease;
+    transform: translateY(-50%);
+  }
+  .pad .bend-mid::before, .pad .bend-mid::after {
+    content: ""; position: absolute; top: 0; width: 6px; height: 1px; background: var(--accent);
+  }
+  .pad .bend-mid::before { left: 0; }
+  .pad .bend-mid::after { right: 0; }
   .pad .face, .pad .glow { position: absolute; inset: 0; border-radius: inherit; z-index: -2; pointer-events: none; }
   .pad .face {
     background:
@@ -568,13 +575,21 @@
     --led-off: rgba(20,26,38,.22); --lit-text: #ffffff; --knob-top: #14181f; --knob-bot: #14181f; --knob-rim: var(--line2);
   }
   html, body { font-family: var(--font); background: var(--bg); font-feature-settings: "tnum" 1, "cv11" 1; }
+  body.script-deva .sargam-text,
+  body.script-deva .pad .name,
+  body.script-deva .pad .sub,
+  body.script-deva .bol,
+  body.script-deva .ic-bols,
+  body.script-deva .theka,
+  body.script-deva .db-sw,
+  body.script-deva .script-label {
+    font-family: "Noto Sans Devanagari", "Noto Sans", var(--font), sans-serif;
+  }
   body { background: var(--bg); gap: 8px; }
   h1 { font-size: .8rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; color: var(--text2); text-shadow: none; }
   .web-ver { letter-spacing: 0; }
 
   /* harmony meter: a quiet dot */
-  #harm-led { width: 9px; height: 9px; box-shadow: 0 0 0 1px var(--line2) !important; background-color: var(--led-off); transition: background-color .2s ease; }
-  #harm-led::after { display: none; }
 
   /* buttons */
   button.chip { font-family: inherit; font-size: .8rem; font-weight: 550; letter-spacing: .005em; color: var(--text); padding: 7px 12px; min-height: 34px; border-radius: 8px; }
@@ -804,13 +819,40 @@
   .sw.vad { box-shadow: inset 0 0 0 1.5px var(--accent); }
   .sw.sam { box-shadow: inset 0 0 0 1px var(--accent); }
   .sw:disabled { opacity: 1; }
+
+  #slide-card { margin: 6px 10px 0; padding: 8px 10px 6px; }
+  #cut-btn { letter-spacing: .04em; font-weight: 650; }
+  .pad.muted { filter: grayscale(.55) brightness(.78); opacity: .72; }
+  .pad.deviated .name::before, .pad.deviated::before {
+    content: ""; position: absolute; left: 0; top: 0; width: 0; height: 0;
+    border-style: solid; border-width: 9px 9px 0 0; border-color: color-mix(in srgb, var(--accent) 75%, transparent) transparent transparent transparent;
+    pointer-events: none; z-index: 3;
+  }
+  .pad.mark-1, .pad.mark-2, .pad.mark-3, .pad.mark-4, .pad.mark-5 { position: relative; }
+  .pad.mark-1 { background-color: color-mix(in srgb, #c4a040 18%, transparent); }
+  .pad.mark-2 { background-color: color-mix(in srgb, #2c9a8c 18%, transparent); }
+  .pad.mark-3 { background-color: color-mix(in srgb, #c45a6c 18%, transparent); }
+  .pad.mark-4 { background-color: color-mix(in srgb, #6a5aaa 18%, transparent); }
+  .pad.mark-5 { background-color: color-mix(in srgb, #5a8a58 18%, transparent); }
+  .pad[class*="mark-"]::after {
+    content: ""; position: absolute; left: 3px; top: 12px; bottom: 6px; width: 5px; border-radius: 2px; pointer-events: none; z-index: 2;
+  }
+  .pad.mark-1::after { background: #b8860a; }
+  .pad.mark-2::after { background: #1e8a7c; }
+  .pad.mark-3::after { background: #b44a60; }
+  .pad.mark-4::after { background: #5a4a98; }
+  .pad.mark-5::after { background: #4a7a48; }
+  .pad.flip { animation: cp-flip 150ms ease; }
+  @keyframes cp-flip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0.04); } 100% { transform: scaleX(1); } }
 </style>
 </head>
 <body>
   <div class="col-ui">
     <header>
-      <div class="hdr-l"><h1>Chord Pads</h1><span id="harm-led" class="off" role="img" aria-label="Harmony meter: idle" title="Harmony: play two or more notes"></span></div>
+      <div class="hdr-l"><h1>Chord Pads</h1></div>
       <div class="hdr-r">
+        <button class="chip led" type="button" id="latch" aria-pressed="false">Off</button>
+        <button class="chip tiny" type="button" id="cut-btn" aria-label="Cut all sounding pads">CUT</button>
         <button class="chip tiny play" type="button" id="play-btn" aria-label="Play drone and metronome" aria-pressed="false">&#9654;</button>
         <button class="chip tiny" type="button" id="open-metro">Metro</button>
         <button class="chip tiny" type="button" id="open-synth">Synth</button>
@@ -850,9 +892,20 @@
         <button class="chip" type="button" id="oct-down" aria-label="Octave down">&minus;</button>
         <div class="oct-val" id="oct-val">C3</div>
         <button class="chip" type="button" id="oct-up" aria-label="Octave up">+</button>
-        <div class="label" style="flex-basis:auto;margin-left:8px;">Latch</div>
-        <button class="chip led" type="button" id="latch" aria-pressed="false">Off</button>
       </div>
+      <div class="row">
+        <div class="label">Pitch</div>
+        <div class="chips">
+          <button class="chip" type="button" id="open-tuning">A4 <span id="a4-val">440</span> &middot; Sa Hz</button>
+          <button class="chip led" type="button" id="bb-toggle" aria-pressed="false">B&#9837; names</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="label">Volume</div>
+        <input class="grow" type="range" id="volume" min="0" max="100" value="55" aria-label="Volume">
+      </div>
+    </div>
+        <div class="card" id="slide-card">
       <div class="row" id="slide-row">
         <div class="label">Slide</div>
         <span class="seg2" id="slide-mode" role="radiogroup" aria-label="Slide mode">
@@ -877,17 +930,6 @@
         <div class="label">Time</div>
         <div class="knob" id="glide-knob" role="slider" tabindex="0" aria-label="Glide time"></div>
         <div class="glide-val" id="glide-val">90 ms</div>
-      </div>
-      <div class="row">
-        <div class="label">Pitch</div>
-        <div class="chips">
-          <button class="chip" type="button" id="open-tuning">A4 <span id="a4-val">440</span> &middot; Sa Hz</button>
-          <button class="chip led" type="button" id="bb-toggle" aria-pressed="false">B&#9837; names</button>
-        </div>
-      </div>
-      <div class="row">
-        <div class="label">Volume</div>
-        <input class="grow" type="range" id="volume" min="0" max="100" value="55" aria-label="Volume">
       </div>
     </div>
     <div id="scale-bar" hidden>
@@ -1177,6 +1219,68 @@
   function ratio(amt, range) {
     return Math.pow(2, (amt * (range || 2)) / 12);
   }
+  function ratioAsym(amt, downSemis, upSemis) {
+    var a = amt || 0;
+    var st = a >= 0 ? (upSemis || 0) * a : -((downSemis || 0) * (-a));
+    return Math.pow(2, st / 12);
+  }
+  var NOTE1 = 0.50, ATTACK_NOTE1 = 0.08, NOTE1_RELEASE = 0.20;
+  function inAttackNote1(amt) {
+    var a = amt || 0; if (a > 1) a = 1; else if (a < -1) a = -1;
+    return Math.abs(Math.abs(a) - NOTE1) <= ATTACK_NOTE1 + 1e-9;
+  }
+  function attackCaptureNote1(amt) {
+    var a = amt || 0; if (a > 1) a = 1; else if (a < -1) a = -1;
+    if (!inAttackNote1(a)) return a;
+    return a >= 0 ? NOTE1 : -NOTE1;
+  }
+  function releaseNote1Capture(live, captured, originLive, release) {
+    var a = live || 0; if (a > 1) a = 1; else if (a < -1) a = -1;
+    var span = (release == null ? NOTE1_RELEASE : release); if (span < 1e-4) span = 1e-4;
+    var t = Math.abs(a - originLive) / span; if (t < 0) t = 0; else if (t > 1) t = 1;
+    var fade = 1 - t * t * (3 - 2 * t);
+    return a + (captured - originLive) * fade;
+  }
+  function semisScale(amt, down1, down2, up1, up2) {
+    var a = amt || 0, t = NOTE1;
+    if (a >= 0) return a <= t ? up1 * (a / t) : up1 + (up2 - up1) * ((a - t) / (1 - t));
+    var au = -a;
+    var s = au <= t ? down1 * (au / t) : down1 + (down2 - down1) * ((au - t) / (1 - t));
+    return -s;
+  }
+  function lerpLog(t, a, b) {
+    var u = t < 0 ? 0 : (t > 1 ? 1 : t);
+    var la = Math.log(Math.max(a, 1e-9));
+    var lb = Math.log(Math.max(b, 1e-9));
+    return Math.exp(la + u * (lb - la));
+  }
+  function hzScale(amt, h0, hDown1, hDown2, hUp1, hUp2) {
+    var a = amt || 0, mid = NOTE1;
+    if (a >= 0) return a <= mid ? lerpLog(a / mid, h0, hUp1) : lerpLog((a - mid) / (1 - mid), hUp1, hUp2);
+    var au = -a;
+    return au <= mid ? lerpLog(au / mid, h0, hDown1) : lerpLog((au - mid) / (1 - mid), hDown1, hDown2);
+  }
+  function hzRange(amt, h0, hDown, hUp) {
+    var a = amt || 0;
+    if (a > 1) a = 1; else if (a < -1) a = -1;
+    return a >= 0 ? lerpLog(a, h0, hUp) : lerpLog(-a, h0, hDown);
+  }
+  function ratioScale(amt, down1, down2, up1, up2) {
+    if (down1 && typeof down1 === "object") {
+      var iv = down1;
+      if (iv.hz0 > 0) return hzScale(amt, iv.hz0, iv.hzPrev, iv.hzPrev2, iv.hzNext, iv.hzNext2) / iv.hz0;
+      return ratioScale(amt, iv.down1, iv.down2, iv.up1, iv.up2);
+    }
+    return Math.pow(2, semisScale(amt, down1, down2, up1, up2) / 12);
+  }
+  function smoothTauSec(windowMs, speed, instant) {
+    if (instant) return 0;
+    if (!(windowMs > 0)) return -1;
+    var tau = windowMs / 1000 / 3;
+    var k = 1 / (1 + (speed || 0) / FLICK);
+    if (k < 0.15) k = 0.15; else if (k > 1) k = 1;
+    return tau * k;
+  }
   function indicatorFrac(amt) {
     var a = amt || 0;
     if (a > 1) a = 1; else if (a < -1) a = -1;
@@ -1184,11 +1288,261 @@
   }
   var api = {
     ATTACK_ZERO: ATTACK_ZERO, HARD: HARD, SOFT: SOFT, EDGE: EDGE, FLICK: FLICK, EXP: EXP,
+    NOTE1: NOTE1, ATTACK_NOTE1: ATTACK_NOTE1, NOTE1_RELEASE: NOTE1_RELEASE,
     BAND: BAND, SPAN: SPAN, JOIN: JOIN, JOIN_SLOPE: JOIN_SLOPE, CUBIC_A: CUBIC_A, CUBIC_B: CUBIC_B,
-    raw: raw, shaped: shaped, magnet: magnet, amount: amount, ratio: ratio, indicatorFrac: indicatorFrac
+    raw: raw, shaped: shaped, magnet: magnet, amount: amount, ratio: ratio, ratioAsym: ratioAsym,
+    lerpLog: lerpLog, hzScale: hzScale, hzRange: hzRange,
+    semisScale: semisScale, ratioScale: ratioScale, inAttackNote1: inAttackNote1,
+    attackCaptureNote1: attackCaptureNote1, releaseNote1Capture: releaseNote1Capture,
+    smoothTauSec: smoothTauSec, indicatorFrac: indicatorFrac
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.CPBend = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Two-pointer same-cell gesture classifier (native PinchHold.kt). */
+(function (root) {
+  var WINDOW_MS = 150, HOLD_MS = 450, TAP_MAX_MS = 250, SECOND_START_MS = 300;
+  var TWIST_DEG = 65, TWIST_MS = 400, CENTROID_MAX = 0.28, HOLD_MAX_ROT = 25;
+  function cellKey(col, row) { return String(col) + ":" + String(row); }
+  function arrivesTogether(a, b) { return Math.abs(b - a) <= WINDOW_MS; }
+  function isQuickTap(first, second, now, moved) {
+    if (moved) return false;
+    return (now - first) <= TAP_MAX_MS && (now - second) <= TAP_MAX_MS;
+  }
+  function secondTapStartsInWindow(endedAt, first) { return first - endedAt <= SECOND_START_MS && first >= endedAt; }
+  function angleDeg(x1, y1, x2, y2) { return Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; }
+  function shortestDelta(a, b) {
+    var d = b - a;
+    while (d > 180) d -= 360;
+    while (d < -180) d += 360;
+    return d;
+  }
+  function centroid(x1, y1, x2, y2) { return { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
+  function centroidMovedTooFar(x0, y0, x, y, padW, padH) {
+    var lim = CENTROID_MAX * Math.min(padW || 100, padH || 100);
+    var dx = x - x0, dy = y - y0;
+    return dx * dx + dy * dy > lim * lim;
+  }
+  function isTwist(absRot, elapsed, centroidMoved) {
+    return !centroidMoved && elapsed <= TWIST_MS && absRot >= TWIST_DEG;
+  }
+  function isHold(sameCell, centroidMoved, absRot, elapsed) {
+    return sameCell && !centroidMoved && absRot < HOLD_MAX_ROT && elapsed >= HOLD_MS;
+  }
+  var Kind = { NONE: "NONE", HOLD: "HOLD", TWIST: "TWIST", DOUBLE_TAP: "DOUBLE_TAP", CHORD: "CHORD" };
+  function classify(sameCell, arrivedTogether, centroidMoved, absRotationDeg, elapsedMs, secondQuick) {
+    if (!sameCell) return Kind.CHORD;
+    if (!arrivedTogether) return Kind.NONE;
+    if (isTwist(absRotationDeg, Math.min(elapsedMs, TWIST_MS), centroidMoved)) return Kind.TWIST;
+    if (Math.abs(absRotationDeg) >= TWIST_DEG && !centroidMoved) return Kind.TWIST;
+    if (secondQuick && !centroidMoved) return Kind.DOUBLE_TAP;
+    if (isHold(true, centroidMoved, absRotationDeg, elapsedMs)) return Kind.HOLD;
+    return Kind.NONE;
+  }
+  var api = {
+    WINDOW_MS: WINDOW_MS, HOLD_MS: HOLD_MS, TAP_MAX_MS: TAP_MAX_MS, SECOND_START_MS: SECOND_START_MS,
+    TWIST_DEG: TWIST_DEG, TWIST_MS: TWIST_MS, CENTROID_MAX: CENTROID_MAX, HOLD_MAX_ROT: HOLD_MAX_ROT,
+    Kind: Kind, cellKey: cellKey, arrivesTogether: arrivesTogether, isQuickTap: isQuickTap,
+    secondTapStartsInWindow: secondTapStartsInWindow, angleDeg: angleDeg, shortestDelta: shortestDelta,
+    centroid: centroid, centroidMovedTooFar: centroidMovedTooFar, isTwist: isTwist, isHold: isHold, classify: classify
+  };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.CPPinch = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Cosmetic pad color marks (native PadMarks.kt). */
+(function (root) {
+  var COUNT = 5;
+  var NAMES = ["none", "amber", "teal", "rose", "violet", "sage"];
+  function next(cur) { cur = Math.max(0, Math.min(COUNT, cur || 0)); return (cur + 1) % (COUNT + 1); }
+  var api = { COUNT: COUNT, NAMES: NAMES, next: next };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.CPMarks = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Raag/scale two-degree bend + per-layout mute/mark keys (native ScaleBend.kt, NoteVariant.kt). */
+(function (root) {
+  function degreeSet(aro, ava) {
+    var seen = {}, out = [];
+    (aro || []).concat(ava || []).forEach(function (p) {
+      p = ((p % 12) + 12) % 12;
+      if (!seen[p]) { seen[p] = 1; out.push(p); }
+    });
+    out.sort(function (a, b) { return a - b; });
+    return out;
+  }
+  function floorDiv(a, b) { return Math.floor(a / b); }
+  function degreeAbs(abs, set, steps) {
+    var s = (set && set.length) ? set : [0];
+    var n = s.length;
+    var pc = ((abs % 12) + 12) % 12;
+    var octRel = floorDiv(abs, 12);
+    var di = s.indexOf(pc);
+    if (di < 0) {
+      di = 0;
+      var best = 99;
+      for (var k = 0; k < n; k++) { var d = Math.abs(s[k] - pc); if (d < best) { best = d; di = k; } }
+    }
+    var raw = di + steps;
+    var destDi = ((raw % n) + n) % n;
+    var destOct = octRel + floorDiv(raw, n);
+    return s[destDi] + 12 * destOct;
+  }
+  function neighborAbs(abs, set) {
+    return { prevAbs: degreeAbs(abs, set, -1), nextAbs: degreeAbs(abs, set, 1) };
+  }
+  function packIntervals(hz, hzPrev, hzPrev2, hzNext, hzNext2, prev, prev2, next, next2) {
+    function semis(toHz) { return 12 * Math.log2(toHz / hz); }
+    return {
+      down1: -semis(hzPrev), down2: -semis(hzPrev2), up1: semis(hzNext), up2: semis(hzNext2),
+      downSemis: -semis(hzPrev2), upSemis: semis(hzNext2),
+      prevAbs: prev, prev2Abs: prev2, nextAbs: next, next2Abs: next2,
+      hz0: hz, hzPrev: hzPrev, hzPrev2: hzPrev2, hzNext: hzNext, hzNext2: hzNext2
+    };
+  }
+  function intervals(abs, set, hzOf) {
+    var prev = degreeAbs(abs, set, -1), prev2 = degreeAbs(abs, set, -2);
+    var next = degreeAbs(abs, set, 1), next2 = degreeAbs(abs, set, 2);
+    return packIntervals(hzOf(abs), hzOf(prev), hzOf(prev2), hzOf(next), hzOf(next2), prev, prev2, next, next2);
+  }
+  function intervalsFor(orig, set, hzOf, variants) {
+    variants = variants || {};
+    function applied(a) {
+      var ov = variants["sc-" + a];
+      if (ov == null) return a;
+      return ((ov % 12) + 12) % 12 + 12 * floorDiv(a, 12);
+    }
+    var thisA = applied(orig);
+    var prev = applied(degreeAbs(orig, set, -1)), prev2 = applied(degreeAbs(orig, set, -2));
+    var next = applied(degreeAbs(orig, set, 1)), next2 = applied(degreeAbs(orig, set, 2));
+    return packIntervals(hzOf(thisA), hzOf(prev), hzOf(prev2), hzOf(next), hzOf(next2), prev, prev2, next, next2);
+  }
+  function nearestAbs(hz, hzOf, maxCents, lo, hi) {
+    maxCents = maxCents == null ? 1 : maxCents;
+    lo = lo == null ? -48 : lo;
+    hi = hi == null ? 60 : hi;
+    if (!(hz > 0)) return null;
+    var best = lo, bestC = Infinity;
+    for (var a = lo; a <= hi; a++) {
+      var h = hzOf(a);
+      if (!(h > 0)) continue;
+      var c = Math.abs(1200 * Math.log2(h / hz));
+      if (c < bestC) { bestC = c; best = a; }
+    }
+    return bestC <= maxCents ? best : null;
+  }
+  function mutedKey(layout, tuning, scaleName, scale, root, quality, swaraShape, droneGroup) {
+    layout = layout || "";
+    if (layout === "scale" || layout === "raag") return "raag:" + tuning + ":" + (scaleName || "");
+    if (layout === "diatonic") return "diatonic:" + tuning + ":" + scale + ":" + root;
+    if (layout === "allroots") return "allroots:" + tuning + ":" + quality + ":" + root;
+    if (layout === "swara") return "swara:" + tuning + ":" + (swaraShape || "");
+    if (layout === "chords") return "chords:" + tuning + ":" + (droneGroup || "");
+    return layout;
+  }
+  function toggle(pc) {
+    pc = ((pc % 12) + 12) % 12;
+    var m = { 1: 2, 2: 1, 3: 4, 4: 3, 5: 6, 6: 5, 8: 9, 9: 8, 10: 11, 11: 10 };
+    return Object.prototype.hasOwnProperty.call(m, pc) ? m[pc] : null;
+  }
+  function isDeviated(orig, sound) { return ((orig % 12) + 12) % 12 !== ((sound % 12) + 12) % 12; }
+  function appliedAbs(origAbs, overridePc) {
+    if (overridePc == null) return origAbs;
+    return ((overridePc % 12) + 12) % 12 + 12 * Math.floor(origAbs / 12);
+  }
+  var api = { degreeSet: degreeSet, degreeAbs: degreeAbs, neighborAbs: neighborAbs, intervals: intervals, intervalsFor: intervalsFor, nearestAbs: nearestAbs,
+    mutedKey: mutedKey, toggle: toggle, isDeviated: isDeviated, appliedAbs: appliedAbs };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.CPScaleBend = api;
+  root.CPNoteVariant = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+/* Display script for swar labels and (in Devanagari) tabla bols. Mirrors native Script.kt. */
+(function (root) {
+  var ROMAN = "roman", DEVANAGARI = "devanagari", DOREMI = "doremi";
+  var SW_ROMAN = ["Sa", "re", "Re", "ga", "Ga", "ma", "Ma♯", "Pa", "dha", "Dha", "ni", "Ni"];
+  var SW_DEVANAGARI = ["सा", "रे॒", "रे", "ग॒", "ग", "म", "म॑", "प", "ध॒", "ध", "नि॒", "नि"];
+  var SW_DOREMI = ["Do", "Ra", "Re", "Me", "Mi", "Fa", "Fi", "Sol", "Le", "La", "Te", "Ti"];
+  var LABELS = [[ROMAN, "Roman"], [DEVANAGARI, "Devanagari"], [DOREMI, "Do-Re-Mi"]];
+  function normalize(script) {
+    return script === DEVANAGARI || script === DOREMI ? script : ROMAN;
+  }
+  function swaras(script) {
+    var s = normalize(script);
+    return s === DEVANAGARI ? SW_DEVANAGARI : (s === DOREMI ? SW_DOREMI : SW_ROMAN);
+  }
+  function swara(pc, script) {
+    var a = swaras(script);
+    return a[((pc % 12) + 12) % 12];
+  }
+  function romanIndex(tok) {
+    var i = SW_ROMAN.indexOf(tok);
+    if (i >= 0) return i;
+    if (tok === "Ma#" || tok === "tivMa" || tok === "Ma♯") return 6;
+    if (tok === "Ma") return 5;
+    return -1;
+  }
+  var SWARA_RX = /Ma♯|Ma#|tivMa|Dha|dha|Sa|Re|re|Ga|ga|Ma|ma|Pa|Ni|ni/g;
+  function label(text, script) {
+    var s = normalize(script);
+    if (s === ROMAN || !text) return text || "";
+    return String(text).replace(SWARA_RX, function (tok) {
+      var i = romanIndex(tok);
+      return i >= 0 ? swara(i, s) : tok;
+    });
+  }
+  var BOL = {
+    TiRaKiTa: "तिरकिट", Tirakita: "तिरकिट", tirakita: "तिरकिट",
+    DhaGe: "धागे", Dhage: "धागे", dhage: "धागे",
+    KiTa: "किट", Kita: "किट", kita: "किट",
+    KaTa: "कटा", Kata: "कटा", kata: "कटा",
+    TiTa: "तिता", Tita: "तिता", tita: "तिता",
+    GaDi: "गदि", Gadi: "गदि", gadi: "गदि",
+    GaNa: "गन", Gana: "गन", gana: "गन",
+    "-Dhin": "-धिं", "-dhin": "-धिं",
+    "-Dha": "-धा", "-dha": "-धा",
+    "-Dhi": "-धि", "-dhi": "-धि",
+    "-Tin": "-तिं", "-tin": "-तिं",
+    "-Ta": "-ता", "-ta": "-ता",
+    "-Ti": "-ति", "-ti": "-ति",
+    "-Ka": "-क", "-ka": "-क",
+    "-Na": "-ना", "-na": "-ना",
+    Dhin: "धिं", dhin: "धिं",
+    Dhi: "धि", dhi: "धि",
+    Dhaa: "धा", dhaa: "धा",
+    Dha: "धा", dha: "धा",
+    Din: "दिन", din: "दिन",
+    Tin: "तिं", tin: "तिं",
+    Kit: "किट", kit: "किट",
+    Kat: "कट", kat: "कट",
+    Tit: "तित्", tit: "तित्",
+    Kra: "क्र", kra: "क्र",
+    Ta: "ता", ta: "ता",
+    Na: "ना", na: "ना",
+    Ti: "ति", ti: "ति",
+    Tu: "तू", tu: "तू",
+    Ka: "क", ka: "क",
+    Ke: "के", ke: "के",
+    Ge: "गे", ge: "गे",
+    Ga: "ग", ga: "ग",
+    Di: "दि", di: "दि"
+  };
+  var BOL_RX = new RegExp(Object.keys(BOL).sort(function (a, b) { return b.length - a.length; }).map(function (k) {
+    return k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }).join("|"), "g");
+  function bol(text, script) {
+    if (normalize(script) !== DEVANAGARI || !text) return text || "";
+    return String(text).replace(BOL_RX, function (tok) { return BOL[tok] || tok; });
+  }
+  var api = {
+    ROMAN: ROMAN, DEVANAGARI: DEVANAGARI, DOREMI: DOREMI,
+    LABELS: LABELS, OPTIONS: [ROMAN, DEVANAGARI, DOREMI],
+    SW_ROMAN: SW_ROMAN, SW_DEVANAGARI: SW_DEVANAGARI, SW_DOREMI: SW_DOREMI,
+    normalize: normalize, swaras: swaras, swara: swara, label: label, bol: bol
+  };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  root.CPScript = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
 // Harmony meter maths: Plomp-Levelt / Sethares roughness over the partials of every sounding note.
@@ -1598,6 +1952,7 @@
       unison: { voices: 1, spread: 12 },
       vel: { source: "off", amp: 0.5, filter: 0.5 },
       level: 1,
+      body: { f1: 250, g1: 0, q1: 4, f2: 500, g2: 0, q2: 3.2, f3: 1800, g3: 0, q3: 2.4 },
     };
     function clonePatch(p) { return JSON.parse(JSON.stringify(p)); }
     function mergePatch(p) {
@@ -1764,6 +2119,18 @@
             });
           }
         }
+        const B = p.body || {};
+        if (Math.abs(B.g1||0)>0.05 || Math.abs(B.g2||0)>0.05 || Math.abs(B.g3||0)>0.05) {
+          [1,2,3].forEach(function (i) {
+            const g = B["g"+i] || 0;
+            if (Math.abs(g) <= 0.05) return;
+            const bq = ctx.createBiquadFilter(); bq.type = "peaking";
+            bq.frequency.value = B["f"+i] || 500;
+            bq.gain.value = g;
+            bq.Q.value = B["q"+i] || 2;
+            head.connect(bq); head = bq; v.nodes.push(bq);
+          });
+        }
         const env = ctx.createGain(); v.env = env; v.nodes.push(env);
         const velAmp = p.vel.source !== "off" ? 1 - p.vel.amp * (1 - vel) : 1;
         const level = note.amp * velAmp * (p.level || 1);
@@ -1905,11 +2272,15 @@
       // Portamento: nudge a live chord's voices toward `notes` (paired by pitch, like glideChord) with a
       // short exponential lag `tau`, starting from wherever each voice is right now. Cheap enough to
       // call on every pointermove; never retriggers, never touches the envelope.
-      function bendChord(chord, notes, tau) {
+      function bendChord(chord, notes, tau, instant) {
         const t = ctx.currentTime;
         const old = chord.voices.filter(function (v) { return v.state === "on"; }).sort(function (a, b) { return a.hz - b.hz; });
         const tgt = notes.slice().sort(function (a, b) { return a.hz - b.hz; });
-        const pairs = Math.min(old.length, tgt.length), lag = Math.max(0.004, tau);
+        const pairs = Math.min(old.length, tgt.length);
+        // instant (attack): setValueAtTime, no lag. A tau of 0.03 (legacy BEND_SEC window)
+        // uses timeConstant window/3. A smaller tau from smoothTauSec is already a time constant.
+        const isInstant = instant || !(tau > 0);
+        const tc = isInstant ? 0 : (tau >= 0.02 ? tau / 3 : tau);
         for (let i = 0; i < pairs; i++) {
           const v = old[i], n = tgt[i];
           if (Math.abs(Math.log2(n.hz / v.hz)) < 0.0004) continue;          // < 0.5 cent: nothing to do
@@ -1917,15 +2288,19 @@
           v.oscs.forEach(function (o) {
             const cur = f0 * o.ratio;               // from our own pitch model: AudioParam.value is not reliable mid-automation
             o.osc.frequency.cancelScheduledValues(t);
-            o.osc.frequency.setValueAtTime(cur, t);
-            o.osc.frequency.setTargetAtTime(n.hz * o.ratio, t, lag / 3);
+            o.osc.frequency.setValueAtTime(isInstant ? n.hz * o.ratio : cur, t);
+            if (!isInstant) o.osc.frequency.setTargetAtTime(n.hz * o.ratio, t, Math.max(0.001, tc));
           });
           if (v.filters.length) {
             const fc1 = cutoffFor(n.hz, v.vel);
-            v.filters.forEach(function (bq) { const c = v.fc; bq.frequency.cancelScheduledValues(t); bq.frequency.setValueAtTime(c, t); bq.frequency.setTargetAtTime(fc1, t, lag / 3); });
+            v.filters.forEach(function (bq) {
+              bq.frequency.cancelScheduledValues(t);
+              bq.frequency.setValueAtTime(isInstant ? fc1 : v.fc, t);
+              if (!isInstant) bq.frequency.setTargetAtTime(fc1, t, Math.max(0.001, tc));
+            });
             v.fc = fc1;
           }
-          v.ramp = { t0: t, t1: t + lag, f0: f0, f1: n.hz };
+          v.ramp = isInstant ? null : { t0: t, t1: t + tc * 3, f0: f0, f1: n.hz };
           v.hz = n.hz;
         }
         return chord;
@@ -2005,8 +2380,23 @@
           filter: { type: "lp12", cutoff: 3000, res: 0.45, keytrack: 1, envAmt: 0.2 },
           fenv: { a: 0.3, d: 2.5, s: 0.55, r: 1.2 }, aenv: { a: 0.25, d: 1.5, s: 0.85, r: 1.4 },
           lfo: { wave: "triangle", rate: 0.2, dest: "filter", depth: 0.12, fade: 2 } }),
+      mergePatch({ name: "Cello", osc1: { wave: "sawtooth", oct: -1, fine: -3 }, osc2: { wave: "pulse", oct: -1, pw: 0.32, fine: 5 }, mix: 0.35,
+          sub: { level: 0.16, wave: "sine" }, noise: 0.055,
+          filter: { type: "lp12", cutoff: 3200, res: 0.14, keytrack: 0.3, envAmt: 0.18 },
+          fenv: { a: 0.08, d: 0.28, s: 0.35, r: 0.3 }, aenv: { a: 0.11, d: 0.22, s: 0.9, r: 0.4 },
+          lfo: { wave: "sine", rate: 5, dest: "pitch", depth: 0.14, delay: 0.3, fade: 0.32 },
+          unison: { voices: 2, spread: 7 },
+          body: { f1: 250, g1: 7.5, q1: 4, f2: 500, g2: 4.5, q2: 3.2, f3: 1800, g3: 5, q3: 2.4 },
+          level: 0.86 }),
     ];
-    return { create: create, WAVE_GAIN: WAVE_GAIN, HEADROOM: HEADROOM, COMP_TRIM: COMP_TRIM, DEFAULT_PATCH: DEFAULT_PATCH, mergePatch: mergePatch, PRESETS: PRESETS };
+    const GROUPS = [
+      { name: "Keys", names: ["Bright pluck"] },
+      { name: "Pads", names: ["Sine drone", "Warm pad"] },
+      { name: "Strings", names: ["Cello"] },
+      { name: "Winds", names: ["Reed / harmonium"] },
+      { name: "Bass", names: ["Tanpura buzz"] },
+    ];
+    return { create: create, WAVE_GAIN: WAVE_GAIN, HEADROOM: HEADROOM, COMP_TRIM: COMP_TRIM, DEFAULT_PATCH: DEFAULT_PATCH, mergePatch: mergePatch, PRESETS: PRESETS, GROUPS: GROUPS };
   })();
   window.ChordPadsAudio = ChordPadsAudio;
 
@@ -2262,7 +2652,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.10";
+  const WEB_VERSION = "1.4.11";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -2337,20 +2727,20 @@
     { id: "Sa",          name: "Sa",                 sub: "root  1/1",                     group: "basic", pcs: [0] },
     { id: "SaPa",        name: "Sa–Pa",              sub: "fifth  3/2",                    group: "basic", pcs: [0, 7] },
     { id: "SaMa",        name: "Sa–Ma",              sub: "fourth  4/3",                   group: "basic", pcs: [0, 5] },
-    { id: "SaNi",        name: "Sa–Ni",              sub: "shuddha Ni  15/8",              group: "basic", pcs: [0], mandra: [11] },
+    { id: "SaNi",        name: "Sa–Ni",              sub: "shuddh Ni  15/8",              group: "basic", pcs: [0], mandra: [11] },
     { id: "tanpuraPa",   name: "Sa + mandra Pa",     sub: "tanpura  3/4",                  group: "basic", pcs: [0], mandra: [7] },
     { id: "tanpuraMa",   name: "Sa + mandra Ma",     sub: "tanpura  2/3",                  group: "basic", pcs: [0], mandra: [5] },
     { id: "tanpuraSaPa", name: "Sa–Pa + mandra Pa",  sub: "tanpura  3/4 · 3/2",            group: "basic", pcs: [0, 7], mandra: [7] },
     { id: "SaMaPa",      name: "Sa–Ma–Pa",           sub: "fourth + fifth  4/3 · 3/2",     group: "triad", pcs: [0, 5, 7] },
-    { id: "SaRePa",      name: "Sa–Re–Pa",           sub: "shuddha Re  9/8",               group: "triad", pcs: [0, 2, 7] },
-    { id: "SaGaPa",      name: "Sa–Ga–Pa",           sub: "shuddha Ga  5/4",               group: "triad", pcs: [0, 4, 7] },
+    { id: "SaRePa",      name: "Sa–Re–Pa",           sub: "shuddh Re  9/8",               group: "triad", pcs: [0, 2, 7] },
+    { id: "SaGaPa",      name: "Sa–Ga–Pa",           sub: "shuddh Ga  5/4",               group: "triad", pcs: [0, 4, 7] },
     { id: "SagaPa",      name: "Sa–ga–Pa",           sub: "komal ga  6/5",                 group: "triad", pcs: [0, 3, 7] },
-    { id: "SaMaDha",     name: "Sa–Ma–Dha",          sub: "shuddha Dha  5/3",              group: "triad", pcs: [0, 5, 9] },
+    { id: "SaMaDha",     name: "Sa–Ma–Dha",          sub: "shuddh Dha  5/3",              group: "triad", pcs: [0, 5, 9] },
     { id: "SaPaNi",      name: "Sa–Pa–Ni",           sub: "fifth + Ni  15/8",              group: "triad", pcs: [0, 7, 11] },
-    { id: "SaRe",        name: "Sa–Re",              sub: "shuddha Re  9/8",               group: "triad", pcs: [0, 2] },
-    { id: "SaDha",       name: "Sa–Dha",              sub: "shuddha Dha  5/3",              group: "triad", pcs: [0, 9] },
+    { id: "SaRe",        name: "Sa–Re",              sub: "shuddh Re  9/8",               group: "triad", pcs: [0, 2] },
+    { id: "SaDha",       name: "Sa–Dha",              sub: "shuddh Dha  5/3",              group: "triad", pcs: [0, 9] },
     { id: "SagaMaPa",    name: "Sa–ga–Ma–Pa",        sub: "komal ga + Ma  6/5 · 4/3",      group: "color", pcs: [0, 3, 5, 7] },
-    { id: "SaGaPaNi",    name: "Sa–Ga–Pa–Ni",        sub: "shuddha Ga + Ni  15/8",         group: "color", pcs: [0, 4, 7, 11] },
+    { id: "SaGaPaNi",    name: "Sa–Ga–Pa–Ni",        sub: "shuddh Ga + Ni  15/8",         group: "color", pcs: [0, 4, 7, 11] },
     { id: "SarePa",      name: "Sa–re–Pa",           sub: "komal re  16/15",               group: "color", pcs: [0, 1, 7] },
     { id: "SagaPani",    name: "Sa–ga–Pa–ni",        sub: "komal ga + ni  9/5",            group: "color", pcs: [0, 3, 7, 10] },
     { id: "SativMaPa",   name: "Sa–Ma♯–Pa",          sub: "tivra Ma  45/32",               group: "color", pcs: [0, 6, 7] },
@@ -2362,19 +2752,19 @@
   // 5-limit just intonation, ratios relative to Sa (1/1):
   //   Sa   1/1
   //   re   16/15   komal Re
-  //   Re   9/8     shuddha Re
+  //   Re   9/8     shuddh Re
   //   ga   6/5     komal ga
-  //   Ga   5/4     shuddha Ga
-  //   Ma   4/3     shuddha Ma
+  //   Ga   5/4     shuddh Ga
+  //   Ma   4/3     shuddh Ma
   //   Ma♯  45/32   tivra Ma
   //   Pa   3/2
   //   dha  8/5     komal dha
-  //   Dha  5/3     shuddha Dha
+  //   Dha  5/3     shuddh Dha
   //   ni   9/5     komal ni
-  //   Ni   15/8    shuddha Ni
+  //   Ni   15/8    shuddh Ni
   //
-  // Swara grid range (2.5 octaves, all JI-tuned to the chosen Sa):
-  //   Lowest:  mandra shuddha Ma, a fifth below Sa (ratio 2/3) — the
+  // Swar grid range (2.5 octaves, all JI-tuned to the chosen Sa):
+  //   Lowest:  mandra shuddh Ma, a fifth below Sa (ratio 2/3) — the
   //            mandra stretch from Ma / Pa below Sa up through Ni
   //            (Ma 2/3, Ma♯ 45/64, Pa 3/4, dha 4/5, Dha 5/6, ni 9/10, Ni 15/16).
   //   Then:    madhya Sa through Ni (one full octave)
@@ -2412,14 +2802,19 @@
     glideMs: DEFAULT_GLIDE_MS,
     jiEt: false,             // hybrid: just-intonation layout, 12-TET pitches (tap-hold the Just intonation button)
     holdMs: 1800,            // tap-hold window: a finger held still this long permalatches the pad (1000-4000)
+    bendSmoothMs: 25,        // 0–150 ms settle window; 0 = legacy 30 ms anti-click ramp
+    script: "roman",         // roman | devanagari | doremi
     glideMode: "gliss",      // gliss: hop pad to pad (slurred)  |  porta: pitch follows the finger continuously
     slideMode: "glide",      // bend | glide | porta  (1.4.6; "meend" migrates to porta)
+    mutedByKey: {},
+    marksByKey: {},
+    variants: {},
     bendRange: 2,            // semitones in Bend mode: 1, 2, 3, 5, 7, 12
     theme: "auto",           // auto | dark | light
     a4: 440,                 // reference pitch
     saFine: 0,               // cents offset applied to every pitch (Sa transposer)
     bb: false,               // display names for Bb trumpet (written = concert + 2)
-    menuMode: "auto",        // auto (compact on swara grid) | compact | full
+    menuMode: "auto",        // auto (compact on swar grid) | compact | full
     swaraShape: "4x8",       // 4x8 | focus | octrows
     focusStart: 7,           // first swara index shown in focus mode (7 = madhya Sa)
     haptics: "subtle",       // off | subtle | full
@@ -2446,7 +2841,7 @@
     droneGroup: "basic",      // basic | triad | color | custom
     droneCustom: [0, 7],      // pitch classes for the Custom builder (shared with native)
   };
-  const PREF_KEYS = ["jiEt", "holdMs", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup"];
+  const PREF_KEYS = ["jiEt", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "swaraShape", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup"];
   let patch = ChordPadsAudio.mergePatch(null);
 
   // latch / latchMode stay in sync. Writing the old boolean (tests, saved setups) maps
@@ -2500,7 +2895,7 @@
   }
 
 
-  // Per-mode snapshots. ET is one page; JI keeps chords and swara grid separate.
+  // Per-mode snapshots. ET is one page; JI keeps chords and swar grid separate.
   const modes = {
     et:        { layout: "diatonic", scale: "major", root: 0, quality: "maj", octave: 3, latch: false, latched: [], pinned: [], octEnds: { low: { on: false, level: 0.62 }, high: { on: false, level: 0.78 } } },
     ji_chords: { layout: "chords", root: 0, octave: 3, latch: false, latched: [], pinned: [], octEnds: { low: { on: true,  level: 0.62 }, high: { on: true,  level: 0.78 } } },
@@ -2573,8 +2968,69 @@
     modes[key] = Object.assign(modes[key] || {}, snap);
   }
 
+
+  function scaleIdentity() {
+    const d = state.dia || {};
+    return [state.layout, state.tuning, state.scale, d.name, (d.aro || []).join(","), (d.ava || []).join(",")].join("|");
+  }
+  let lastScaleIdentity = null;
+  function maybeClearVariants() {
+    const id = scaleIdentity();
+    if (lastScaleIdentity != null && lastScaleIdentity !== id) { state.variants = {}; }
+    lastScaleIdentity = id;
+  }
+  function currentMutedKey() {
+    const d = state.dia || {};
+    return (window.CPScaleBend && CPScaleBend.mutedKey) ? CPScaleBend.mutedKey(state.layout, state.tuning, d.name, state.scale, state.root, state.quality, state.swaraShape, state.droneGroup) : (state.layout + ":" + state.tuning);
+  }
+  function mutedSet() {
+    const k = currentMutedKey();
+    if (!state.mutedByKey[k]) state.mutedByKey[k] = [];
+    return state.mutedByKey[k];
+  }
+  function isMuted(id) { return mutedSet().indexOf(id) >= 0; }
+  function toggleMuted(id) {
+    const s = mutedSet();
+    const i = s.indexOf(id);
+    if (i >= 0) s.splice(i, 1); else s.push(id);
+    if (isMuted(id)) { stopPad(id, true); latched.delete(id); pinned.delete(id); held.delete(id); }
+    persist(); highlightPads();
+  }
+  function marksMap() {
+    const k = currentMutedKey();
+    if (!state.marksByKey[k]) state.marksByKey[k] = {};
+    return state.marksByKey[k];
+  }
+  function markOf(id) { return marksMap()[id] || 0; }
+  function cycleMark(id) {
+    const m = marksMap();
+    const n = (window.CPMarks && CPMarks.next) ? CPMarks.next(m[id] || 0) : ((m[id] || 0) + 1) % 6;
+    if (n === 0) delete m[id]; else m[id] = n;
+    persist(); highlightPads();
+  }
+  function padCellKey(pad) {
+    if (pad.grid && pad.grid.col != null) return (window.CPPinch ? CPPinch.cellKey(pad.grid.col, pad.grid.row) : (pad.grid.col + ":" + pad.grid.row));
+    if (pad.col != null) return String(pad.col) + ":" + String(pad.row || 0);
+    return pad.id;
+  }
+  function toggleVariant(pad) {
+    if (!pad || pad.kind !== "scale") return;
+    if (pad.semis && pad.semis.length > 1) return;
+    const orig = pad.origAbs != null ? pad.origAbs : pad.abs;
+    const sounding = pad.soundingAbs != null ? pad.soundingAbs : orig;
+    const next = window.CPNoteVariant ? CPNoteVariant.toggle(sounding) : null;
+    if (next == null) return;
+    const origPc = ((orig % 12) + 12) % 12;
+    if (next === origPc) delete state.variants[pad.id]; else state.variants[pad.id] = next;
+    persist();
+    renderPads();
+    const el = padEl(pad);
+    if (el) { el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); setTimeout(function () { el.classList.remove("flip"); }, 160); }
+  }
+
   function persist() {
     try {
+      maybeClearVariants();
       snapshotCurrent();
       if (state.tuning === "ji" && state.layout !== "scale") lastJiLayout = state.layout === "swara" ? "swara" : "chords";
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -2594,6 +3050,9 @@
         inScale: state.layout === "scale",
         dia: state.dia,
         modes: modes,
+        mutedByKey: state.mutedByKey,
+        marksByKey: state.marksByKey,
+        variants: state.variants,
       }));
     } catch (e) {}
   }
@@ -2636,6 +3095,7 @@
       if (data.waveform) state.waveform = data.waveform;
       if (typeof data.volume === "number") state.volume = data.volume;
       if (data.prefs) PREF_KEYS.forEach(function (k) { if (data.prefs[k] != null && typeof data.prefs[k] === typeof state[k]) state[k] = data.prefs[k]; });
+      if (window.CPScript && CPScript.normalize) state.script = CPScript.normalize(state.script);
       if (data.prefs && Array.isArray(data.prefs.droneCustom)) state.droneCustom = sanitizeCustomDrone(data.prefs.droneCustom);
       else if (data.prefs && Array.isArray(data.prefs.customDrone)) state.droneCustom = sanitizeCustomDrone(data.prefs.customDrone);
       else if (Array.isArray(data.droneCustom)) state.droneCustom = sanitizeCustomDrone(data.droneCustom);
@@ -2658,6 +3118,9 @@
       }
       if (data.tuning === "ji" || data.tuning === "et") state.tuning = data.tuning;
       if (data.dia && typeof data.dia === "object") state.dia = sanitizeDia(data.dia);
+      if (data.mutedByKey && typeof data.mutedByKey === "object") state.mutedByKey = data.mutedByKey;
+      if (data.marksByKey && typeof data.marksByKey === "object") state.marksByKey = data.marksByKey;
+      if (data.variants && typeof data.variants === "object") state.variants = data.variants;
       if (data.inScale) state.layout = "scale";
       else if (state.tuning === "ji") state.layout = lastJiLayout;
       applySnapshot(modeKey(), false);
@@ -2838,6 +3301,20 @@
 
   // Hybrid mode: keep the just-intonation layout and labels, but tune every ratio to its nearest
   // 12-TET semitone (cents / 100, rounded), still relative to the chosen Sa.
+
+  function currentScript() {
+    return (window.CPScript && CPScript.normalize) ? CPScript.normalize(state.script) : (state.script || "roman");
+  }
+  function swaraLabel(text) {
+    return (window.CPScript && CPScript.label) ? CPScript.label(text, currentScript()) : text;
+  }
+  function bolLabel(text) {
+    return (window.CPScript && CPScript.bol) ? CPScript.bol(text, currentScript()) : text;
+  }
+  function applyScriptClass() {
+    if (document.body) document.body.classList.toggle("script-deva", currentScript() === "devanagari");
+  }
+
   function jiHz(sa, ratio) {
     if (!state.jiEt) return sa * ratio;
     return sa * Math.pow(2, Math.round(12 * Math.log2(ratio)) / 12);
@@ -2952,7 +3429,7 @@
   function playPad(pad, fromLast) {
     // Chord / drone pads replace each other (latched leftovers go), but a chord another
     // finger is still holding is never cut: two fingers, two chords.
-    // The swara grid is polyphonic so multi-touch and multi-latch work.
+    // The swar grid is polyphonic so multi-touch and multi-latch work.
     if (pad.kind !== "swara" && pad.kind !== "scale") {
       Array.from(sounding.keys()).forEach(function (id) {
         if (id !== pad.id && !pinned.has(id) && !held.has(id)) {
@@ -3003,20 +3480,25 @@
       const lat = state.latch && latched.has(id) && !pinned.has(id);
       const pin = pinned.has(id);
       const hel = held.has(id) && sounding.has(id) && !pinned.has(id);
-      const key = (lat ? 1 : 0) | (pin ? 2 : 0) | (hel ? 4 : 0);
+      const mut = isMuted(id);
+      const mk = markOf(id);
+      const dev = !!(el._pad && el._pad.deviated);
+      const key = (lat ? 1 : 0) | (pin ? 2 : 0) | (hel ? 4 : 0) | (mut ? 8 : 0) | (mk << 4) | (dev ? 256 : 0);
       if (el._hl === key) return;
       el._hl = key;
       el.classList.toggle("latched", lat);
       el.classList.toggle("pinned", pin);
       el.classList.toggle("held", hel);
+      el.classList.toggle("muted", mut);
+      el.classList.toggle("deviated", dev);
+      for (let i = 1; i <= 5; i++) el.classList.toggle("mark-" + i, mk === i);
     });
-    updateHarmony();
     notifyPlayback();
   }
 
-  // Harmony LED: green = consonant, red = rough, dark with fewer than two notes sounding.
   let harmSig = "", harmVal = null;
-  function updateHarmony() {
+  function updateHarmony() { return;
+    /* harmony meter removed in 1.4.11 */
     const notes = [];
     sounding.forEach(function (rec) {
       rec.chord.voices.forEach(function (v) { if (v.state === "on") notes.push({ hz: v.hz, amp: v.amp || 1 }); });
@@ -3124,6 +3606,22 @@
       const qShow = d.chord === "note" ? "" : (quality || "maj");
       p.sub = lab === "note" ? (d.chord === "note" ? String(oct) : qShow) : qShow;
       p.grid = grid[i];
+      p.origAbs = p.abs;
+      const ov = state.variants && state.variants[p.id];
+      if (ov != null && window.CPNoteVariant) {
+        p.soundingAbs = CPNoteVariant.appliedAbs(p.abs, ov);
+        const delta = p.soundingAbs - p.abs;
+        p.pc = ((p.soundingAbs % 12) + 12) % 12;
+        if (p.semis) p.semis = p.semis.map(function (s) { return s + delta; });
+        p.abs = p.soundingAbs;
+        const name2 = lab === "note" ? noteNameFor(p.pc) : CPScales.SW[p.pc];
+        p.title = (lab === "note" ? name2 + oct : CPScales.SW[p.pc]) + (quality ? " " + quality : "");
+        p.name = name2; p.sargam = CPScales.SW[p.pc];
+        p.deviated = CPNoteVariant.isDeviated(p.origAbs, p.soundingAbs);
+      } else {
+        p.soundingAbs = p.abs;
+        p.deviated = false;
+      }
       return p;
     });
   }
@@ -3202,7 +3700,7 @@
     return {
       id: "custom",
       name: names.length ? "Custom · " + names.join("–") : "Custom",
-      sub: "your swaras",
+      sub: "your swar",
       group: "custom",
       pcs: pcs,
       bed: pcs.indexOf(0) >= 0 || pcs.length > 0,
@@ -3317,7 +3815,7 @@
     }
     const text = document.createElement("span");
     text.className = "sargam-text";
-    text.textContent = pad.sargam;
+    text.textContent = swaraLabel(pad.sargam);
     const below = document.createElement("span");
     if (pad.octDots < 0) {
       below.className = "dot-below";
@@ -3343,7 +3841,7 @@
     box.classList.toggle("scale-crowded", scaleL && pads.length > 0 && pads[0].grid.cols >= 9);
     box.classList.toggle("scale-chord", scaleL && state.dia.chord !== "note");
     box.classList.toggle("swara-grid", swara);
-    box.setAttribute("aria-label", scaleL ? "Scale pads: " + state.dia.name : (swara ? "Swara grid" : "Chord pads"));
+    box.setAttribute("aria-label", scaleL ? "Scale pads: " + state.dia.name : (swara ? "Swar grid" : "Chord pads"));
     box.innerHTML = "";
     box.classList.toggle("shape-octrows", swara && state.swaraShape === "octrows");
     box.classList.toggle("shape-big", swara && state.swaraShape !== "octrows");
@@ -3362,8 +3860,8 @@
         btn.style.gridRow = String(pad.grid.row);
         btn.innerHTML = '<span class="face"></span><span class="ov-tint"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
         if (pad.lab === "sargam") renderSargam(btn.querySelector(".name"), pad);
-        else btn.querySelector(".name").textContent = pad.name;
-        btn.querySelector(".sub").textContent = pad.sub;
+        else btn.querySelector(".name").textContent = swaraLabel(pad.name);
+        btn.querySelector(".sub").textContent = swaraLabel(pad.sub);
         bindPad(btn, pad);
         box.appendChild(btn);
       });
@@ -3421,8 +3919,8 @@
         btn.dataset.id = pad.id;
         btn.setAttribute("aria-label", pad.title);
         btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
-        btn.querySelector(".name").textContent = pad.name;
-        btn.querySelector(".sub").textContent = pad.sub;
+        btn.querySelector(".name").textContent = swaraLabel(pad.name);
+        btn.querySelector(".sub").textContent = swaraLabel(pad.sub);
         bindPad(btn, pad);
         box.appendChild(btn);
       });
@@ -3430,6 +3928,7 @@
     highlightPads();
     applyMenuMode();
     refreshDroneBar();
+    applyScriptClass();
     box.classList.remove("enter");
     void box.offsetWidth;
     box.classList.add("enter");
@@ -3466,7 +3965,7 @@
     if (g === "color") {
       const hint = document.createElement("div");
       hint.className = "db-hint";
-      hint.textContent = sug ? (sug.name + "  ·  " + sug.sub) : "Pick a raag (Layout → Raag / scale) to get a Sa + vadi + samvadi suggestion here.";
+      hint.textContent = sug ? swaraLabel(sug.name + "  ·  " + sug.sub) : "Pick a raag (Layout → Raag / scale) to get a Sa + vadi + samvadi suggestion here.";
       bar.appendChild(hint);
     }
     if (g === "custom") {
@@ -3481,7 +3980,7 @@
         b.type = "button";
         b.className = "db-sw" + (on ? " on" : "");
         b.setAttribute("aria-pressed", String(on));
-        b.textContent = s.name;
+        b.textContent = swaraLabel(s.name);
         b.addEventListener("click", function () {
           const next = cur.slice();
           const i = next.indexOf(pc);
@@ -3493,7 +3992,7 @@
       bar.appendChild(row);
       const hint = document.createElement("div");
       hint.className = "db-hint";
-      hint.textContent = "Tap any of the 12 just-intonation swaras to add them (locked to Sa). Mandra Sa (an octave below) is included automatically. The pad below plays the set.";
+      hint.textContent = "Tap any of the 12 just-intonation swar to add them (locked to Sa). Mandra Sa (an octave below) is included automatically. The pad below plays the set.";
       bar.appendChild(hint);
     }
   }
@@ -3660,6 +4159,21 @@
   }
 
   let lastDownT = 0;
+  var lastPinch = { cellKey: "", moved: false, twisted: false, rot: 0, angle0: 0, cx0: 0, cy0: 0, first: 0, second: 0, holdTimer: 0 };
+  var pendingTwoTap = null;
+  function finishTwoFingerTap(ptr, now) {
+    if (lastPinch.twisted) return;
+    const P = window.CPPinch;
+    if (!P) return;
+    const quick = P.isQuickTap(lastPinch.first, lastPinch.second, now, lastPinch.moved);
+    if (quick && pendingTwoTap && pendingTwoTap.cellKey === ptr.cellKey && P.secondTapStartsInWindow(pendingTwoTap.endedAt, lastPinch.first)) {
+      pendingTwoTap = null;
+      cycleMark(ptr.pad.id);
+      CPKit.haptics.play("tick", 0.45);
+    } else if (quick) {
+      pendingTwoTap = { cellKey: ptr.cellKey, endedAt: now };
+    }
+  }
   function onPadDown(ev) {
     if (!ev.target || !ev.target.closest || !ev.target.closest("#pads")) return;
     if (ev.clientY >= window.innerHeight - deadBottomPx) return;
@@ -3682,8 +4196,44 @@
     const alreadyLatched = state.latch && latched.has(pad.id) && sounding.has(pad.id);
     const pel = padEl(pad);
     const pr = pel ? pel.getBoundingClientRect() : { top: ev.clientY - 40, height: 80 };
-    const ptr = { pad: pad, canSlide: false, pinHold: false, pinFired: false, type: ev.pointerType, x0: ev.clientX, y0: ev.clientY, bend: false, padCy: pr.top + pr.height / 2, padH: pr.height, bendAmt: 0, lastY: ev.clientY, lastT: performance.now() };
+    const ptr = { pad: pad, canSlide: false, pinHold: false, pinFired: false, type: ev.pointerType, x0: ev.clientX, y0: ev.clientY, lastX: ev.clientX, bend: false, padCy: pr.top + pr.height / 2, padH: pr.height, padW: pr.width || pr.height, bendAmt: 0, lastY: ev.clientY, lastT: performance.now(), cellKey: padCellKey(pad), pinch: false, consumed: false };
     pointers.set(ev.pointerId, ptr);
+    // Two fingers on the same visual cell: mute / twist / color-mark gestures (no sound).
+    const now0 = performance.now();
+    let partner = null;
+    pointers.forEach(function (q, id) { if (id !== ev.pointerId && q.cellKey === ptr.cellKey && q.pad.id === pad.id) partner = q; });
+    if (partner && window.CPPinch && CPPinch.arrivesTogether(partner.lastT || now0, now0)) {
+      ptr.pinch = partner.pinch = true;
+      ptr.consumed = partner.consumed = true;
+      ptr.canSlide = partner.canSlide = false;
+      clearPinHold(ptr); clearPinHold(partner);
+      ptr.pinHold = partner.pinHold = false;
+      lastPinch.cellKey = ptr.cellKey;
+      lastPinch.moved = false; lastPinch.twisted = false; lastPinch.rot = 0;
+      lastPinch.angle0 = CPPinch.angleDeg(partner.lastX, partner.lastY, ptr.lastX, ptr.lastY);
+      const c0 = CPPinch.centroid(partner.lastX, partner.lastY, ptr.lastX, ptr.lastY);
+      lastPinch.cx0 = c0.x; lastPinch.cy0 = c0.y;
+      lastPinch.first = Math.min(partner.lastT, now0);
+      lastPinch.second = Math.max(partner.lastT, now0);
+      if (sounding.has(pad.id)) stopPad(pad.id, true);
+      held.delete(pad.id);
+      if (lastPinch.holdTimer) clearTimeout(lastPinch.holdTimer);
+      lastPinch.holdTimer = setTimeout(function () {
+        lastPinch.holdTimer = 0;
+        if (!lastPinch.twisted && lastPinch.cellKey === ptr.cellKey && !lastPinch.moved && lastPinch.rot < (CPPinch.HOLD_MAX_ROT || 25)) {
+          toggleMuted(pad.id);
+          pointers.forEach(function (q) { if (q.cellKey === ptr.cellKey) { q.pinch = false; q.consumed = true; } });
+          pendingTwoTap = null;
+        }
+      }, (window.CPPinch && CPPinch.HOLD_MS) || 450);
+      highlightPads();
+      return;
+    }
+    if (isMuted(pad.id)) {
+      ptr.consumed = true;
+      highlightPads();
+      return;
+    }
     // Pin / unpin is a long-press: on an already-latched pad (latch on) or any pinned pad.
     // A plain tap on a pinned pad does nothing; a short tap on a merely-latched pad still unlatches.
     if (alreadyPinned || alreadyLatched) {
@@ -3712,12 +4262,17 @@
 
   function ensureBendMarks(el) {
     if (!el || el.querySelector(".bend-bar")) return;
-    el.insertAdjacentHTML("beforeend", '<span class="bend-zero" aria-hidden="true"></span><span class="bend-edge bend-edge-top" aria-hidden="true"></span><span class="bend-edge bend-edge-bot" aria-hidden="true"></span><span class="bend-bar" aria-hidden="true"></span>');
+    el.insertAdjacentHTML("beforeend", '<span class="bend-zero" aria-hidden="true"></span><span class="bend-edge bend-edge-top" aria-hidden="true"></span><span class="bend-edge bend-edge-bot" aria-hidden="true"></span><span class="bend-mid bend-mid-top" aria-hidden="true"></span><span class="bend-mid bend-mid-bot" aria-hidden="true"></span><span class="bend-bar" aria-hidden="true"></span>');
     const edge = (window.CPBend && window.CPBend.EDGE) || 0.75;
+    const note1 = (window.CPBend && window.CPBend.NOTE1) || 0.5;
     const top = el.querySelector(".bend-edge-top");
     const bot = el.querySelector(".bend-edge-bot");
     if (top) top.style.top = (50 - edge * 50) + "%";
     if (bot) bot.style.top = (50 + edge * 50) + "%";
+    const mt = el.querySelector(".bend-mid-top");
+    const mb = el.querySelector(".bend-mid-bot");
+    if (mt) mt.style.top = (50 - edge * note1 * 50) + "%";
+    if (mb) mb.style.top = (50 + edge * note1 * 50) + "%";
   }
   function setBendMark(el, amt, on) {
     if (!el) return;
@@ -3733,6 +4288,8 @@
     const z = el.querySelector(".bend-zero");
     if (z) z.style.opacity = on ? "0.28" : "0";
     el.querySelectorAll(".bend-edge").forEach(function (e) { e.style.opacity = on ? "0.28" : "0"; });
+    const midOn = on && state.layout === "scale";
+    el.querySelectorAll(".bend-mid").forEach(function (e) { e.style.opacity = midOn ? "0.20" : "0"; });
   }
   function clearBendMark(el, fade) {
     if (!el) return;
@@ -3754,27 +4311,105 @@
   }
 
   const BEND_SEC = 0.03;
+  /**
+   * Target Hz for one voice under the active bend. Scale layout: log-frequency
+   * interpolation between the actual neighbour-degree frequencies (variants and
+   * octave wrap included). Pure JI chord/swara: ±range lands on the 5-limit
+   * table degree when the note is in the table; otherwise (and in hybrid / ET)
+   * the bend is 12-TET cents.
+   */
+  function bendTargetHz(amt, pad, fromHz) {
+    const range = state.bendRange || 2;
+    if (state.layout === "scale" && window.CPScaleBend && pad && pad.kind === "scale") {
+      const d = state.dia || {};
+      const set = CPScaleBend.degreeSet(d.aro, d.ava);
+      const orig = pad.origAbs != null ? pad.origAbs : pad.abs;
+      let iv;
+      const noteAbs = CPScaleBend.nearestAbs ? CPScaleBend.nearestAbs(fromHz, scaleHz) : null;
+      if (pad.semis && pad.semis.length > 1 && noteAbs != null) {
+        iv = CPScaleBend.intervals(noteAbs, set, scaleHz);
+      } else if (CPScaleBend.intervalsFor) {
+        iv = CPScaleBend.intervalsFor(orig, set, scaleHz, state.variants);
+      } else {
+        iv = CPScaleBend.intervals(orig, set, scaleHz);
+      }
+      if (iv && iv.hz0 > 0 && CPBend.hzScale) {
+        const s = fromHz / iv.hz0;
+        return CPBend.hzScale(amt, fromHz, iv.hzPrev * s, iv.hzPrev2 * s, iv.hzNext * s, iv.hzNext2 * s);
+      }
+      const ratio = CPBend.ratioScale ? CPBend.ratioScale(amt, iv) : CPBend.ratioAsym(amt, iv.downSemis, iv.upSemis);
+      return fromHz * ratio;
+    }
+    if (state.tuning === "ji" && !state.jiEt && window.CPScaleBend && CPScaleBend.nearestAbs && CPBend.hzRange) {
+      const abs = CPScaleBend.nearestAbs(fromHz, scaleHz);
+      if (abs != null) return CPBend.hzRange(amt, fromHz, scaleHz(abs - range), scaleHz(abs + range));
+    }
+    return fromHz * CPBend.ratio(amt, range);
+  }
+
   function pitchBendPtr(ptr, x, y, instant) {
+
     if (state.slideMode !== "bend" || !engine) return;
     const rec = sounding.get(ptr.pad.id);
     if (!rec) return;
     const now = performance.now();
     const dt = now - (ptr.lastT || now);
     const speed = dt <= 0 ? 0 : Math.abs(y - (ptr.lastY || y)) / (dt / 1000) / Math.max(1, ptr.padH);
-    const amt = CPBend.amount(y, ptr.padCy, ptr.padH / 2, speed, !!instant);
+    let live = CPBend.amount(y, ptr.padCy, ptr.padH / 2, speed, !!instant);
+    let amt = live;
+    if (state.layout === "scale") {
+      if (instant && CPBend.attackCaptureNote1) {
+        const cap = CPBend.attackCaptureNote1(live);
+        if (cap !== live) { ptr.note1Live = live; ptr.note1Captured = cap; amt = cap; }
+      } else if (ptr.note1Captured != null && CPBend.releaseNote1Capture) {
+        amt = CPBend.releaseNote1Capture(live, ptr.note1Captured, ptr.note1Live);
+        if (Math.abs(live - ptr.note1Live) >= (CPBend.NOTE1_RELEASE || 0.2)) { ptr.note1Live = null; ptr.note1Captured = null; }
+      }
+    }
     ptr.lastY = y; ptr.lastT = now;
     ptr.bendAmt = amt;
-    const ratio = CPBend.ratio(amt, state.bendRange || 2);
     const A = chordNotes(ptr.pad).sort(function (a, b) { return a.hz - b.hz; });
-    const notes = A.map(function (n) { return { id: n.id, label: n.label, amp: n.amp, hz: n.hz * ratio }; });
-    engine.bendChord(rec.chord, notes, instant ? 0 : BEND_SEC);
+    const notes = A.map(function (n) { return { id: n.id, label: n.label, amp: n.amp, hz: bendTargetHz(amt, ptr.pad, n.hz) }; });
+    let tau = instant ? 0 : BEND_SEC;
+    if (!instant && CPBend.smoothTauSec) {
+      const st = CPBend.smoothTauSec(state.bendSmoothMs || 0, speed, false);
+      tau = st < 0 ? BEND_SEC : st;
+    }
+    engine.bendChord(rec.chord, notes, tau, instant);
     setBendMark(padEl(ptr.pad), amt, true);
-    updateHarmony();
   }
 
   function onPadMove(ev) {
     const ptr = pointers.get(ev.pointerId);
     if (!ptr) return;
+    if (ptr.pinch && window.CPPinch) {
+      let partner = null;
+      pointers.forEach(function (q, id) { if (id !== ev.pointerId && q.cellKey === ptr.cellKey && q.pinch) partner = q; });
+      if (partner) {
+        const ang = CPPinch.angleDeg(ptr.lastX === ev.clientX ? ptr.x0 : ev.clientX, ev.clientY, partner.lastX, partner.lastY);
+        // use live coords for this pointer
+        const ax = ev.clientX, ay = ev.clientY, bx = partner.lastX, by = partner.lastY;
+        const ang2 = CPPinch.angleDeg(ax, ay, bx, by);
+        lastPinch.rot = Math.abs(CPPinch.shortestDelta(lastPinch.angle0, ang2));
+        const c = CPPinch.centroid(ax, ay, bx, by);
+        const cMoved = CPPinch.centroidMovedTooFar(lastPinch.cx0, lastPinch.cy0, c.x, c.y, ptr.padW, ptr.padH);
+        if (cMoved) {
+          lastPinch.moved = true;
+          ptr.pinch = partner.pinch = false;
+          pendingTwoTap = null;
+        } else if (!lastPinch.twisted && CPPinch.isTwist(lastPinch.rot, performance.now() - lastPinch.second, false)) {
+          lastPinch.twisted = true;
+          ptr.pinch = partner.pinch = false;
+          ptr.consumed = partner.consumed = true;
+          pendingTwoTap = null;
+          if (lastPinch.holdTimer) { clearTimeout(lastPinch.holdTimer); lastPinch.holdTimer = 0; }
+          toggleVariant(ptr.pad);
+          CPKit.haptics.play("tick", 0.55);
+        }
+      }
+    }
+    ptr.lastX = ev.clientX;
+    if (!(state.slideMode === "bend" && !ptr.consumed)) { ptr.lastY = ev.clientY; ptr.lastT = performance.now(); }
     if (state.slideMode === "bend") {
       if ((ptr.pinHold || ptr.pinning) && !ptr.pinFired && Math.hypot(ev.clientX - ptr.x0, ev.clientY - ptr.y0) > 12) {
         clearPinHold(ptr);
@@ -3786,7 +4421,8 @@
     // A finger that has just landed makes its neighbours' contact patches shift a little:
     // for a moment after any new touch, demand a deliberate move before a pad change.
     const settling = performance.now() - lastDownT < 140;
-    const to = padAt(ev.clientX, ev.clientY, ptr.pad, settling ? 18 : 6);
+    let to = padAt(ev.clientX, ev.clientY, ptr.pad, settling ? 18 : 6);
+    if (to && isMuted(to.id)) to = null;
     // Leaving the pad cancels a pending pin/unpin so a slide can still glide.
     if ((ptr.pinHold || ptr.pinning) && !ptr.pinFired && (!to || to.id !== ptr.pad.id)) {
       clearPinHold(ptr);
@@ -3802,6 +4438,14 @@
     if (!ptr) return;
     pointers.delete(ev.pointerId);
     clearPinHold(ptr);
+    if (ptr.pinch) {
+      var leftover = 0;
+      pointers.forEach(function (q) { if (q.cellKey === ptr.cellKey && q.pinch) leftover++; });
+      if (leftover === 0) {
+        if (lastPinch.holdTimer) { clearTimeout(lastPinch.holdTimer); lastPinch.holdTimer = 0; }
+        finishTwoFingerTap(ptr, performance.now());
+      }
+    }
     if (state.slideMode === "bend") {
       const rec = sounding.get(ptr.pad.id);
       const sustained = pinned.has(ptr.pad.id) || (state.latch && latched.has(ptr.pad.id));
@@ -3892,7 +4536,7 @@
     if (state.tuning === "ji") {
       chips("layout-chips", [
         { value: "chords", label: "Chords" },
-        { value: "swara", label: "Swara grid" },
+        { value: "swara", label: "Swar grid" },
         scaleChip,
       ], function () { return state.layout; }, function (v) {
         if (v === state.layout) return;
@@ -4155,6 +4799,7 @@
     retriggerSounding();
   });
   document.getElementById("latch").addEventListener("click", function () { cycleLatchMode(); });
+  document.getElementById("cut-btn").addEventListener("click", function () { stopAll(true); CPKit.haptics.play("tick", 0.5); });
   // ---- Theme -------------------------------------------------------------
   function systemTheme() {
     if (window.__nativeTheme) return window.__nativeTheme;
@@ -4201,7 +4846,7 @@
     });
     const br = document.getElementById("slide-bend-row");
     const gr = document.getElementById("slide-glide-row");
-    if (br) br.hidden = mode !== "bend";
+    if (br) br.hidden = !(mode === "bend" && state.layout !== "scale");
     if (gr) gr.hidden = mode === "bend";
     refreshGlide();
   }
@@ -4387,7 +5032,7 @@
     const t = document.getElementById("menu-bar-text");
     if (!t) return;
     const swara = state.tuning === "ji" && state.layout === "swara";
-    const lay = state.layout === "scale" ? state.dia.name : state.tuning === "et" ? (state.layout === "diatonic" ? SCALES[state.scale].label : "All roots") : (swara ? "Swara grid" : "JI chords");
+    const lay = state.layout === "scale" ? state.dia.name : state.tuning === "et" ? (state.layout === "diatonic" ? SCALES[state.scale].label : "All roots") : (swara ? "Swar grid" : "JI chords");
     const hz = etHz(state.root, state.octave);
     t.textContent = (state.tuning === "et" ? "12-TET" : (state.jiEt ? "JI/12-TET" : "JI")) + " · " + (state.tuning === "et" ? "Key " : "Sa ") + dispPc(state.root) + state.octave + " (" + hz.toFixed(1) + " Hz) · " + lay + (state.latchMode === "on" ? " · Latch on" : (state.latchMode === "hold" ? " · Latch hold" : "")) + (pinned.size ? " · " + pinned.size + " pinned" : "");
   }
@@ -4413,6 +5058,7 @@
     const patch = Object.assign({}, patchObj || {});
     if (Object.prototype.hasOwnProperty.call(patch, "octs")) patch.octsExplicit = true;
     state.dia = sanitizeDia(Object.assign({}, prev, patch));
+    maybeClearVariants();
     if (typeof root === "number") state.root = ((root % 12) + 12) % 12;
     persist();
     refreshChips();
@@ -4520,6 +5166,8 @@
       if (pinned.size || (state.latch && latched.size)) { ensureAudio(); resoundSustained(); }
     },
     playLatched: function () { if ((state.latch && latched.size) || pinned.size) { ensureAudio(); resoundSustained(); return true; } return false; },
+    stopAll: stopAll, isMuted: isMuted, markOf: markOf, cycleMark: cycleMark, toggleMuted: toggleMuted, toggleVariant: toggleVariant,
+    applyScriptClass: applyScriptClass, currentScript: currentScript, swaraLabel: swaraLabel, bolLabel: bolLabel,
   });
 
   window.__cpPointers = function () { return Array.from(pointers.entries()).map(function (e) { return [e[0], e[1].pad.id, e[1].type]; }); };
@@ -4723,6 +5371,9 @@
     }
     return rows;
   }
+  function scriptOf() { return (window.CPScript && CPScript.normalize) ? CPScript.normalize(CP.state && CP.state.script) : "roman"; }
+  function bolOf(s) { return (window.CPScript && CPScript.bol) ? CPScript.bol(s, scriptOf()) : s; }
+  function swOf(s) { return (window.CPScript && CPScript.label) ? CPScript.label(s, scriptOf()) : s; }
   function makeTile(t, compact) {
     const b = h("button", "tile"); b.type = "button";
     b.innerHTML = '<span class="face"></span><span class="glow"></span>';
@@ -4732,7 +5383,7 @@
     if (t.i === 0) b.classList.add("sam");
     if (t.marker) { const m = h("span", "mk", t.marker); b.appendChild(m); }
     if (!compact) {
-      b.appendChild(h("span", "bol", st.sound && st.sound !== "auto" ? st.sound : t.bol));
+      b.appendChild(h("span", "bol", bolOf(st.sound && st.sound !== "auto" ? st.sound : t.bol)));
       const l = h("span", "lvl"); const n = { accent: 3, normal: 2, ghost: 1, mute: 0 }[sName];
       for (let k = 0; k < 3; k++) { const d = h("i", k < n ? "on" : ""); l.appendChild(d); }
       b.appendChild(l);
@@ -4970,7 +5621,7 @@
     t.vibhags.forEach(function (n, i) {
       const row = h("div", "ic-vib" + (t.markers[i] === "0" ? " kh" : ""));
       row.appendChild(h("span", "ic-m", t.markers[i]));
-      row.appendChild(h("span", "ic-bols", (t.thekaList || []).slice(k, k + n).join(" ") || ""));
+      row.appendChild(h("span", "ic-bols", bolOf((t.thekaList || []).slice(k, k + n).join(" ") || "")));
       k += n; th.appendChild(row);
     });
     kv("Theka", th);
@@ -5063,7 +5714,7 @@
       c.appendChild(top);
       if (t.alt && t.alt.length) c.appendChild(h("div", "ta", t.alt.join(" · ")));
       c.appendChild(vdiag(t));
-      c.appendChild(h("div", "theka", t.theka));
+      c.appendChild(h("div", "theka", bolOf(t.theka)));
       const u = t.tanarangUsage && t.tanarangUsage.bandishCount ? " · " + t.tanarangUsage.bandishCount + " Tanarang bandishes" : "";
       c.appendChild(h("div", "meta", t.matras + " matras · " + t.vibhagCount + " vibhags · " + t.taliCount + " tali / " + t.khaliCount + " khali · " + (t.laya || []).join("/") + " · " + (t.genres || []).join(", ") + u));
       c.addEventListener("click", function () {
@@ -5215,10 +5866,39 @@
   function buildSynth() {
     const p = CP.getPatch();
     const pc = $("patch-chips"); pc.innerHTML = "";
-    PRESETS.forEach(function (pr) {
-      const b = h("button", "chip", pr.name); b.type = "button"; b.setAttribute("aria-pressed", String(p.name === pr.name));
-      b.addEventListener("click", function () { H.play("click", 0.6); applyPatch(JSON.parse(JSON.stringify(pr)), true); buildSynth(); });
-      pc.appendChild(b);
+    pc.classList.add("preset-nav");
+    const names = PRESETS.map(function (pr) { return pr.name; });
+    const groups = (ChordPadsAudio.GROUPS || []).slice();
+    const listed = {};
+    groups.forEach(function (g) { g.names.forEach(function (n) { listed[n] = 1; }); });
+    const rest = names.filter(function (n) { return !listed[n]; });
+    if (rest.length) groups.push({ name: "More", names: rest });
+    const cur = p.name.replace(/ \*$/, "");
+    const idx = Math.max(0, names.indexOf(cur));
+    const bar = h("div", "row preset-bar");
+    const prev = h("button", "chip tiny", "‹"); prev.type = "button"; prev.setAttribute("aria-label", "Previous preset");
+    const next = h("button", "chip tiny", "›"); next.type = "button"; next.setAttribute("aria-label", "Next preset");
+    const curLab = h("div", "preset-cur", names[idx] || p.name);
+    const go = function (i) {
+      const pr = PRESETS[(i + names.length) % names.length];
+      if (!pr) return;
+      H.play("click", 0.6); applyPatch(JSON.parse(JSON.stringify(pr)), true); buildSynth();
+    };
+    prev.addEventListener("click", function () { go(idx - 1); });
+    next.addEventListener("click", function () { go(idx + 1); });
+    bar.appendChild(prev); bar.appendChild(curLab); bar.appendChild(next); pc.appendChild(bar);
+    groups.forEach(function (g) {
+      const row = h("div", "row preset-group");
+      row.appendChild(h("div", "sub-l", g.name));
+      const chips = h("div", "chips");
+      g.names.forEach(function (n) {
+        const pr = PRESETS.find(function (x) { return x.name === n; });
+        if (!pr) return;
+        const b = h("button", "chip", n); b.type = "button"; b.setAttribute("aria-pressed", String(cur === n || p.name === n));
+        b.addEventListener("click", function () { H.play("click", 0.6); applyPatch(JSON.parse(JSON.stringify(pr)), true); buildSynth(); });
+        chips.appendChild(b);
+      });
+      row.appendChild(chips); pc.appendChild(row);
     });
     const body = $("synth-body"); body.innerHTML = "";
     const mod = function (fn) { const q = CP.getPatch(); fn(q); if (!/\*$/.test(q.name) && PRESETS.some(function (x) { return x.name === q.name; })) q.name = q.name + " *"; applyPatch(q, true); return q; };
@@ -5524,7 +6204,7 @@
       w.appendChild(offB);
       (CP.SWARAS || []).forEach(function (s, pc) {
         const on = curId === "custom" && cur.indexOf(pc) >= 0;
-        const b = h("button", "chip", s.name);
+        const b = h("button", "chip script-label", swOf(s.name));
         b.type = "button";
         b.setAttribute("aria-pressed", String(on));
         b.addEventListener("click", function () {
@@ -5537,10 +6217,10 @@
         w.appendChild(b);
       });
       cd.appendChild(w);
-      cd.appendChild(h("div", "sub-l", "Tap any of the 12 just-intonation swaras to add them (locked to Sa). Mandra Sa (an octave below) is included automatically."));
+      cd.appendChild(h("div", "sub-l", "Tap any of the 12 just-intonation swar to add them (locked to Sa). Mandra Sa (an octave below) is included automatically."));
     } else {
       const list = (CP.dronesInGroup && CP.dronesInGroup(curGroup)) || [];
-      const items = curGroup === "basic" ? [["off", "Off"]].concat(list.map(function (c) { return [c.id, c.name]; })) : list.map(function (c) { return [c.id, c.name]; });
+      const items = curGroup === "basic" ? [["off", "Off"]].concat(list.map(function (c) { return [c.id, swOf(c.name)]; })) : list.map(function (c) { return [c.id, swOf(c.name)]; });
       chipRow(cd, items, curId, function (v) { applyPlayDrone(v); });
       if (curGroup === "color" && !(CP.suggestedDrone && CP.suggestedDrone())) {
         cd.appendChild(h("div", "sub-l", "Pick a raag (Layout → Raag / scale) to get a Sa + vadi + samvadi suggestion here."));
@@ -5548,7 +6228,7 @@
     }
     const nowSet = curPad || { name: "Off", sub: "metronome only" };
     const legend = (curId === "off") ? "silent" : (CP.droneRatioLegend ? CP.droneRatioLegend(nowSet) : "");
-    cd.appendChild(h("div", "sub-l", "Now: " + nowSet.name + "  ·  " + legend + (nowSet.sub && curId !== "off" ? "  (" + nowSet.sub + ")" : "")));
+    cd.appendChild(h("div", "sub-l script-label", swOf("Now: " + nowSet.name + "  ·  " + legend + (nowSet.sub && curId !== "off" ? "  (" + nowSet.sub + ")" : ""))));
     cd.appendChild(h("div", "sub-l", "Sounds while Play is on. If pads are latched or held red, Play uses those instead."));
     // Segment timers
     const ct = card(body, "Practice timer");
@@ -5589,6 +6269,17 @@
     const cs = card(body, "Settings");
     const row = function (label) { const r = h("div", "row"); r.appendChild(h("span", "sub-l", label)); cs.appendChild(r); return r; };
     try { if (CP.ensureAudio && !CP.getCtx()) CP.ensureAudio(); } catch (e) {}
+    const scriptOpts = (window.CPScript && CPScript.LABELS) ? CPScript.LABELS : [["roman", "Roman"], ["devanagari", "Devanagari"], ["doremi", "Do-Re-Mi"]];
+    chipRow(row("Script"), scriptOpts, scriptOf(), function (v) {
+      CP.state.script = v;
+      CP.persist();
+      if (CP.applyScriptClass) CP.applyScriptClass();
+      if (CP.renderPads) CP.renderPads();
+      H.play("click", 0.5);
+      renderSetups();
+      if (typeof buildHind === "function") try { buildHind(); } catch (e) {}
+    });
+    cs.appendChild(h("div", "sub-l script-label", "Swar names on pads, and tabla bols when Devanagari is on. Do-Re-Mi is movable Do (Sa = Do); bols stay Roman in that mode."));
     chipRow(row("Audio latency"), [["interactive", "Lowest"], ["balanced", "Balanced"], ["playback", "Safe"]], CP.state.latencyHint || "interactive", function (v) {
       if (CP.setLatencyHint) CP.setLatencyHint(v); else { CP.state.latencyHint = v; CP.persist(); }
       try { CP.ensureAudio(); } catch (e) {}
@@ -5602,10 +6293,12 @@
     cs.appendChild(latLine);
     cs.appendChild(h("div", "sub-l", "Lowest is the most responsive. Balanced and Safe use larger buffers if a device crackles or drops notes."));
     chipRow(row("Haptics"), [["off", "Off"], ["subtle", "Subtle"], ["full", "Full"]], CP.state.haptics, function (v) { CP.state.haptics = v; H.mode = v; CP.persist(); H.play("click", 0.8, { force: true }); renderSetups(); });
-    chipRow(row("Top menu"), [["auto", "Auto (slim on swara grid)"], ["compact", "Always slim"], ["full", "Always full"]], CP.state.menuMode, function (v) { CP.state.menuMode = v; CP.persist(); CP.applyMenuMode(); renderSetups(); });
+    chipRow(row("Top menu"), [["auto", "Auto (slim on swar grid)"], ["compact", "Always slim"], ["full", "Always full"]], CP.state.menuMode, function (v) { CP.state.menuMode = v; CP.persist(); CP.applyMenuMode(); renderSetups(); });
     chipRow(row("Hold to lock"), [[1000, "1 s"], [1400, "1.4"], [1800, "1.8 s"], [2500, "2.5"], [3200, "3.2"], [4000, "4 s"]], CP.state.holdMs, function (v) { CP.state.holdMs = +v; CP.persist(); H.play("click", 0.6); renderSetups(); });
+    chipRow(row("Bend smoothing"), [[0, "Off"], [15, "15"], [25, "25 ms"], [40, "40"], [80, "80"], [150, "150"]], CP.state.bendSmoothMs == null ? 25 : CP.state.bendSmoothMs, function (v) { CP.state.bendSmoothMs = +v; CP.persist(); H.play("click", 0.5); renderSetups(); });
+    cs.appendChild(h("div", "sub-l", "Eases finger-position pitch bend. The first touch (centre rest or a ±1-note tap) is always instant. Off keeps only the short anti-click ramp. Fast flicks use a shorter lag."));
     cs.appendChild(h("div", "sub-l", "Latch is a three-way control: Latch off (pure momentary — no new red lock), Latch hold (notes stop on lift, but a still tap-hold heats to a red permalatch), Latch on (tap to keep a note ringing). A red pad is always releasable by another tap-hold, even in Latch off, so nothing gets stuck. Latch on + a plain tap is the ordinary, non-red latch."));
-    chipRow(row("Swara grid"), [["4x8", "4×8 big"], ["focus", "Focus 1½ oct"], ["octrows", "Octave rows"]], CP.state.swaraShape, function (v) { CP.state.swaraShape = v; CP.persist(); CP.renderPads(); CP.applyMenuMode(); renderSetups(); });
+    chipRow(row("Swar grid"), [["4x8", "4×8 big"], ["focus", "Focus 1½ oct"], ["octrows", "Octave rows"]], CP.state.swaraShape, function (v) { CP.state.swaraShape = v; CP.persist(); CP.renderPads(); CP.applyMenuMode(); renderSetups(); });
     const sup = H.querySupport();
     cs.appendChild(h("div", "sub-l", sup ? "Haptic engine: " + (sup.composition ? "composition primitives (" + (sup.supported || []).join(", ") + ")" : (sup.amplitude ? "amplitude one-shots" : "basic")) : "Haptic engine: browser vibrate (no native bridge)"));
     // OTA web-layer updates (native wrapper). Manual check + current/latest versions.
@@ -5854,9 +6547,10 @@
   }
 
   // ---- parameter panel ----------------------------------------------------------------------
+  function swOf(s) { return (window.CPScript && CPScript.label) ? CPScript.label(s, (CP.state && CP.state.script) || "roman") : s; }
   function diaNotesText(d) {
     const lab = CP.diaLabelMode();
-    const nm = function (pc) { return lab === "note" ? CP.noteName(pc) : S.SW[pc]; };
+    const nm = function (pc) { return lab === "note" ? CP.noteName(pc) : swOf(S.SW[pc]); };
     return d.aro.map(nm).join(" ") + (JSON.stringify(d.aro) === JSON.stringify(d.ava) ? "" : "   ↓ " + d.ava.slice().reverse().map(nm).join(" "));
   }
   function infoCard(host) {
@@ -5868,10 +6562,10 @@
     const kv = function (k, v) { if (v == null || v === "") return; dl.appendChild(h("dt", null, k)); dl.appendChild(h("dd", null, v)); };
     kv("Notes", diaNotesText(d));
     if (e && e.kind === "raag") {
-      kv("Aroha", e.arohaText); kv("Avaroha", e.avarohaText);
-      kv("Vadi · samvadi", e.vadi != null ? S.SW[e.vadi] + (e.samvadi != null ? " · " + S.SW[e.samvadi] : "") : null);
+      kv("Aroha", swOf(e.arohaText)); kv("Avaroha", swOf(e.avarohaText));
+      kv("Vadi · samvadi", e.vadi != null ? swOf(S.SW[e.vadi] + (e.samvadi != null ? " · " + S.SW[e.samvadi] : "")) : null);
       kv("Thaat", e.thaat ? S.thaatName(e.thaat) : "not assigned");
-      kv("Time", e.time); kv("Jati", e.jati); kv("Pakad", e.pakad);
+      kv("Time", e.time); kv("Jati", e.jati); kv("Pakad", swOf(e.pakad));
       kv("Mood", e.moods.join(", ") + (e.moodSource === "thaat default" ? " (from thaat)" : ""));
       kv("Source", e.source === "tanarang" ? "Tanarang" + (e.url ? " · " + e.url.replace("https://", "") : "") : "standard references (not in Tanarang crawl)");
       kv("Confidence", e.conf + (e.confNotes.length ? ": " + e.confNotes.join("; ") : ""));
