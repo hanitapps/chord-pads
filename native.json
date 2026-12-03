@@ -1,9 +1,9 @@
 {
-  "versionCode": 116,
-  "versionName": "2.1.1",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.1.apk",
-  "sha256": "acfb5267909332e8467f61892e745fd0769bd343523dcca715c19d9d89ee95bd",
-  "sizeBytes": 13907576,
+  "versionCode": 117,
+  "versionName": "2.1.2",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.2.apk",
+  "sha256": "a48050c51abb53469962815d88f52c9ec219b6fbf19decbffeee9ded8e5f7343",
+  "sizeBytes": 13664548,
   "minSdk": 26,
-  "notes": "Staged two-finger hold, snake, local data, bend guide, hold CUT, transport above pads, Chromatic/Grid, Drones chrome, Grid center Sa, Raag Sa slider, shared Sa sheen"
+  "notes": "Staged Play-button drone card, mixer buses with loop-safe routing, icon nav, persistent transport, static Sa emphasis, movable Grid Sa, snake guides, long-press layout mirror, snake center row LTR"
 }

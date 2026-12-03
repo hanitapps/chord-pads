@@ -205,16 +205,24 @@
 
   #pads-wrap { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; }
   #pads { flex: 1 1 auto; display: grid; gap: 9px; min-height: 0; padding: 2px 1px; }
+  #snake-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+  #snake-guides path { fill: none; stroke: color-mix(in srgb, var(--line) 72%, var(--accent)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; opacity: .72; }
   #bend-guides { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
   .bend-guide { position: absolute; left: 0; right: 0; top: 0; height: 2px; margin-top: -1px; background: var(--accent, #36C9A8); opacity: 0; pointer-events: none; transition: opacity .22s linear; }
 
 
   #pad-col { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; min-width: 0; }
-  #transport { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 2px 8px 4px; flex-wrap: wrap; }
+  #app-chrome { display: flex; flex-direction: column; flex: 0 0 auto; z-index: 60; background: var(--s1); position: relative; }
+  #play-tools { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 2px 8px 4px; flex-wrap: wrap; }
+  #play-tools[hidden] { display: none; }
+  #transport { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; padding: 2px 8px 4px; flex-wrap: wrap; background: var(--s1); }
+  body { --chrome-h: calc(52px + 48px + var(--safe-b, 0px)); }
+
   #transport .transport-spacer { flex: 1 1 auto; min-width: 8px; }
   #arrange-seg { display: inline-flex; flex: 0 0 auto; }
   #arrange-seg[hidden] { display: none; }
   #arrange-seg button { font-size: .68rem; padding: 4px 8px; }
+  #arrange-seg .flip-ch { display: inline-block; transform: scaleX(-1); }
   #slide-card[hidden] { display: none; }
   #drone-bar { display: flex; flex-direction: column; gap: 7px; flex: 0 0 auto; padding: 2px 2px 8px; }
   #drone-bar[hidden] { display: none; }
@@ -376,14 +384,13 @@
   #swara-strip.swara-tools .oct-slider { position: relative; }
   #swara-strip.dim-bar, #swara-strip .dim-bar { display: flex; gap: 14px; align-items: center; justify-content: center; }
   .sa-emph, .sa-emph .name, .sa-emph .sa-lab { font-weight: 700; }
-  .pad.center-sa .name { font-weight: 700; }
-  .sa-sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 0%, color-mix(in srgb, #fff 32%, transparent) 48%, transparent 72%); background-size: 220% 100%; animation: sa-sheen-sweep 4.8s linear infinite; }
-  .pad.center-sa { position: relative; overflow: hidden; }
-  html.sa-sheen-paused .sa-sheen { animation-play-state: paused; }
-  @media (prefers-reduced-motion: reduce) {
-    .sa-sheen { animation: none; background-position: 40% 0; opacity: .4; }
+  .pad.center-sa, .sl-thumb.sa-emph {
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #fff 42%, var(--accent));
+    background: color-mix(in srgb, var(--accent) 22%, var(--s2, #1c2228));
   }
-  @keyframes sa-sheen-sweep { from { background-position: 140% 0; } to { background-position: -140% 0; } }
+  .pad.center-sa .name { font-weight: 700; }
+  .pad.center-sa { position: relative; overflow: hidden; }
   #swara-strip .dim-g { display: flex; align-items: center; gap: 6px; }
   #swara-strip .dim-l { font-size: .78rem; opacity: .7; }
   #swara-strip .dim-g button { width: 40px; height: 34px; border-radius: 10px; border: 1px solid var(--line, rgba(128,128,128,.3)); background: transparent; color: inherit; font-size: 1.1rem; }
@@ -400,7 +407,7 @@
   .sheet { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0); transition: background .2s; }
   .sheet.open { background: rgba(0,0,0,.45); }
   .sheet[hidden] { display: none; }
-  .sheet .panel { position: absolute; left: 0; right: 0; bottom: 0; max-height: 93vh; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
+  .sheet .panel { position: absolute; left: 0; right: 0; bottom: var(--chrome-h, 0px); max-height: calc(93vh - var(--chrome-h, 0px)); overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain;
     padding: 10px 12px calc(18px + var(--safe-b)); border-radius: 20px 20px 0 0; isolation: isolate;
     transform: translateY(100%); transition: transform .22s cubic-bezier(.2,.8,.2,1); }
   .sheet .panel.short { max-height: 70vh; }
@@ -915,7 +922,11 @@
   }
   #app-nav button[aria-current="page"] { color: var(--accent); font-weight: 650; }
   #app-nav button .gear { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
-  #app-nav .nav-div { width: 1px; flex: 0 0 1px; margin: 8px 0; background: var(--line); opacity: .55; pointer-events: none; }
+  #app-nav .nav-div { width: 1px; flex: 0 0 1px; margin: 7px 0; background: var(--line); opacity: .88; pointer-events: none; }
+  #app-nav button .nav-ico { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
+  #root-oct-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #root-select { font: inherit; color: var(--text); background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 4.6em; }
+  #root-chips { display: none; }
 </style>
 </head>
 <body>
@@ -952,19 +963,18 @@
         <div class="label">Scale</div>
         <div class="chips" id="scale-chips" role="radiogroup" aria-label="Scale"></div>
       </div>
-      <div class="row">
+      <div class="row" id="root-oct-row">
         <div class="label" id="root-label">Key</div>
+        <select id="root-select" aria-label="Sa"></select>
         <div class="chips" id="root-chips" role="radiogroup" aria-label="Root"></div>
-      </div>
-      <div class="row" id="quality-row">
-        <div class="label">Quality</div>
-        <div class="chips" id="quality-chips" role="radiogroup" aria-label="Chord quality"></div>
-      </div>
-      <div class="row">
         <div class="label">Octave</div>
         <button class="chip" type="button" id="oct-down" aria-label="Octave down">&minus;</button>
         <div class="oct-val" id="oct-val">C3</div>
         <button class="chip" type="button" id="oct-up" aria-label="Octave up">+</button>
+      </div>
+      <div class="row" id="quality-row">
+        <div class="label">Quality</div>
+        <div class="chips" id="quality-chips" role="radiogroup" aria-label="Chord quality"></div>
       </div>
       <div class="row">
         <div class="label">Pitch</div>
@@ -1023,31 +1033,44 @@
     </button>
   </div>
   <div id="pad-col">
-    <div id="transport" role="group" aria-label="Transport">
+    <div id="play-tools" role="group" aria-label="Play tools">
       <button class="chip tiny" type="button" id="theme-btn" aria-label="Theme">Auto</button>
-      <button class="chip led" type="button" id="latch" aria-pressed="false">Off</button>
       <span class="transport-spacer"></span>
       <span class="seg2" id="arrange-seg" hidden role="radiogroup" aria-label="Arrangement">
         <button type="button" data-arrange="ltr" aria-checked="true">Straight</button>
         <button type="button" data-arrange="snake" aria-checked="false">Snake</button>
       </span>
-      <button class="chip tiny" type="button" id="cut-btn" aria-label="Cut sounding pads. Hold to cut A and B.">CUT</button>
-      <button class="chip tiny play" type="button" id="play-btn" aria-label="Play drone and metronome" aria-pressed="false">&#9654;</button>
     </div>
     <div id="drone-bar" hidden aria-label="Drone sets"></div>
     <div id="pads-wrap">
       <div id="pads" role="group" aria-label="Chord pads"></div>
+      <svg id="snake-guides" aria-hidden="true"></svg>
       <div id="bend-guides" aria-hidden="true"><div class="bend-guide"></div><div class="bend-guide"></div><div class="bend-guide"></div><div class="bend-guide"></div></div>
     </div>
   </div>
-  <nav id="app-nav" aria-label="Main">
-    <button type="button" data-nav="play">Play</button>
+  <div id="app-chrome">
+    <div id="transport" role="group" aria-label="Transport">
+      <button class="chip led" type="button" id="latch" aria-pressed="false">Off</button>
+      <span class="transport-spacer"></span>
+      <button class="chip tiny" type="button" id="cut-btn" aria-label="Cut sounding pads. Hold to cut A and B.">CUT</button>
+      <button class="chip tiny play" type="button" id="play-btn" aria-label="Play drone and metronome" aria-pressed="false">&#9654;</button>
+    </div>
+    <nav id="app-nav" aria-label="Main">
+    <button type="button" data-nav="play" aria-label="Play">
+      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.6" stroke-linejoin="round" d="M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z"/></svg>
+    </button>
     <span class="nav-div" aria-hidden="true"></span>
-    <button type="button" data-nav="synth">Synth</button>
+    <button type="button" data-nav="synth" aria-label="Synth">
+      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5" stroke-width="1.6" fill="none"/><path stroke-width="1.7" stroke-linecap="round" fill="none" d="M5 12c1.6 0 2.2-4.8 3.8-4.8S11 16.8 12.6 16.8 14.8 12 16.4 12 18.2 9.8 19.2 9.8"/></svg>
+    </button>
     <span class="nav-div" aria-hidden="true"></span>
-    <button type="button" data-nav="mix">Mix · FX</button>
+    <button type="button" data-nav="mix" aria-label="Mix · FX">
+      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.7" stroke-linecap="round" d="M7 4.5v15M12 4.5v15M17 4.5v15"/><rect x="5.2" y="7.2" width="3.6" height="3.2" rx="1" fill="currentColor" stroke="none"/><rect x="10.2" y="11.6" width="3.6" height="3.2" rx="1" fill="currentColor" stroke="none"/><rect x="15.2" y="5.6" width="3.6" height="3.2" rx="1" fill="currentColor" stroke="none"/></svg>
+    </button>
     <span class="nav-div" aria-hidden="true"></span>
-    <button type="button" data-nav="metro">Metronome</button>
+    <button type="button" data-nav="metro" aria-label="Metronome">
+      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.7" stroke-linejoin="round" d="M7 21L10.2 6.5h3.6L17 21zM9.2 16.5h5.6M12 7.2l4.2 5.2M15.6 11.7l1.5-.6"/></svg>
+    </button>
     <span class="nav-div" aria-hidden="true"></span>
     <button type="button" data-nav="settings" aria-label="Settings">
       <svg class="gear" viewBox="0 0 24 24" aria-hidden="true">
@@ -1055,7 +1078,8 @@
         <path stroke-width="1.6" stroke-linejoin="round" d="M19.4 13a7.8 7.8 0 0 0 .05-2l2.05-1.6-2-3.46-2.45 1a8 8 0 0 0-1.73-1L15 2h-4l-.32 2.34a8 8 0 0 0-1.73 1l-2.45-1-2 3.46L6.55 11a7.8 7.8 0 0 0 0 2l-2.05 1.6 2 3.46 2.45-1a8 8 0 0 0 1.73 1L11 22h4l.32-2.34a8 8 0 0 0 1.73-1l2.45 1 2-3.46Z"/>
       </svg>
     </button>
-  </nav>
+    </nav>
+  </div>
   <div id="gesture-dead-zone" aria-hidden="true"></div>
 
   <!-- Sheets -->
@@ -1063,9 +1087,14 @@
     <div class="sh-head"><div class="sh-title">Metronome</div><button class="chip tiny" data-close type="button">Done</button></div>
     <div class="chips tabs" id="metro-tabs"></div>
     <div id="metro-transport" class="card transport"></div>
+    <div id="metro-drone-card"></div>
     <div id="tab-hind"></div>
     <div id="tab-ts" hidden></div>
     <div id="metro-common"></div>
+  </div></div>
+  <div class="sheet" id="sheet-mix" hidden><div class="panel">
+    <div class="sh-head"><div class="sh-title">Mix · FX</div><button class="chip tiny" data-close type="button">Done</button></div>
+    <div id="mix-body"></div>
   </div></div>
   <div class="sheet" id="sheet-synth" hidden><div class="panel">
     <div class="sh-head"><div class="sh-title">Synth</div><button class="chip tiny" data-close type="button">Done</button></div>
@@ -1990,6 +2019,7 @@
   }
   function gridCenterCol(cols) { return (cols - 1) >> 1; }
   function gridCenterRow(rows) { return (rows - 1) >> 1; }
+  function snakeRowLtr(row, rows) { return Math.abs(row - gridCenterRow(rows)) % 2 === 0; }
   function scaleGeom(p) {
     const set = activeSet(p), n = set.length;
     const octs = Math.max(1, Math.min(3, (p.octs == null ? 3 : p.octs) | 0));
@@ -2011,7 +2041,7 @@
     for (let r = 0; r < g.rows; r++) {
       const origin = g.octaveRows ? r * g.n : r * g.stride;
       const mainEnd = origin + g.stride - 1;
-      const rtl = g.arrange === "snake" && (r % 2 === 1);
+      const visR = g.rows - 1 - r; const rtl = g.arrange === "snake" && !snakeRowLtr(visR, g.rows);
       for (let k = origin - g.ov; k <= mainEnd + g.ov; k++) {
         const di = ((k % g.n) + g.n) % g.n;
         if (g.set[di] !== 0) continue;
@@ -2059,7 +2089,7 @@
     for (let r = 0; r < rows; r++) {
       const origin = octaveRows ? r * n : r * stride;
       const mainEnd = origin + stride - 1;
-      const rtl = arrange === "snake" && (r % 2 === 1);
+      const visR = rows - 1 - r; const rtl = arrange === "snake" && !snakeRowLtr(visR, rows);
       for (let k = origin - ov; k <= mainEnd + ov; k++) {
         const pd = padFromIndex(p, set, n, low, cnt, k);
         const own = k >= origin && k <= mainEnd;
@@ -2077,6 +2107,9 @@
       const visRow = geom.rows - 1 - (pd.rowIndex | 0);
       pd.center = !!(mid.found && pd.pc === 0 && pd.colIndex === mid.col && visRow === mid.row);
     });
+    if (p.mirror && geom.width > 1) {
+      pads.forEach(function (pd) { pd.colIndex = geom.width - 1 - (pd.colIndex | 0); });
+    }
     return pads;
   }
   function rowStride(n, shape) {
@@ -2112,9 +2145,71 @@
   }
   function ratioET(abs) { return Math.pow(2, abs / 12); }
 
-  const API = { SW: SW, JI: JI, NOTES: NOTES, norm: norm, phon: phon, init: init, entries: entries, get: get, parseQuery: parseQuery, parseTonic: parseTonic, search: search, sameNotes: sameNotes, describe: describe, activeSet: activeSet, buildPads: buildPads, applyRowOverlap: applyRowOverlap, gridFor: gridFor, ratioJI: ratioJI, ratioET: ratioET, hourTags: hourTags, thaatName: thaatName, dl: dl, scaleGeom: scaleGeom, pickMiddleSa: pickMiddleSa, middleSaOct: middleSaOct, lowForMiddleSaOct: lowForMiddleSaOct, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow };
+  const API = { SW: SW, JI: JI, NOTES: NOTES, norm: norm, phon: phon, init: init, entries: entries, get: get, parseQuery: parseQuery, parseTonic: parseTonic, search: search, sameNotes: sameNotes, describe: describe, activeSet: activeSet, buildPads: buildPads, applyRowOverlap: applyRowOverlap, gridFor: gridFor, ratioJI: ratioJI, ratioET: ratioET, hourTags: hourTags, thaatName: thaatName, dl: dl, scaleGeom: scaleGeom, pickMiddleSa: pickMiddleSa, middleSaOct: middleSaOct, lowForMiddleSaOct: lowForMiddleSaOct, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, snakeRowLtr: snakeRowLtr };
   if (typeof module !== "undefined" && module.exports) module.exports = API; else root.CPScales = API;
 })(typeof window !== "undefined" ? window : this);
+
+// Shared bus routing (Master=0, Bus 1–3). Cycle prevention for bus-to-bus edges.
+(function (root) {
+  function clampRoute(v) { v = v | 0; return v < 0 ? 0 : v > 3 ? 3 : v; }
+  const BusRouter = {
+    MASTER: 0, BUS1: 1, BUS2: 2, BUS3: 3, BUS_IDS: [1, 2, 3],
+    LABELS: ["Master", "Bus 1", "Bus 2", "Bus 3"],
+    clampRoute: clampRoute,
+    wouldCycle: function (dest, fromBus, to) {
+      if (fromBus < 1 || fromBus > 3) return false;
+      to = clampRoute(to);
+      if (to === 0) return false;
+      if (to === fromBus) return true;
+      const seen = [false, false, false, false];
+      let cur = to, guard = 0;
+      while (cur !== 0 && guard++ <= 3) {
+        if (cur === fromBus || seen[cur]) return true;
+        if (cur < 1 || cur > 3) return false;
+        seen[cur] = true;
+        cur = clampRoute(dest[cur] || 0);
+      }
+      return false;
+    },
+    allowedDests: function (dest, fromBus) {
+      const out = [0];
+      for (let b = 1; b <= 3; b++) if (!BusRouter.wouldCycle(dest, fromBus, b)) out.push(b);
+      return out;
+    },
+    setBusDest: function (dest, fromBus, to) {
+      if (fromBus < 1 || fromBus > 3) return false;
+      to = clampRoute(to);
+      if (BusRouter.wouldCycle(dest, fromBus, to)) return false;
+      dest[fromBus] = to;
+      return true;
+    },
+    mixOrder: function (dest) {
+      const indeg = [0, 0, 0, 0];
+      for (let b = 1; b <= 3; b++) {
+        const d = clampRoute(dest[b] || 0);
+        if (d >= 1 && d <= 3 && !BusRouter.wouldCycle(dest, b, d)) indeg[d]++;
+      }
+      const q = [];
+      for (let b = 1; b <= 3; b++) if (indeg[b] === 0) q.push(b);
+      const order = [];
+      let i = 0;
+      while (i < q.length) {
+        const b = q[i++];
+        order.push(b);
+        const d = clampRoute(dest[b] || 0);
+        if (d >= 1 && d <= 3 && !BusRouter.wouldCycle(dest, b, d)) {
+          indeg[d]--;
+          if (indeg[d] === 0) q.push(d);
+        }
+      }
+      for (let b = 1; b <= 3; b++) if (order.indexOf(b) < 0) order.push(b);
+      return order;
+    },
+    label: function (r) { return BusRouter.LABELS[clampRoute(r)]; }
+  };
+  root.CPBusRouter = BusRouter;
+  if (typeof module !== "undefined" && module.exports) module.exports = BusRouter;
+})(typeof window !== "undefined" ? window : globalThis);
 
   // ---------------------------------------------------------------------------
   // Audio engine v1.3: subtractive synth voices + clean master chain.
@@ -2179,17 +2274,51 @@
     function create(ctx, opts) {
       opts = opts || {};
       const bus = ctx.createGain(); bus.gain.value = HEADROOM;
+      const droneIn = ctx.createGain(); droneIn.gain.value = 1;
       const dc = ctx.createBiquadFilter(); dc.type = "highpass"; dc.frequency.value = 12; dc.Q.value = 0.7071;
       const master = ctx.createGain(); master.gain.value = typeof opts.volume === "number" ? opts.volume : 0.55;
       const metroIn = ctx.createGain(); metroIn.gain.value = typeof opts.metroVolume === "number" ? opts.metroVolume : 0.7;
+      const chFader = [ctx.createGain(), ctx.createGain(), ctx.createGain()];
+      const busG = [ctx.createGain(), ctx.createGain(), ctx.createGain()];
+      const sumIn = ctx.createGain(); sumIn.gain.value = 1;
+      bus.connect(chFader[0]);
+      droneIn.connect(chFader[1]);
+      metroIn.connect(chFader[2]);
+      const mixState = { ch: [{vol:0,route:0},{vol:0,route:0},{vol:0,route:0}], bus: [{vol:0,route:0},{vol:0,route:0},{vol:0,route:0}] };
+      function dbLin(db) { return db <= -29.9 ? 0 : Math.pow(10, db / 20); }
+      function applyMix(ms) {
+        if (ms) {
+          if (ms.ch) ms.ch.forEach(function (c, i) { if (mixState.ch[i] && c) { if (typeof c.vol === "number") mixState.ch[i].vol = c.vol; if (typeof c.route === "number") mixState.ch[i].route = c.route; } });
+          if (ms.bus) ms.bus.forEach(function (c, i) { if (mixState.bus[i] && c) { if (typeof c.vol === "number") mixState.bus[i].vol = c.vol; if (typeof c.route === "number") mixState.bus[i].route = c.route; } });
+        }
+        const BR = (typeof CPBusRouter !== "undefined") ? CPBusRouter : null;
+        const dests = [0, mixState.bus[0].route, mixState.bus[1].route, mixState.bus[2].route];
+        function destNode(fromBus, route) {
+          let r = route | 0;
+          if (fromBus && BR && BR.wouldCycle(dests, fromBus, r)) r = 0;
+          if (r < 1 || r > 3) return sumIn;
+          return busG[r - 1];
+        }
+        chFader.concat(busG).forEach(function (n) { try { n.disconnect(); } catch (e) {} });
+        for (let i = 0; i < 3; i++) {
+          chFader[i].gain.value = dbLin(mixState.ch[i].vol);
+          chFader[i].connect(destNode(0, mixState.ch[i].route));
+        }
+        const order = BR ? BR.mixOrder(dests) : [1, 2, 3];
+        order.forEach(function (bi) {
+          busG[bi - 1].gain.value = dbLin(mixState.bus[bi - 1].vol);
+          busG[bi - 1].connect(destNode(bi, dests[bi]));
+        });
+      }
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -6; comp.knee.value = 3; comp.ratio.value = 20; comp.attack.value = 0.002; comp.release.value = 0.12;
       const trim = ctx.createGain(); trim.gain.value = COMP_TRIM;
       const shaper = ctx.createWaveShaper(); shaper.curve = softClipCurve(); shaper.oversample = "4x";
-      bus.connect(dc); dc.connect(master);
-      if (opts.bypassComp) { master.connect(trim); metroIn.connect(trim); trim.gain.value = 1; }
-      else { master.connect(comp); metroIn.connect(comp); comp.connect(trim); }
+      sumIn.connect(dc); dc.connect(master);
+      if (opts.bypassComp) { master.connect(trim); trim.gain.value = 1; }
+      else { master.connect(comp); comp.connect(trim); }
       if (opts.bypassClip) trim.connect(ctx.destination); else { trim.connect(shaper); shaper.connect(ctx.destination); }
+      applyMix();
 
       // Shared LFO (one oscillator for the whole engine).
       const lfo = ctx.createOscillator(); lfo.frequency.value = 5; lfo.start();
@@ -2399,7 +2528,7 @@
             head.connect(trem); head = trem;
           }
         }
-        head.connect(bus);
+        head.connect((opts && opts.input === "drone") ? droneIn : bus);
         voices.add(v);
         return v;
       }
@@ -2458,11 +2587,12 @@
           }
         }
       }
-      function startChord(notes, vel) {
+      function startChord(notes, vel, opts) {
         vel = typeof vel === "number" ? vel : 1;
+        opts = opts || {};
         makeRoom(notes.length);
         const t = ctx.currentTime;
-        const chord = { voices: notes.map(function (n) { return makeVoice(n, t, vel); }), vel: vel };
+        const chord = { voices: notes.map(function (n) { return makeVoice(n, t, vel, opts); }), vel: vel, input: opts.input };
         tick();
         return chord;
       }
@@ -2497,7 +2627,7 @@
         }
         for (let i = pairs; i < old.length; i++) releaseVoice(old[i], false);
         const extra = tgt.slice(pairs);
-        if (extra.length) { makeRoom(extra.length); extra.forEach(function (n) { keep.push(makeVoice(n, t, chord.vel)); }); }
+        if (extra.length) { makeRoom(extra.length); extra.forEach(function (n) { keep.push(makeVoice(n, t, chord.vel, { input: chord.input })); }); }
         chord.voices = keep;
         tick();
         return chord;
@@ -2564,7 +2694,7 @@
             keep.push(v);
           } else {
             makeRoom(1);
-            keep.push(makeVoice(n, t, chord.vel, { fadeIn: fadeSec }));
+            keep.push(makeVoice(n, t, chord.vel, { fadeIn: fadeSec, input: chord.input }));
           }
         });
         on.forEach(function (v) { if (!taken.has(v)) releaseVoice(v, false); });
@@ -2574,7 +2704,8 @@
       }
 
       return {
-        nodes: { bus: bus, dc: dc, master: master, comp: comp, trim: trim, shaper: shaper, metroIn: metroIn, lfo: lfo },
+        nodes: { bus: bus, droneIn: droneIn, dc: dc, master: master, comp: comp, trim: trim, shaper: shaper, metroIn: metroIn, lfo: lfo, chFader: chFader, busG: busG, sumIn: sumIn },
+        setMix: applyMix, getMix: function () { return JSON.parse(JSON.stringify(mixState)); },
         get MAX_ACTIVE() { return maxActive(); }, MAX_LIVE: MAX_LIVE,
 
 
@@ -2902,7 +3033,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.1";
+  const WEB_VERSION = "1.5.2";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -3072,7 +3203,10 @@
     swaraCols: 4,            // Grid (stored as 4x8) columns (4..12)
     swaraArrange: "ltr",     // Chromatic octave rows: ltr | snake
     gridArrange: "ltr",      // Chromatic Grid: ltr | snake
-    gridSaOct: 0,            // Grid: octave of the center Sa relative to the chosen Sa (-1..2)
+    gridSaOct: 0,            // legacy register; ignored for Grid position after 2.1.2
+    gridSaPos: -1,           // Grid: fill-order index of middle Sa; -1 = default center
+    scMirror: false, swaraMirror: false, gridMirror: false,
+    focusMirror: false, diaMirror: false, rootsMirror: false,
     focusArrange: "ltr",     // Chromatic Focus: ltr | snake
     diaArrange: "ltr",       // ET diatonic: ltr | snake
     rootsArrange: "ltr",     // ET all roots: ltr | snake
@@ -3094,6 +3228,7 @@
       accents: true,       // vadi / samvadi rings
       overlap: 1,          // 0 off, 1 or 2 notes repeated at each end of a row (slurs without wrapping)
       arrange: "ltr",      // ltr | snake (boustrophedon; only Sa is redundant)
+      mirror: false,      // horizontal flip, remembered with this scale layout
       saOct: 0,            // intended register of the middle Sa (-1..2); window still starts at lowOct until the slider writes both
       info: "",
     },
@@ -3107,8 +3242,9 @@
     pressMax: 60,
     pressCalibrated: false,
     pressPromptAt: 0,
+    mix: { ch: [{vol:0,route:0},{vol:0,route:0},{vol:0,route:0}], bus: [{vol:0,route:0},{vol:0,route:0},{vol:0,route:0}] },
   };
-  const PREF_KEYS = ["jiEt", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "settingsTab", "swaraShape", "swaraOffset", "swaraRows", "swaraCols", "swaraArrange", "gridArrange", "gridSaOct", "focusArrange", "diaArrange", "rootsArrange", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup", "pressEnabled", "pressMin", "pressMax", "pressCalibrated", "pressPromptAt"];
+  const PREF_KEYS = ["jiEt", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "settingsTab", "swaraShape", "swaraOffset", "swaraRows", "swaraCols", "swaraArrange", "gridArrange", "gridSaOct", "gridSaPos", "focusArrange", "scMirror", "swaraMirror", "gridMirror", "focusMirror", "diaMirror", "rootsMirror", "diaArrange", "rootsArrange", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup", "pressEnabled", "pressMin", "pressMax", "pressCalibrated", "pressPromptAt"];
   let patch = ChordPadsAudio.mergePatch(null);
 
   // latch / latchMode stay in sync. Writing the old boolean (tests, saved setups) maps
@@ -3208,6 +3344,7 @@
     if (out.octs === 2 && !out.octsExplicit) out.octs = 3;
     if (d.overlap === 0 || d.overlap === 1 || d.overlap === 2) out.overlap = d.overlap;
     out.arrange = d.arrange === "snake" ? "snake" : "ltr";
+    out.mirror = !!d.mirror;
     if (typeof d.saOct === "number") out.saOct = clampGridSaOct(d.saOct);
     return out;
   }
@@ -3315,6 +3452,7 @@
         theme: state.theme,
         prefs: (function () { const o = PREF_KEYS.reduce(function (p, k) { p[k] = state[k]; return p; }, {}); o.droneCustom = (state.droneCustom || []).slice(); return o; })(),
         patch: patch,
+        mix: state.mix,
         lastJiLayout: lastJiLayout,
         inScale: state.layout === "scale",
         dia: state.dia,
@@ -3403,7 +3541,9 @@
       if (data.prefs) PREF_KEYS.forEach(function (k) { if (data.prefs[k] != null && typeof data.prefs[k] === typeof state[k]) state[k] = data.prefs[k]; });
       state.swaraRows = clampInt(state.swaraRows, 3, 8);
       state.swaraCols = clampInt(state.swaraCols, 3, 12);
-      state.gridSaOct = clampGridSaOct(state.gridSaOct);
+      state.gridSaOct = 0;
+      if (data.prefs && data.prefs.gridSaPos == null) state.gridSaPos = -1;
+      state.mix = normalizeMix(data.mix || state.mix);
       if (window.CPScript && CPScript.normalize) state.script = CPScript.normalize(state.script);
       if (data.prefs && Array.isArray(data.prefs.droneCustom)) state.droneCustom = sanitizeCustomDrone(data.prefs.droneCustom);
       else if (data.prefs && Array.isArray(data.prefs.customDrone)) state.droneCustom = sanitizeCustomDrone(data.prefs.customDrone);
@@ -3417,6 +3557,12 @@
       if (data.glideMode === "gliss" || data.glideMode === "porta") state.glideMode = data.glideMode;
       if (typeof data.glideMs === "number") state.glideMs = Math.max(20, Math.min(400, data.glideMs));
       applyLoadedSlide(data);
+      (function migrateGlobalMetro(src) {
+        if (!src) return;
+        if (typeof src.tempo === "number" && window.CP && CP.setTempo) {}
+        // already-global metro lives on the metronome object; absorb leftover per-part copies
+      })(data.layerA || data.layerB);
+      if (data.layerA && typeof data.layerA.tempo === "number") { /* params applied if present later */ }
       if (data.modes) {
         ["et", "ji_chords", "ji_swara", "scale"].forEach(function (k) {
           if (data.modes[k]) Object.assign(modes[k], data.modes[k]);
@@ -3572,6 +3718,8 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       try { ctx = new AC({ latencyHint: resolvedLatencyHint() }); } catch (e) { ctx = new AC(); }
       engine = ChordPadsAudio.create(ctx, { volume: state.volume, metroVolume: state.metroVolume, patch: patch, autoLevel: state.autoLevel !== false, autoLevelAmt: state.autoLevelAmt });
+      if (engine.setMix) engine.setMix(normalizeMix(state.mix));
+      if (window.CP) CP.engine = engine;
       if (window.CP && CP.onAudio) CP.onAudio(ctx, engine);
       if (!tickTimer) tickTimer = setInterval(function () { if (engine) engine.tick(); }, 100);
     }
@@ -3902,24 +4050,62 @@
   function clampGridSaOct(v) { return clampInt(v, -1, 2); }
   function gridCenterCol(cols) { return Math.floor((cols - 1) / 2); }
   function gridCenterRow(rows) { return Math.floor((rows - 1) / 2); }
-  function bindSaSheenPause() {
-    const sync = function () { document.documentElement.classList.toggle("sa-sheen-paused", document.hidden); };
-    document.addEventListener("visibilitychange", sync);
-    sync();
+  function snakeRowLtr(row, rows) { return Math.abs(row - gridCenterRow(rows)) % 2 === 0; }
+  function gridCenterIndex(rows, cols, snake) {
+    const cCol = gridCenterCol(cols), cRow = gridCenterRow(rows);
+    const cFromBottom = rows - 1 - cRow;
+    const cSeq = (snake && !snakeRowLtr(cRow, rows)) ? cols - 1 - cCol : cCol;
+    return cFromBottom * cols + cSeq;
   }
-  function decorateSaSheen(el) {
+  function clampGridSaPos(v, rows, cols, snake) {
+    const n = Math.max(1, rows * cols);
+    if (v == null || v < 0) return gridCenterIndex(rows, cols, snake);
+    return Math.max(0, Math.min(n - 1, v | 0));
+  }
+  function currentMirror() {
+    if (state.layout === "scale") return !!(state.dia && state.dia.mirror);
+    if (state.layout === "swara" && state.swaraShape === "octrows") return !!state.swaraMirror;
+    if (state.layout === "swara" && state.swaraShape === "focus") return !!state.focusMirror;
+    if (state.layout === "swara") return !!state.gridMirror;
+    if (state.layout === "diatonic") return !!state.diaMirror;
+    if (state.layout === "allroots") return !!state.rootsMirror;
+    return false;
+  }
+  function setCurrentMirror(on) {
+    on = !!on;
+    if (state.layout === "scale") { if (state.dia) state.dia.mirror = on; }
+    else if (state.layout === "swara" && state.swaraShape === "octrows") state.swaraMirror = on;
+    else if (state.layout === "swara" && state.swaraShape === "focus") state.focusMirror = on;
+    else if (state.layout === "swara") state.gridMirror = on;
+    else if (state.layout === "diatonic") state.diaMirror = on;
+    else if (state.layout === "allroots") state.rootsMirror = on;
+    persist(); renderPads(); refreshArrange();
+  }
+  function toggleCurrentMirror() { setCurrentMirror(!currentMirror()); }
+  function flipCol(col, cols, span) { return cols - (span || 1) - col; }
+  function normalizeMix(m) {
+    const ch = function (c) { c = c || {}; return { vol: typeof c.vol === "number" ? c.vol : 0, route: Math.max(0, Math.min(3, c.route | 0)) }; };
+    m = m || {};
+    return { ch: [ch((m.ch || [])[0]), ch((m.ch || [])[1]), ch((m.ch || [])[2])], bus: [ch((m.bus || [])[0]), ch((m.bus || [])[1]), ch((m.bus || [])[2])] };
+  }
+  function defaultMix() { return normalizeMix(null); }
+  function decorateSaEmph(el) {
     if (!el) return;
     el.classList.add("sa-emph");
-    if (!el.querySelector(":scope > .sa-sheen")) {
-      const sh = document.createElement("span");
-      sh.className = "sa-sheen";
-      sh.setAttribute("aria-hidden", "true");
-      el.appendChild(sh);
-    }
+    const leftover = el.querySelectorAll(":scope > .sa-sheen");
+    leftover.forEach(function (n) { n.remove(); });
   }
   function refreshSlideCard() {
     const sc = document.getElementById("slide-card");
     if (sc) sc.hidden = state.layout === "chords";
+  }
+  function arrangeLabel(kind, mirror) {
+    const word = kind === "snake" ? "Snake" : "Straight";
+    const flip = kind === "snake" ? "k" : "g";
+    if (!mirror) return word;
+    return word.split("").map(function (ch) {
+      return ch === flip ? '<span class="flip-ch">' + ch + "</span>" : ch;
+    }).join("");
   }
   function refreshArrange() {
     const el = document.getElementById("arrange-seg");
@@ -3928,18 +4114,43 @@
     el.hidden = !on;
     if (!on) return;
     const cur = currentArrange();
+    const mir = currentMirror();
     el.querySelectorAll("[data-arrange]").forEach(function (b) {
-      b.setAttribute("aria-checked", b.getAttribute("data-arrange") === cur ? "true" : "false");
+      const kind = b.getAttribute("data-arrange");
+      b.setAttribute("aria-checked", kind === cur ? "true" : "false");
+      b.innerHTML = arrangeLabel(kind, mir);
     });
   }
   function bindArrange() {
     const el = document.getElementById("arrange-seg");
     if (!el || el.dataset.bound) return;
     el.dataset.bound = "1";
+    let holdTimer = 0, holdFired = false;
+    el.addEventListener("pointerdown", function (ev) {
+      const b = ev.target.closest("[data-arrange]");
+      if (!b) return;
+      holdFired = false;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () { holdFired = true; toggleCurrentMirror(); }, 500);
+    });
+    const cancel = function () { clearTimeout(holdTimer); };
+    el.addEventListener("pointerup", cancel);
+    el.addEventListener("pointercancel", cancel);
+    el.addEventListener("pointerleave", cancel);
     el.addEventListener("click", function (ev) {
       const b = ev.target.closest("[data-arrange]");
       if (!b) return;
+      if (holdFired) { ev.preventDefault(); ev.stopPropagation(); holdFired = false; return; }
       setCurrentArrange(b.getAttribute("data-arrange"));
+    });
+  }
+  function bindRootSelect() {
+    const rs = document.getElementById("root-select");
+    if (!rs || rs.dataset.bound) return;
+    rs.dataset.bound = "1";
+    rs.addEventListener("change", function () {
+      const v = +rs.value;
+      if (v !== state.root) { state.root = v; persist(); refreshChips(); retriggerSounding(); }
     });
   }
   function swaraPadAt(oct, idx, edge, col, center) {
@@ -3973,7 +4184,7 @@
       } else {
         for (let r = 0; r < SW_ROWS; r++) {
           const rBottom = SW_ROWS - 1 - r;
-          const rtl = rBottom % 2 === 1;
+          const rtl = !snakeRowLtr(r, SW_ROWS);
           for (let cSeq = 0; cSeq < span; cSeq++) {
             const deg = rBottom * span + cSeq + off;
             const oct = -1 + Math.floor(deg / 12);
@@ -3987,22 +4198,23 @@
     } else {
       const nc = clampInt(cols == null ? state.swaraCols : cols, 3, 12), nr = clampInt(rows == null ? state.swaraRows : rows, 3, 8);
       const snake = currentArrange() === "snake";
-      const cCol = gridCenterCol(nc), cRow = gridCenterRow(nr);
-      const saOct = clampGridSaOct(offset == null ? state.gridSaOct : offset);
-      const cFromBottom = nr - 1 - cRow;
-      const cSeq = (snake && cFromBottom % 2 === 1) ? nc - 1 - cCol : cCol;
-      const centerIdx = cFromBottom * nc + cSeq;
+      const saIdx = clampGridSaPos(offset == null ? state.gridSaPos : offset, nr, nc, snake);
       for (let i = 0; i < nc * nr; i++) {
         const rFromBottom = Math.floor(i / nc);
         const r = nr - 1 - rFromBottom;
         const cIn = i % nc;
-        const col = (snake && rFromBottom % 2 === 1) ? nc - 1 - cIn : cIn;
-        const abs = saOct * 12 + (i - centerIdx);
+        const col = (snake && !snakeRowLtr(r, nr)) ? nc - 1 - cIn : cIn;
+        const abs = i - saIdx;
         const oct = Math.floor(abs / 12);
         const idx = ((abs % 12) + 12) % 12;
-        const center = col === cCol && r === cRow;
+        const center = i === saIdx;
         cells.push({ pad: swaraPadAt(oct, idx, false, col, center), row: r, col: col });
       }
+    }
+    if (currentMirror() && cells.length) {
+      let w = 0;
+      cells.forEach(function (c) { if (c.col + 1 > w) w = c.col + 1; });
+      cells.forEach(function (c) { c.col = w - 1 - c.col; });
     }
     return cells;
   }
@@ -4070,7 +4282,7 @@
   }
   function scalePads() {
     const d = state.dia;
-    const built = CPScales.buildPads({ aro: d.aro, ava: d.ava, vadi: d.accents ? d.vadi : null, samvadi: d.accents ? d.samvadi : null, split: d.split, dir: d.dir, lowOct: d.lowOct, octs: d.octs, chord: d.chord, cap: true, overlap: d.overlap, shape: d.shape, arrange: d.arrange });
+    const built = CPScales.buildPads({ aro: d.aro, ava: d.ava, vadi: d.accents ? d.vadi : null, samvadi: d.accents ? d.samvadi : null, split: d.split, dir: d.dir, lowOct: d.lowOct, octs: d.octs, chord: d.chord, cap: true, overlap: d.overlap, shape: d.shape, arrange: d.arrange, mirror: !!d.mirror });
     const lab = diaLabelMode();
     const sset = CPScales.activeSet({ aro: d.aro, ava: d.ava, split: d.split, dir: d.dir });
     const grid = CPScales.gridFor(built, sset.length, d.shape, d.overlap);
@@ -4317,16 +4529,17 @@
     btn.setAttribute("aria-label", pad.title);
     btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
     renderSargam(btn.querySelector(".name"), pad);
-    if (pad.center) decorateSaSheen(btn);
+    if (pad.center) decorateSaEmph(btn);
     bindPad(btn, pad);
     return btn;
   }
 
   /** Shared Sa-handle slider (Chromatic column / Grid center register). */
-  function makeSaSlider(slots, value, aria, onChange) {
+  function makeSaSlider(slots, value, aria, onChange, reversed) {
     const wrap = document.createElement("div");
     wrap.className = "oct-slider";
     wrap.setAttribute("aria-label", aria);
+    if (reversed) wrap.dataset.reversed = "1";
     const track = document.createElement("div");
     track.className = "sl-track";
     const thumb = document.createElement("div");
@@ -4337,18 +4550,20 @@
     thumb.setAttribute("aria-valuemax", String(slots - 1));
     thumb.setAttribute("aria-valuenow", String(value));
     thumb.style.width = (100 / slots) + "%";
-    thumb.style.left = (value * 100 / slots) + "%";
+    function vis(v) { return reversed ? (slots - 1 - v) : v; }
+    thumb.style.left = (vis(value) * 100 / slots) + "%";
     const lab = document.createElement("span");
     lab.className = "sa-lab";
     lab.textContent = swaraLabel("Sa");
     thumb.appendChild(lab);
-    decorateSaSheen(thumb);
+    decorateSaEmph(thumb);
     track.appendChild(thumb); wrap.appendChild(track);
     let drag = false;
     function setFrom(ev) {
       const r = track.getBoundingClientRect();
-      const c = clampInt(Math.floor((ev.clientX - r.left) / r.width * slots), 0, slots - 1);
-      if (c !== value) { value = c; thumb.style.left = (c * 100 / slots) + "%"; thumb.setAttribute("aria-valuenow", String(c)); onChange(c); }
+      let c = clampInt(Math.floor((ev.clientX - r.left) / r.width * slots), 0, slots - 1);
+      if (reversed) c = slots - 1 - c;
+      if (c !== value) { value = c; thumb.style.left = (vis(c) * 100 / slots) + "%"; thumb.setAttribute("aria-valuenow", String(c)); onChange(c); }
     }
     track.addEventListener("pointerdown", function (ev) { drag = true; try { track.setPointerCapture(ev.pointerId); } catch (e) {} setFrom(ev); ev.preventDefault(); ev.stopPropagation(); });
     track.addEventListener("pointermove", function (ev) { if (drag) { setFrom(ev); ev.preventDefault(); } });
@@ -4393,7 +4608,7 @@
       const mid = clampGridSaOct(window.CPScales ? CPScales.middleSaOct(state.dia) : (state.dia.saOct || 0));
       if (th && th.getAttribute("aria-valuemax") === String(slots - 1)) {
         th.style.left = ((mid + 1) * 100 / slots) + "%"; th.setAttribute("aria-valuenow", String(mid + 1));
-        decorateSaSheen(th);
+        decorateSaEmph(th);
         return;
       }
     }
@@ -4401,18 +4616,22 @@
       const th = strip.querySelector(".sl-thumb");
       if (th && th.getAttribute("aria-valuemax") === String(span - 1)) {
         state.swaraOffset = clampInt(state.swaraOffset, 0, span - 1);
-        th.style.left = (state.swaraOffset * 100 / span) + "%"; th.setAttribute("aria-valuenow", String(state.swaraOffset));
-        decorateSaSheen(th);
+        const visOff = currentMirror() ? (span - 1 - state.swaraOffset) : state.swaraOffset;
+        th.style.left = (visOff * 100 / span) + "%"; th.setAttribute("aria-valuenow", String(state.swaraOffset));
+        decorateSaEmph(th);
         return;
       }
     }
     if (swaraOn && state.swaraShape !== "octrows" && strip.className === "swara-tools" && strip.querySelector(".sl-thumb") && strip.querySelector(".dim-bar")) {
       const th = strip.querySelector(".sl-thumb");
-      const slots = 4;
-      const v = clampGridSaOct(state.gridSaOct) + 1;
+      const rows = clampInt(state.swaraRows, 3, 8), cols = clampInt(state.swaraCols, 3, 12);
+      const snake = currentArrange() === "snake";
+      const slots = rows * cols;
+      const v = clampGridSaPos(state.gridSaPos, rows, cols, snake);
       if (th && th.getAttribute("aria-valuemax") === String(slots - 1)) {
-        th.style.left = (v * 100 / slots) + "%"; th.setAttribute("aria-valuenow", String(v));
-        decorateSaSheen(th);
+        const vis = currentMirror() ? (slots - 1 - v) : v;
+        th.style.left = (vis * 100 / slots) + "%"; th.setAttribute("aria-valuenow", String(v));
+        decorateSaEmph(th);
         const vals = strip.querySelectorAll(".dim-v");
         if (vals[0]) vals[0].textContent = String(state.swaraRows);
         if (vals[1]) vals[1].textContent = String(state.swaraCols);
@@ -4436,19 +4655,21 @@
     if (state.swaraShape === "octrows") {
       const el = makeSaSlider(span, clampInt(state.swaraOffset, 0, span - 1), "Chromatic", function (c) {
         if (c !== state.swaraOffset) { state.swaraOffset = c; persist(); renderPads(); }
-      });
+      }, currentMirror());
       strip.className = "oct-slider";
       strip.setAttribute("aria-label", "Chromatic");
       while (el.firstChild) strip.appendChild(el.firstChild);
     } else {
       strip.className = "swara-tools";
       strip.setAttribute("aria-label", "Grid");
-      const slots = 4;
-      const v = clampGridSaOct(state.gridSaOct) + 1;
-      strip.appendChild(makeSaSlider(slots, v, "Center Sa", function (c) {
-        const oct = clampGridSaOct(c - 1);
-        if (oct !== state.gridSaOct) { state.gridSaOct = oct; persist(); renderPads(); }
-      }));
+      const rows = clampInt(state.swaraRows, 3, 8), cols = clampInt(state.swaraCols, 3, 12);
+      const snake = currentArrange() === "snake";
+      const slots = rows * cols;
+      const v = clampGridSaPos(state.gridSaPos, rows, cols, snake);
+      strip.appendChild(makeSaSlider(slots, v, "Middle Sa position", function (c) {
+        const pos = clampGridSaPos(c, rows, cols, snake);
+        if (pos !== state.gridSaPos) { state.gridSaPos = pos; persist(); renderPads(); }
+      }, currentMirror()));
       strip.appendChild(makeDimBar());
     }
   }
@@ -4458,7 +4679,6 @@
     invalidatePadCache();
     state.swaraRows = clampInt(state.swaraRows, 3, 8);
     state.swaraCols = clampInt(state.swaraCols, 3, 12);
-    state.gridSaOct = clampGridSaOct(state.gridSaOct);
     const box = document.getElementById("pads");
     const pads = padsForState();
     const swara = state.tuning === "ji" && state.layout === "swara";
@@ -4492,7 +4712,7 @@
         if (pad.lab === "sargam") renderSargam(btn.querySelector(".name"), pad);
         else btn.querySelector(".name").textContent = swaraLabel(pad.name);
         btn.querySelector(".sub").textContent = swaraLabel(pad.sub);
-        if (pad.center) decorateSaSheen(btn);
+        if (pad.center) decorateSaEmph(btn);
         bindPad(btn, pad);
         box.appendChild(btn);
       });
@@ -4506,7 +4726,8 @@
       list.forEach(function (pad, i) {
         const rFromBottom = Math.floor(i / cols);
         const cIn = i % cols;
-        const col = (snake && rFromBottom % 2 === 1) ? cols - 1 - cIn : cIn;
+        let col = (snake && !snakeRowLtr(rows - 1 - rFromBottom, rows)) ? cols - 1 - cIn : cIn;
+        if (currentMirror()) col = flipCol(col, cols);
         const btn = swaraButton(pad);
         btn.style.gridColumn = String(col + 1);
         btn.style.gridRow = String(rows - rFromBottom);
@@ -4545,7 +4766,8 @@
         btn.querySelector(".sub").textContent = swaraLabel(pad.sub);
         const rowFromTop = Math.floor(i / cols);
         const cIn = i % cols;
-        const col = (snake && rowFromTop % 2 === 1) ? cols - 1 - cIn : cIn;
+        let col = (snake && !snakeRowLtr(rowFromTop, rowsN)) ? cols - 1 - cIn : cIn;
+        if (currentMirror()) col = flipCol(col, cols);
         btn.style.gridColumn = String(col + 1);
         btn.style.gridRow = String(rowFromTop + 1);
         bindPad(btn, pad);
@@ -4559,11 +4781,72 @@
     refreshArrange();
     refreshDroneBar();
     applyScriptClass();
+    updateSnakeGuides();
     box.classList.remove("enter");
     void box.offsetWidth;
     box.classList.add("enter");
   }
 
+
+  function updateSnakeGuides() {
+    const svg = document.getElementById("snake-guides");
+    if (!svg) return;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const box = document.getElementById("pads");
+    if (!box || currentArrange() !== "snake" || !showsArrange()) return;
+    const wrap = box.parentElement;
+    const wr = (wrap || box).getBoundingClientRect();
+    const pads = [...box.querySelectorAll(".pad")];
+    if (pads.length < 2) return;
+    const rows = {};
+    pads.forEach(function (el) {
+      const r = el.getBoundingClientRect();
+      const row = parseInt(el.style.gridRow, 10) - 1;
+      if (isNaN(row)) return;
+      if (!rows[row]) rows[row] = { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      else {
+        const b = rows[row];
+        if (r.left < b.l) b.l = r.left; if (r.top < b.t) b.t = r.top;
+        if (r.right > b.r) b.r = r.right; if (r.bottom > b.b) b.b = r.bottom;
+      }
+    });
+    const keys = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
+    if (keys.length < 2) return;
+    const outset = 3, n = keys.length;
+    const boxes = keys.map(function (k) {
+      const b = rows[k];
+      return { l: b.l - wr.left - outset, t: b.t - wr.top - outset, r: b.r - wr.left + outset, b: b.b - wr.top + outset };
+    });
+    svg.setAttribute("viewBox", "0 0 " + wr.width + " " + wr.height);
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    const ns = "http://www.w3.org/2000/svg";
+    let d = "";
+    boxes.forEach(function (b) {
+      const rx = Math.min(8, (b.r - b.l) / 2, (b.b - b.t) / 2);
+      d += "M " + (b.l + rx) + " " + b.t + " H " + (b.r - rx) + " A " + rx + " " + rx + " 0 0 1 " + b.r + " " + (b.t + rx) +
+        " V " + (b.b - rx) + " A " + rx + " " + rx + " 0 0 1 " + (b.r - rx) + " " + b.b +
+        " H " + (b.l + rx) + " A " + rx + " " + rx + " 0 0 1 " + b.l + " " + (b.b - rx) +
+        " V " + (b.t + rx) + " A " + rx + " " + rx + " 0 0 1 " + (b.l + rx) + " " + b.t + " ";
+    });
+    const mir = currentMirror();
+    for (let fromBottom = 0; fromBottom < n - 1; fromBottom++) {
+      const lowerRow = n - 1 - fromBottom;
+      const lower = boxes[lowerRow], upper = boxes[lowerRow - 1];
+      if (!lower || !upper) continue;
+      const turnRight = snakeRowLtr(keys[lowerRow], n) !== mir; // xor
+      // keys[lowerRow] is visual row index; n is row count if keys are 0..n-1 contiguous
+      const ltr = snakeRowLtr(keys[lowerRow], keys[keys.length - 1] + 1) !== mir;
+      const x0 = ltr ? lower.r : lower.l, x1 = ltr ? upper.r : upper.l;
+      const y0 = lower.t, y1 = upper.b, midY = (y0 + y1) / 2;
+      const sign = ltr ? 1 : -1, bulge = 6, bx = (x0 + x1) / 2 + sign * bulge;
+      d += "M " + x0 + " " + y0 + " C " + bx + " " + y0 + ", " + bx + " " + midY + ", " + (x0 + x1) / 2 + " " + midY +
+        " C " + bx + " " + midY + ", " + bx + " " + y1 + ", " + x1 + " " + y1 + " ";
+    }
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    svg.appendChild(path);
+  }
   function droneBarVisible() { return state.tuning === "ji" && state.layout === "chords"; }
   function refreshDroneBar() {
     const bar = document.getElementById("drone-bar");
@@ -5391,6 +5674,18 @@
     document.getElementById("scale-row").style.display = et && !sc && state.layout === "diatonic" ? "" : "none";
     document.getElementById("quality-row").style.display = et && !sc && state.layout === "allroots" ? "" : "none";
     document.getElementById("root-label").textContent = sc ? (state.dia.sys === "western" ? "Key" : "Sa") : (et ? "Key" : "Sa");
+    const rs = document.getElementById("root-select");
+    if (rs) {
+      rs.setAttribute("aria-label", document.getElementById("root-label").textContent);
+      if (rs.options.length !== 12) {
+        rs.innerHTML = "";
+        for (let i = 0; i < 12; i++) { const o = document.createElement("option"); o.value = String(i); o.textContent = dispPc(i); rs.appendChild(o); }
+      } else {
+        for (let i = 0; i < 12; i++) if (rs.options[i]) rs.options[i].textContent = dispPc(i);
+      }
+      if (rs.value !== String(state.root)) rs.value = String(state.root);
+    }
+
     document.getElementById("oct-val").textContent = dispPc(state.root) + state.octave;
     refreshMenuBar();
     refreshSaEnds();
@@ -5873,7 +6168,7 @@
   bindSaEnd("low");
   bindSaEnd("high");
   bindArrange();
-  bindSaSheenPause();
+  
 
   // ---- Compact menu (slim bar + pull-down overlay) ----------------------------
   function isCompact() {
@@ -5991,7 +6286,7 @@
 
   window.CP = window.CP || {};
   Object.assign(window.CP, {
-    state: state, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaSheen: decorateSaSheen,
+    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
     setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
@@ -6350,6 +6645,7 @@
 
   // ---- Metro sheet ------------------------------------------------------------------
   const metroSheet = K.sheet("sheet-metro");
+  const mixSheet = K.sheet("sheet-mix");
   function openMetro() { buildMetroSheet(); metroSheet.open(); }
   $("open-metro").addEventListener("click", openMetro);
   function chipRow(host, items, cur, fn, cls) {
@@ -6387,9 +6683,6 @@
     const host = $("metro-transport"); if (!host) return;
     host.innerHTML = "";
     const row = h("div", "bpm-row");
-    const pb = h("button", "chip led", ""); pb.id = "tr-play"; pb.type = "button"; pb.style.minWidth = "88px"; pb.style.minHeight = "48px";
-    pb.addEventListener("click", function () { H.play(playing ? "quickfall" : "quickrise", 0.6); toggle(); });
-    row.appendChild(pb);
     const kh = h("div", "knob"); row.appendChild(kh);
     const num = h("div", "bpm-num", String(Math.round(curBpm()))); row.appendChild(num);
     const unit = h("div", "bpm-unit"); unit.innerHTML = M.tab === "hind" ? "matra<br>/ min" : "bpm"; row.appendChild(unit);
@@ -6451,6 +6744,7 @@
     tb.appendChild(h("span", "sub-l", "Tap a tile: accent → normal → ghost → mute. Hold: sound, velocity, ratchet."));
     host.appendChild(tb);
     updatePlayUI();
+    if (typeof renderPlayDroneCard === "function") renderPlayDroneCard($("metro-drone-card"));
   }
 
   // ---- Hindustani tab: beat-count-first taal search ----------------------------------------
@@ -6977,7 +7271,7 @@
     _play();
     if (M.drone !== "off" && !CP.latched.size && !(CP.pinned && CP.pinned.size)) {
       const eng = CP.getEngine();
-      if (eng && !droneChord) droneChord = eng.startChord(droneNotes(), 0.9);
+      if (eng && !droneChord) droneChord = eng.startChord(droneNotes(), 0.9, { input: "drone" });
     }
   };
   stop = function () {
@@ -7098,7 +7392,7 @@
       const id = b.getAttribute("data-nav");
       if (id === "play") { closeSheets(); paint(); return; }
       if (id === "synth") { const t = document.getElementById("open-synth"); if (t) t.click(); else closeSheets(); }
-      else if (id === "mix") { const t = document.getElementById("open-synth"); if (t) t.click(); }
+      else if (id === "mix") { buildMix(); mixSheet.open(); }
       else if (id === "metro") { const t = document.getElementById("open-metro"); if (t) t.click(); }
       else if (id === "settings") { const t = document.getElementById("open-setups"); if (t) t.click(); }
       setTimeout(paint, 0);
@@ -7107,6 +7401,125 @@
     document.querySelectorAll(".sheet").forEach(function (s) { mo.observe(s, { attributes: true, attributeFilter: ["hidden", "class"] }); });
     paint();
   })();
+
+
+  function renderPlayDroneCard(host) {
+    if (!host) return;
+    host.innerHTML = "";
+    const cd = card(host, "Play-button drone");
+    const curId = resolvePlayDrone(M.drone);
+    if (curId !== M.drone) { M.drone = curId; persistM(); }
+    const curPad = (curId !== "off" && CP.droneById) ? CP.droneById(curId) : (CP.droneById ? CP.droneById("off") : null);
+    const tabOf = function (id) {
+      if (id === "off") return "basic";
+      if (id === "custom") return "custom";
+      if (id === "suggested") return "color";
+      return (curPad && curPad.group) || "basic";
+    };
+    const curGroup = tabOf(curId);
+    const nowSet = curPad || { name: "Off", sub: "metronome only" };
+    const head = h("div", "row");
+    head.appendChild(h("div", "sh-title", swOf(curId === "off" ? "Off" : nowSet.name)));
+    cd.appendChild(head);
+    chipRow(cd, (CP.JI_DRONE_GROUPS || [{ id: "basic", label: "Basic" }, { id: "triad", label: "Triads" }, { id: "color", label: "Raag colors" }, { id: "custom", label: "Custom" }]).map(function (g) { return [g.id, g.label]; }), curGroup, function (g) {
+      if (g === curGroup) return;
+      if (g === "custom") { applyPlayDrone(M.droneCustom && M.droneCustom.length ? "custom" : "off"); renderAllDroneCards(); return; }
+      const list = (CP.dronesInGroup && CP.dronesInGroup(g)) || [];
+      const keep = list.some(function (c) { return c.id === curId; });
+      applyPlayDrone(keep ? curId : (list[0] ? list[0].id : "SaPa"));
+      renderAllDroneCards();
+    });
+    if (curGroup === "custom") {
+      const cur = (typeof CP.sanitizeCustomDrone === "function") ? CP.sanitizeCustomDrone(CP.state.droneCustom) : (CP.state.droneCustom || []).slice();
+      const w = h("div", "wrap-chips");
+      const offB = h("button", "chip", "Off"); offB.type = "button";
+      offB.setAttribute("aria-pressed", String(curId === "off"));
+      offB.addEventListener("click", function () { applyPlayDrone("off"); renderAllDroneCards(); });
+      w.appendChild(offB);
+      (CP.SWARAS || []).forEach(function (s, pc) {
+        const on = curId === "custom" && cur.indexOf(pc) >= 0;
+        const b = h("button", "chip script-label", swOf(s.name));
+        b.type = "button";
+        b.setAttribute("aria-pressed", String(on));
+        b.addEventListener("click", function () {
+          const next = cur.slice();
+          const i = next.indexOf(pc);
+          if (i >= 0) next.splice(i, 1); else next.push(pc);
+          if (typeof CP.setCustomDrone === "function") CP.setCustomDrone(next);
+          applyPlayDrone(next.length ? "custom" : "off");
+          renderAllDroneCards();
+        });
+        w.appendChild(b);
+      });
+      cd.appendChild(w);
+    } else {
+      const list = (CP.dronesInGroup && CP.dronesInGroup(curGroup)) || [];
+      const items = curGroup === "basic" ? [["off", "Off"]].concat(list.map(function (c) { return [c.id, swOf(c.name)]; })) : list.map(function (c) { return [c.id, swOf(c.name)]; });
+      chipRow(cd, items, curId, function (v) { applyPlayDrone(v); renderAllDroneCards(); });
+    }
+    const legend = (curId === "off") ? "silent" : (CP.droneRatioLegend ? CP.droneRatioLegend(nowSet) : "");
+    cd.appendChild(h("div", "sub-l script-label", swOf(nowSet.name + "  ·  " + legend)));
+  }
+  function renderAllDroneCards() {
+    const metro = $("metro-drone-card");
+    if (metro) { metro.innerHTML = ""; renderPlayDroneCard(metro); }
+    if (typeof renderSetups === "function") { /* settings pointer refreshed by caller */ }
+  }
+
+  function dbLinLabel(db) { return (db <= -29.9 ? "−∞" : (db > 0 ? "+" : "") + db.toFixed(1)) + " dB"; }
+  function buildMix() {
+    const body = $("mix-body"); if (!body) return;
+    body.innerHTML = "";
+    const mix = CP.normalizeMix ? CP.normalizeMix(CP.state.mix) : (CP.state.mix || { ch: [], bus: [] });
+    const apply = function () {
+      CP.state.mix = mix;
+      if (CP.persist) CP.persist();
+      const eng = (window.CP && CP.getEngine && CP.getEngine()) || (window.engine);
+      if (window.CP && CP.applyMix) CP.applyMix(mix);
+      try {
+        const ev = window.CP && CP.audioEngine;
+      } catch (e) {}
+      if (typeof ChordPadsAudio !== "undefined") { /* engine lives inside main */ }
+      const e = (window.CP && CP.engine) || null;
+      if (e && e.setMix) e.setMix(mix);
+      if (window._cpSetMix) window._cpSetMix(mix);
+    };
+    // Prefer CP.engine exposed later; also hook via onAudio
+    const destsFor = function (fromBus) {
+      const dest = [0, (mix.bus[0] || {}).route || 0, (mix.bus[1] || {}).route || 0, (mix.bus[2] || {}).route || 0];
+      const BR = window.CPBusRouter;
+      if (!fromBus || !BR) return [0, 1, 2, 3];
+      return BR.allowedDests(dest, fromBus);
+    };
+    const strip = function (title, obj, fromBus, unusedNote) {
+      const c = card(body, title);
+      if (unusedNote) c.appendChild(h("div", "sub-l", unusedNote));
+      const row = h("div", "row");
+      row.appendChild(h("span", "sub-l", "Volume"));
+      const sl = document.createElement("input");
+      sl.type = "range"; sl.min = "-30"; sl.max = "6"; sl.step = "0.1"; sl.value = String(obj.vol || 0);
+      sl.setAttribute("aria-label", title + " volume");
+      const val = h("span", "sub-l", dbLinLabel(+sl.value));
+      sl.addEventListener("input", function () { obj.vol = +sl.value; val.textContent = dbLinLabel(obj.vol); apply(); });
+      row.appendChild(sl); row.appendChild(val); c.appendChild(row);
+      const allowed = destsFor(fromBus);
+      const items = [["0", "Master"], ["1", "Bus 1"], ["2", "Bus 2"], ["3", "Bus 3"]].filter(function (it) {
+        return allowed.indexOf(+it[0]) >= 0;
+      });
+      chipRow(c, items, String(obj.route || 0), function (v) {
+        const dest = [0, (mix.bus[0] || {}).route || 0, (mix.bus[1] || {}).route || 0, (mix.bus[2] || {}).route || 0];
+        const BR = window.CPBusRouter;
+        if (fromBus && BR && BR.wouldCycle(dest, fromBus, +v)) return;
+        obj.route = +v; apply(); buildMix();
+      });
+    };
+    strip("Pads", mix.ch[0], 0);
+    strip("Drone", mix.ch[1], 0);
+    strip("Metronome", mix.ch[2], 0);
+    strip("Bus 1", mix.bus[0], 1, "Unused until a channel routes here.");
+    strip("Bus 2", mix.bus[1], 2, "Unused until a channel routes here.");
+    strip("Bus 3", mix.bus[2], 3, "Unused until a channel routes here.");
+  }
 
   function renderSetups() {
     const body = $("setups-body"); if (!body) return; body.innerHTML = "";
@@ -7136,61 +7549,12 @@
       db.addEventListener("click", function () { if (db.dataset.arm) { SU.list = SU.list.filter(function (x) { return x !== s; }); SU.recent = SU.recent.filter(function (n) { return n !== s.name; }); saveSU(); renderSetups(); renderQuick(); } else { db.dataset.arm = "1"; db.textContent = "Delete?"; setTimeout(function () { db.dataset.arm = ""; db.textContent = "✕"; }, 2500); } });
       rr.appendChild(lb); rr.appendChild(ub); rr.appendChild(db); c.appendChild(rr);
     });
-    // Drone choice for the one Play button
-    const cd = card(body, "Play button drone");
-    const curId = resolvePlayDrone(M.drone);
-    if (curId !== M.drone) { M.drone = curId; persistM(); }
-    const curPad = (curId !== "off" && CP.droneById) ? CP.droneById(curId) : (CP.droneById ? CP.droneById("off") : null);
-    const tabOf = function (id) {
-      if (id === "off") return "basic";
-      if (id === "custom") return "custom";
-      if (id === "suggested") return "color";
-      return (curPad && curPad.group) || "basic";
-    };
-    const curGroup = tabOf(curId);
-    chipRow(cd, (CP.JI_DRONE_GROUPS || [{ id: "basic", label: "Basic" }, { id: "triad", label: "Triads" }, { id: "color", label: "Raag colors" }, { id: "custom", label: "Custom" }]).map(function (g) { return [g.id, g.label]; }), curGroup, function (g) {
-      if (g === curGroup) return;
-      if (g === "custom") { applyPlayDrone(M.droneCustom && M.droneCustom.length ? "custom" : "off"); return; }
-      const list = (CP.dronesInGroup && CP.dronesInGroup(g)) || [];
-      const keep = list.some(function (c) { return c.id === curId; });
-      applyPlayDrone(keep ? curId : (list[0] ? list[0].id : "SaPa"));
-    });
-    if (curGroup === "custom") {
-      const cur = (typeof CP.sanitizeCustomDrone === "function") ? CP.sanitizeCustomDrone(CP.state.droneCustom) : (CP.state.droneCustom || []).slice();
-      const w = h("div", "wrap-chips");
-      const offB = h("button", "chip", "Off"); offB.type = "button";
-      offB.setAttribute("aria-pressed", String(curId === "off"));
-      offB.dataset.value = "off";
-      offB.addEventListener("click", function () { applyPlayDrone("off"); });
-      w.appendChild(offB);
-      (CP.SWARAS || []).forEach(function (s, pc) {
-        const on = curId === "custom" && cur.indexOf(pc) >= 0;
-        const b = h("button", "chip script-label", swOf(s.name));
-        b.type = "button";
-        b.setAttribute("aria-pressed", String(on));
-        b.addEventListener("click", function () {
-          const next = cur.slice();
-          const i = next.indexOf(pc);
-          if (i >= 0) next.splice(i, 1); else next.push(pc);
-          if (typeof CP.setCustomDrone === "function") CP.setCustomDrone(next);
-          applyPlayDrone(next.length ? "custom" : "off");
-        });
-        w.appendChild(b);
-      });
-      cd.appendChild(w);
-      cd.appendChild(h("div", "sub-l", "Tap any of the 12 just-intonation swar to add them (locked to Sa). Mandra Sa (an octave below) is included automatically."));
-    } else {
-      const list = (CP.dronesInGroup && CP.dronesInGroup(curGroup)) || [];
-      const items = curGroup === "basic" ? [["off", "Off"]].concat(list.map(function (c) { return [c.id, swOf(c.name)]; })) : list.map(function (c) { return [c.id, swOf(c.name)]; });
-      chipRow(cd, items, curId, function (v) { applyPlayDrone(v); });
-      if (curGroup === "color" && !(CP.suggestedDrone && CP.suggestedDrone())) {
-        cd.appendChild(h("div", "sub-l", "Pick a raag (Layout → Raag / scale) to get a Sa + vadi + samvadi suggestion here."));
-      }
-    }
-    const nowSet = curPad || { name: "Off", sub: "metronome only" };
-    const legend = (curId === "off") ? "silent" : (CP.droneRatioLegend ? CP.droneRatioLegend(nowSet) : "");
-    cd.appendChild(h("div", "sub-l script-label", swOf("Now: " + nowSet.name + "  ·  " + legend + (nowSet.sub && curId !== "off" ? "  (" + nowSet.sub + ")" : ""))));
-    cd.appendChild(h("div", "sub-l", "Sounds while Play is on. If pads are latched or held red, Play uses those instead."));
+    const cdPtr = card(body, "Play button drone");
+    cdPtr.appendChild(h("div", "sub-l", "The compact picker lives on the Metronome page."));
+    const openMetro = h("button", "chip", "Open Metronome"); openMetro.type = "button";
+    openMetro.addEventListener("click", function () { const b = document.querySelector('#app-nav [data-nav="metro"]'); if (b) b.click(); });
+    cdPtr.appendChild(openMetro);
+    // keep a hidden marker so older pointers can still find the name
     // Segment timers
     const ct = card(body, "Practice timer");
     if (seg.idx >= 0) {
