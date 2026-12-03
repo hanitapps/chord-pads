@@ -250,6 +250,16 @@
     transition: opacity .22s ease, top .04s linear;
   }
   .pad.show-bend .bend-bar { opacity: 0.9; }
+  .pad .bend-edge {
+    position: absolute; left: 12%; right: 12%; height: 1px; pointer-events: none; z-index: 3;
+    background: transparent; opacity: 0; transition: opacity .22s ease;
+    transform: translateY(-50%);
+  }
+  .pad .bend-edge::before, .pad .bend-edge::after {
+    content: ""; position: absolute; top: 0; width: 8px; height: 1px; background: var(--accent);
+  }
+  .pad .bend-edge::before { left: 0; }
+  .pad .bend-edge::after { right: 0; }
   .pad .face, .pad .glow { position: absolute; inset: 0; border-radius: inherit; z-index: -2; pointer-events: none; }
   .pad .face {
     background:
@@ -1118,16 +1128,16 @@
 /* Shared Bend mapping (native BendMap.kt).
    Centre = 0. [u] is signed offset in pad half-heights (raw).
    ATTACK_ZERO = HARD = 0.20: exact 0 on attack and slow rest (easy unbent taps).
-   EDGE = 0.85: full bend (±1), clamped beyond (outer 15% starts fully bent).
+   EDGE = 0.75: full bend (±1), clamped beyond (outer 25% of half-height starts fully bent).
    SOFT = 0.30: soft attraction cubic ends; then the power curve.
-   EXP = 1.8. shaped(u) = sign(u) · ((|u|−ATTACK_ZERO)/(EDGE−ATTACK_ZERO))^EXP
+   EXP = 1.6. shaped(u) = sign(u) · ((|u|−ATTACK_ZERO)/(EDGE−ATTACK_ZERO))^EXP
      for ATTACK_ZERO < |u| < EDGE; 0 inside the zero zone; ±1 at/beyond EDGE.
    Cubic is C1 at SOFT with shaped: f(HARD)=0, f'(HARD)=0,
    f(SOFT)=shaped(SOFT), f'(SOFT)=shaped'(SOFT).
    Attack outside ATTACK_ZERO and flicks ≥ FLICK use shaped (continuous at the
    zero-zone boundary; no jump when the magnet releases). */
 (function (root) {
-  var ATTACK_ZERO = 0.20, HARD = 0.20, SOFT = 0.30, EDGE = 0.85, FLICK = 1.5, EXP = 1.8;
+  var ATTACK_ZERO = 0.20, HARD = 0.20, SOFT = 0.30, EDGE = 0.75, FLICK = 1.5, EXP = 1.6;
   var BAND = SOFT - HARD, SPAN = EDGE - ATTACK_ZERO;
   function tOf(au) {
     var t = (au - ATTACK_ZERO) / SPAN;
@@ -1167,10 +1177,15 @@
   function ratio(amt, range) {
     return Math.pow(2, (amt * (range || 2)) / 12);
   }
+  function indicatorFrac(amt) {
+    var a = amt || 0;
+    if (a > 1) a = 1; else if (a < -1) a = -1;
+    return a * EDGE;
+  }
   var api = {
     ATTACK_ZERO: ATTACK_ZERO, HARD: HARD, SOFT: SOFT, EDGE: EDGE, FLICK: FLICK, EXP: EXP,
     BAND: BAND, SPAN: SPAN, JOIN: JOIN, JOIN_SLOPE: JOIN_SLOPE, CUBIC_A: CUBIC_A, CUBIC_B: CUBIC_B,
-    raw: raw, shaped: shaped, magnet: magnet, amount: amount, ratio: ratio
+    raw: raw, shaped: shaped, magnet: magnet, amount: amount, ratio: ratio, indicatorFrac: indicatorFrac
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.CPBend = api;
@@ -2247,7 +2262,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.4.9";
+  const WEB_VERSION = "1.4.10";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -3697,7 +3712,12 @@
 
   function ensureBendMarks(el) {
     if (!el || el.querySelector(".bend-bar")) return;
-    el.insertAdjacentHTML("beforeend", '<span class="bend-zero" aria-hidden="true"></span><span class="bend-bar" aria-hidden="true"></span>');
+    el.insertAdjacentHTML("beforeend", '<span class="bend-zero" aria-hidden="true"></span><span class="bend-edge bend-edge-top" aria-hidden="true"></span><span class="bend-edge bend-edge-bot" aria-hidden="true"></span><span class="bend-bar" aria-hidden="true"></span>');
+    const edge = (window.CPBend && window.CPBend.EDGE) || 0.75;
+    const top = el.querySelector(".bend-edge-top");
+    const bot = el.querySelector(".bend-edge-bot");
+    if (top) top.style.top = (50 - edge * 50) + "%";
+    if (bot) bot.style.top = (50 + edge * 50) + "%";
   }
   function setBendMark(el, amt, on) {
     if (!el) return;
@@ -3706,25 +3726,30 @@
     el.classList.toggle("show-bend", !!on);
     const bar = el.querySelector(".bend-bar");
     if (bar) {
-      bar.style.top = (50 - (amt || 0) * 50) + "%";
+      const frac = (window.CPBend && window.CPBend.indicatorFrac) ? window.CPBend.indicatorFrac(amt || 0) : (amt || 0) * 0.75;
+      bar.style.top = (50 - frac * 50) + "%";
       bar.style.opacity = on ? "0.9" : "0";
     }
     const z = el.querySelector(".bend-zero");
     if (z) z.style.opacity = on ? "0.28" : "0";
+    el.querySelectorAll(".bend-edge").forEach(function (e) { e.style.opacity = on ? "0.28" : "0"; });
   }
   function clearBendMark(el, fade) {
     if (!el) return;
     if (el._bendFade) { clearTimeout(el._bendFade); el._bendFade = 0; }
     const bar = el.querySelector(".bend-bar");
     const z = el.querySelector(".bend-zero");
+    const edges = el.querySelectorAll(".bend-edge");
     if (fade) {
       if (bar) bar.style.opacity = "0";
       if (z) z.style.opacity = "0";
+      edges.forEach(function (e) { e.style.opacity = "0"; });
       el._bendFade = setTimeout(function () { el._bendFade = 0; el.classList.remove("show-bend"); }, 230);
     } else {
       el.classList.remove("show-bend");
       if (bar) bar.style.opacity = "0";
       if (z) z.style.opacity = "0";
+      edges.forEach(function (e) { e.style.opacity = "0"; });
     }
   }
 
