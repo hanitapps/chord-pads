@@ -1,9 +1,9 @@
 {
-  "versionCode": 112,
-  "versionName": "2.0.12",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.12.apk",
-  "sha256": "47f74436bbeddeb6686f6558964ca78d73e2de56be26bb3e5b2a74e2dd271603",
-  "sizeBytes": 13416296,
+  "versionCode": 113,
+  "versionName": "2.0.13",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.0.13.apk",
+  "sha256": "95ee793a4cad4109bbe8601ed898e2ad862ca1bd1c7e0d199251e25d2f145217",
+  "sizeBytes": 13416289,
   "minSdk": 26,
-  "notes": "Easier unbent taps; full bend before the pad edge"
+  "notes": "Full bend at 75% of the pad; indicator matches"
 }
