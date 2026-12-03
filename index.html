@@ -205,8 +205,14 @@
 
   #pads-wrap { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; min-width: 0; position: relative; }
   #pads { flex: 1 1 auto; display: grid; gap: 9px; min-height: 0; padding: 2px 1px; }
-  #snake-guides { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
-  #snake-guides path { fill: none; stroke: color-mix(in srgb, var(--line) 72%, var(--accent)); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; opacity: .72; }
+  #ascent-path { position: absolute; pointer-events: none; z-index: 1; overflow: visible; }
+  #ascent-path path.ascent-base { fill: none; stroke: color-mix(in srgb, var(--accent) 40%, var(--line)); stroke-width: 1.35; stroke-linejoin: round; stroke-linecap: round; opacity: .42; }
+  #ascent-path path.ascent-glint { fill: none; stroke: color-mix(in srgb, var(--accent) 70%, var(--line)); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; opacity: .7; pointer-events: none; }
+  #ascent-path .ascent-chevron { fill: color-mix(in srgb, var(--accent) 55%, var(--line)); opacity: .7; pointer-events: none; }
+  @keyframes ascent-glint { to { stroke-dashoffset: var(--ascent-len); } }
+  #ascent-path path.ascent-glint.anim { animation: ascent-glint 2.5s linear infinite; }
+  @media (prefers-reduced-motion: reduce) { #ascent-path path.ascent-glint.anim { animation: none; } }
+  .pad .name, .pad .sub { position: relative; z-index: 2; }
   #bend-guides { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
   .bend-guide { position: absolute; left: 0; right: 0; top: 0; height: 2px; margin-top: -1px; background: var(--accent, #36C9A8); opacity: 0; pointer-events: none; transition: opacity .22s linear; }
 
@@ -1044,7 +1050,7 @@
     <div id="drone-bar" hidden aria-label="Drone sets"></div>
     <div id="pads-wrap">
       <div id="pads" role="group" aria-label="Chord pads"></div>
-      <svg id="snake-guides" aria-hidden="true"></svg>
+      <svg id="ascent-path" aria-hidden="true"></svg>
       <div id="bend-guides" aria-hidden="true"><div class="bend-guide"></div><div class="bend-guide"></div><div class="bend-guide"></div><div class="bend-guide"></div></div>
     </div>
   </div>
@@ -3033,7 +3039,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.2";
+  const WEB_VERSION = "1.5.3";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -4781,72 +4787,129 @@
     refreshArrange();
     refreshDroneBar();
     applyScriptClass();
-    updateSnakeGuides();
+    updateAscentPath();
+    requestAnimationFrame(function () { updateAscentPath(); });
     box.classList.remove("enter");
     void box.offsetWidth;
     box.classList.add("enter");
   }
 
 
-  function updateSnakeGuides() {
-    const svg = document.getElementById("snake-guides");
+  if (!window.__cpAscentResize) {
+    window.__cpAscentResize = true;
+    window.addEventListener("resize", function () { if (typeof updateAscentPath === "function") updateAscentPath(); });
+  }
+  function updateAscentPath() {
+    const svg = document.getElementById("ascent-path") || document.getElementById("snake-guides");
     if (!svg) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     const box = document.getElementById("pads");
-    if (!box || currentArrange() !== "snake" || !showsArrange()) return;
-    const wrap = box.parentElement;
-    const wr = (wrap || box).getBoundingClientRect();
+    const wrap = document.getElementById("pads-wrap") || (box && box.parentElement);
+    if (!box || !wrap || !showsArrange()) return;
     const pads = [...box.querySelectorAll(".pad")];
     if (pads.length < 2) return;
-    const rows = {};
-    pads.forEach(function (el) {
+    const wr = wrap.getBoundingClientRect();
+    const br = box.getBoundingClientRect();
+    const left = br.left - wr.left, top = br.top - wr.top;
+    svg.style.left = left + "px";
+    svg.style.top = top + "px";
+    svg.style.width = br.width + "px";
+    svg.style.height = br.height + "px";
+    svg.setAttribute("viewBox", "0 0 " + br.width + " " + br.height);
+    svg.setAttribute("width", String(br.width));
+    svg.setAttribute("height", String(br.height));
+    const nodes = pads.map(function (el) {
       const r = el.getBoundingClientRect();
-      const row = parseInt(el.style.gridRow, 10) - 1;
-      if (isNaN(row)) return;
-      if (!rows[row]) rows[row] = { l: r.left, t: r.top, r: r.right, b: r.bottom };
-      else {
-        const b = rows[row];
-        if (r.left < b.l) b.l = r.left; if (r.top < b.t) b.t = r.top;
-        if (r.right > b.r) b.r = r.right; if (r.bottom > b.b) b.b = r.bottom;
-      }
-    });
-    const keys = Object.keys(rows).map(Number).sort(function (a, b) { return a - b; });
-    if (keys.length < 2) return;
-    const outset = 3, n = keys.length;
-    const boxes = keys.map(function (k) {
-      const b = rows[k];
-      return { l: b.l - wr.left - outset, t: b.t - wr.top - outset, r: b.r - wr.left + outset, b: b.b - wr.top + outset };
-    });
-    svg.setAttribute("viewBox", "0 0 " + wr.width + " " + wr.height);
-    svg.setAttribute("width", "100%");
-    svg.setAttribute("height", "100%");
+      const pad = el._pad || {};
+      const row = (el.style.gridRow ? parseInt(el.style.gridRow, 10) - 1 : pad.row);
+      const col = (el.style.gridColumn ? parseInt(el.style.gridColumn, 10) - 1 : pad.col);
+      const hz = (pad.notes && pad.notes[0] && pad.notes[0].hz != null) ? pad.notes[0].hz
+        : (pad.ratio != null ? etHz(state.root, state.octave) * pad.ratio
+        : (pad.abs != null && typeof scaleHz === "function" ? scaleHz(pad.abs) : (pad.abs || 0)));
+      return { x: r.left + r.width / 2 - br.left, y: r.top + r.height / 2 - br.top, row: row, col: col, hz: hz };
+    }).filter(function (n) { return !isNaN(n.row); });
+    nodes.sort(function (a, b) { return (b.row - a.row) || (a.hz - b.hz); });
+    if (nodes.length < 2) return;
     const ns = "http://www.w3.org/2000/svg";
-    let d = "";
-    boxes.forEach(function (b) {
-      const rx = Math.min(8, (b.r - b.l) / 2, (b.b - b.t) / 2);
-      d += "M " + (b.l + rx) + " " + b.t + " H " + (b.r - rx) + " A " + rx + " " + rx + " 0 0 1 " + b.r + " " + (b.t + rx) +
-        " V " + (b.b - rx) + " A " + rx + " " + rx + " 0 0 1 " + (b.r - rx) + " " + b.b +
-        " H " + (b.l + rx) + " A " + rx + " " + rx + " 0 0 1 " + b.l + " " + (b.b - rx) +
-        " V " + (b.t + rx) + " A " + rx + " " + rx + " 0 0 1 " + (b.l + rx) + " " + b.t + " ";
-    });
-    const mir = currentMirror();
-    for (let fromBottom = 0; fromBottom < n - 1; fromBottom++) {
-      const lowerRow = n - 1 - fromBottom;
-      const lower = boxes[lowerRow], upper = boxes[lowerRow - 1];
-      if (!lower || !upper) continue;
-      const turnRight = snakeRowLtr(keys[lowerRow], n) !== mir; // xor
-      // keys[lowerRow] is visual row index; n is row count if keys are 0..n-1 contiguous
-      const ltr = snakeRowLtr(keys[lowerRow], keys[keys.length - 1] + 1) !== mir;
-      const x0 = ltr ? lower.r : lower.l, x1 = ltr ? upper.r : upper.l;
-      const y0 = lower.t, y1 = upper.b, midY = (y0 + y1) / 2;
-      const sign = ltr ? 1 : -1, bulge = 6, bx = (x0 + x1) / 2 + sign * bulge;
-      d += "M " + x0 + " " + y0 + " C " + bx + " " + y0 + ", " + bx + " " + midY + ", " + (x0 + x1) / 2 + " " + midY +
-        " C " + bx + " " + midY + ", " + bx + " " + y1 + ", " + x1 + " " + y1 + " ";
+    const snake = currentArrange() === "snake";
+    const runs = [];
+    if (snake) runs.push(nodes);
+    else {
+      let start = 0;
+      for (let i = 1; i <= nodes.length; i++) {
+        if (i === nodes.length || nodes[i].row !== nodes[start].row) { runs.push(nodes.slice(start, i)); start = i; }
+      }
     }
-    const path = document.createElementNS(ns, "path");
-    path.setAttribute("d", d);
-    svg.appendChild(path);
+    function roundedD(pts) {
+      if (!pts.length) return "";
+      let d = "M " + pts[0].x + " " + pts[0].y;
+      if (pts.length === 1) return d;
+      if (pts.length === 2) return d + " L " + pts[1].x + " " + pts[1].y;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        d += (i === 0) ? (" L " + mx + " " + my) : (" Q " + a.x + " " + a.y + " " + mx + " " + my);
+      }
+      const last = pts[pts.length - 1];
+      return d + " L " + last.x + " " + last.y;
+    }
+    function addPath(d, cls) {
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("class", cls);
+      path.setAttribute("pointer-events", "none");
+      svg.appendChild(path);
+      return path;
+    }
+    function addChevron(from, to, past) {
+      const dx = to.x - from.x, dy = to.y - from.y;
+      const len = Math.hypot(dx, dy); if (len < 0.5) return;
+      const ux = dx / len, uy = dy / len;
+      const size = 7;
+      const tipX = past ? to.x + ux * size * 0.7 : (from.x + to.x) / 2;
+      const tipY = past ? to.y + uy * size * 0.7 : (from.y + to.y) / 2;
+      const ang = Math.atan2(uy, ux), back = size, half = size * 0.55;
+      const x1 = tipX - back * Math.cos(ang) + half * Math.sin(ang);
+      const y1 = tipY - back * Math.sin(ang) - half * Math.cos(ang);
+      const x2 = tipX - back * Math.cos(ang) - half * Math.sin(ang);
+      const y2 = tipY - back * Math.sin(ang) + half * Math.cos(ang);
+      const pol = document.createElementNS(ns, "polygon");
+      pol.setAttribute("points", tipX + "," + tipY + " " + x1 + "," + y1 + " " + x2 + "," + y2);
+      pol.setAttribute("class", "ascent-chevron");
+      pol.setAttribute("pointer-events", "none");
+      svg.appendChild(pol);
+    }
+    const reduce = (window.__cpAscentPhase != null) || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const phase = (typeof window.__cpAscentPhase === "number") ? window.__cpAscentPhase : 0.42;
+    runs.forEach(function (run) {
+      if (run.length < 2) return;
+      const d = roundedD(run);
+      addPath(d, "ascent-base");
+      const gl = addPath(d, "ascent-glint" + (reduce ? "" : " anim"));
+      try {
+        const len = gl.getTotalLength();
+        if (len > 4) {
+          const g = Math.max(10, Math.min(36, len * 0.16));
+          const gap = Math.max(1, len - g);
+          gl.setAttribute("stroke-dasharray", g + " " + gap);
+          const off = -phase * (g + gap);
+          gl.setAttribute("stroke-dashoffset", String(off));
+          gl.style.setProperty("--ascent-len", String(-(g + gap)));
+        }
+      } catch (e) {}
+    });
+    if (snake) {
+      for (let i = 1; i < nodes.length; i++) {
+        if (nodes[i].row !== nodes[i - 1].row) addChevron(nodes[i - 1], nodes[i], false);
+      }
+      addChevron(nodes[nodes.length - 2], nodes[nodes.length - 1], true);
+    } else {
+      runs.forEach(function (run) {
+        if (run.length >= 2) addChevron(run[run.length - 2], run[run.length - 1], true);
+      });
+    }
   }
+
   function droneBarVisible() { return state.tuning === "ji" && state.layout === "chords"; }
   function refreshDroneBar() {
     const bar = document.getElementById("drone-bar");
