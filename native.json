@@ -1,9 +1,9 @@
 {
-  "versionCode": 120,
-  "versionName": "2.1.5",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.5.apk",
-  "sha256": "8b9cd0801fcf4e7d52be651b37f17d8daebbca002b2308155f1cf677555c3ea5",
-  "sizeBytes": 13664549,
+  "versionCode": 121,
+  "versionName": "2.1.6",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.6.apk",
+  "sha256": "be891e194ec6f28ea00fd74b8360433dba4bea277fc252f0f625d8011b1b5008",
+  "sizeBytes": 13713708,
   "minSdk": 26,
-  "notes": "Staged: Sa dropdown uses the app dark surface (was unusable white-on-white on Pixel 8). Sa \u2212/+ steppers wrap pitch class only (B\u2194C, octave unchanged). Bottom-nav oscilloscope icon is a bare sine wave, no frame."
+  "notes": "Staged, not published: Tuning and layout are separate (pill switch + fork, five layouts in two rows under both tunings). Devanagari swar labels are 15% larger. Build your own custom raag / scale wizard."
 }
