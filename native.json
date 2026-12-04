@@ -1,9 +1,9 @@
 {
-  "versionCode": 119,
-  "versionName": "2.1.4",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.4.apk",
-  "sha256": "70351e799fadbc45d2872b258f031c353a06cbf09ccf9e419a6ac83db2492ec9",
-  "sizeBytes": 13664538,
+  "versionCode": 120,
+  "versionName": "2.1.5",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.5.apk",
+  "sha256": "8b9cd0801fcf4e7d52be651b37f17d8daebbca002b2308155f1cf677555c3ea5",
+  "sizeBytes": 13664549,
   "minSdk": 26,
-  "notes": "Staged Pa emphasis: every real Pa (perfect fifth above the part's Sa, every octave) gets a thin inset ring in a warm secondary hue, no fill tint, subordinate to SaEmph. Omitted on Pa-varjit raags."
+  "notes": "Staged: Sa dropdown uses the app dark surface (was unusable white-on-white on Pixel 8). Sa \u2212/+ steppers wrap pitch class only (B\u2194C, octave unchanged). Bottom-nav oscilloscope icon is a bare sine wave, no frame."
 }
