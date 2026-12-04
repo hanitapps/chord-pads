@@ -1,9 +1,9 @@
 {
-  "versionCode": 124,
-  "versionName": "2.1.9",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.9.apk",
-  "sha256": "8f0e7e7e7ef714aea0a13eba07797803733c38c3fab4576f726c8468b15115a7",
-  "sizeBytes": 14120779,
+  "versionCode": 125,
+  "versionName": "2.1.10",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.10.apk",
+  "sha256": "e930e0ee1787d7a8d849d1a2878cf503d3cf5aa40661f6ef6c07e8c1e4c21590",
+  "sizeBytes": 13914881,
   "minSdk": 26,
-  "notes": "Staged, not published: Bol highlights follow laykari and a laya change waits for the next sam. Part B can lock its Sa/Key to Part A (playLayer 0/1). 2.1.8 presentation-clock sync is unchanged."
+  "notes": "Staged, not published: 2.1.10 restage (vc 125). Komal shade, note-set lock, layout order, bend-range slider, sounding-dot cut, collapsible Synth (Patch collapsed by default), filter dropdown, drone Off above categories, taal info modal, BPM/layakari chip, shortened System copy with Updates first, overflow-only scrollbar, Settings tab swipe, 16 ms latency-compensated haptics, Script moved to Display, global 12-TET/Just and Abs/Rel, larger shrink-to-fit pad labels, now-playing tuner (cents vs active tuning). Tivra Ma stays shuddh with existing tick/sharp."
 }
