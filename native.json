@@ -1,9 +1,9 @@
 {
-  "versionCode": 118,
-  "versionName": "2.1.3",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.3.apk",
-  "sha256": "bff65dfb3b942236d627b825dd64ae0fe4788d267f0a0883d9157db0e445d512",
-  "sizeBytes": 13664552,
+  "versionCode": 119,
+  "versionName": "2.1.4",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.4.apk",
+  "sha256": "70351e799fadbc45d2872b258f031c353a06cbf09ccf9e419a6ac83db2492ec9",
+  "sizeBytes": 13664538,
   "minSdk": 26,
-  "notes": "Staged ascent-path overlay (replaces snake-guide borders): faint line through pad centres with turn/end chevrons, subtle forward glint, respects mirror and reduce-motion"
+  "notes": "Staged Pa emphasis: every real Pa (perfect fifth above the part's Sa, every octave) gets a thin inset ring in a warm secondary hue, no fill tint, subordinate to SaEmph. Omitted on Pa-varjit raags."
 }

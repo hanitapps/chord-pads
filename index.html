@@ -614,6 +614,7 @@
     --line: rgba(255,255,255,.075); --line2: rgba(255,255,255,.14); --hi: rgba(255,255,255,.045);
     --text: #e8eaee; --text2: #aeb4bf; --muted: #7e8591;
     --accent: #36c9ab; --accent-ink: #04211b; --accent-soft: rgba(54,201,171,.16);
+    --pa: #c9ae7a;
     --perma: #e5484d; --perma-ink: #fff; --hybrid: #4a86ee; --warn: #e0a64a;
     --shadow: 0 1px 2px rgba(0,0,0,.45);
     /* legacy variable names remapped so older rules resolve to the flat palette */
@@ -629,6 +630,7 @@
     --line: rgba(20,26,38,.11); --line2: rgba(20,26,38,.2); --hi: rgba(255,255,255,.9);
     --text: #14181f; --text2: #434a58; --muted: #667082;
     --accent: #12a98b; --accent-ink: #ffffff; --accent-soft: rgba(18,169,139,.14);
+    --pa: #a57f3d;
     --perma: #d6333a; --hybrid: #2f6fdc; --warn: #b8741a;
     --shadow: 0 1px 2px rgba(20,26,38,.12);
     --led-off: rgba(20,26,38,.22); --lit-text: #ffffff; --knob-top: #14181f; --knob-bot: #14181f; --knob-rim: var(--line2);
@@ -718,6 +720,23 @@
   .pad .sub { font-weight: 600; letter-spacing: .08em; opacity: .62; font-size: .64rem; }
   .pad.tonic .face { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 70%, transparent), inset 0 1px 0 var(--hi); }
   :root[data-theme="light"] .pad.tonic .face { box-shadow: inset 0 0 0 1.5px var(--accent); }
+  /* Pa: thin inset ring in a secondary hue, no fill tint. Subordinate to SaEmph. */
+  .pad.pa-emph { position: relative; }
+  .pad.pa-emph::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 9px;
+    border: 1.5px solid color-mix(in srgb, var(--pa) 88%, transparent);
+    pointer-events: none;
+    z-index: 1;
+    box-sizing: border-box;
+  }
+  #pads.swara-grid .pad.pa-emph::after { border-radius: 6px; }
+  .pad.held.pa-emph::after, .pad.latched.pa-emph::after, .pad.pinned.pa-emph::after {
+    border-color: color-mix(in srgb, #f0e0b8 80%, transparent);
+  }
+  .pad.pa-emph .name { font-weight: 500; }
   .pad.band-1 .face { background: linear-gradient(color-mix(in srgb, #4d7cff 9%, transparent), color-mix(in srgb, #4d7cff 9%, transparent)), var(--s2); }
   .pad.band1 .face { background: linear-gradient(color-mix(in srgb, #ffae33 8%, transparent), color-mix(in srgb, #ffae33 8%, transparent)), var(--s2); }
   .pad.band2 .face { background: linear-gradient(color-mix(in srgb, #ff5c9a 9%, transparent), color-mix(in srgb, #ff5c9a 9%, transparent)), var(--s2); }
@@ -3039,7 +3058,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.3";
+  const WEB_VERSION = "1.5.4";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -4101,6 +4120,22 @@
     const leftover = el.querySelectorAll(":scope > .sa-sheen");
     leftover.forEach(function (n) { n.remove(); });
   }
+  function soundingPc(pad) {
+    if (!pad || pad.kind === "chord") return null;
+    const a = (pad.soundingAbs != null) ? pad.soundingAbs : (pad.abs != null ? pad.abs : null);
+    if (a != null) return ((a % 12) + 12) % 12;
+    if (pad.pc != null) return ((pad.pc % 12) + 12) % 12;
+    if (pad.kind === "swara") {
+      if (pad.id && /-Pa$/.test(pad.id)) return 7;
+      if (pad.title === "Pa" || pad.name === "Pa" || pad.sargam === "Pa") return 7;
+    }
+    return null;
+  }
+  function isPaPad(pad) { return soundingPc(pad) === 7; }
+  function decoratePaEmph(el) {
+    if (!el) return;
+    el.classList.add("pa-emph");
+  }
   function refreshSlideCard() {
     const sc = document.getElementById("slide-card");
     if (sc) sc.hidden = state.layout === "chords";
@@ -4165,6 +4200,7 @@
     if (oct < 0) octDots = -1; else if (oct === 1) octDots = 1; else if (oct >= 2) octDots = 2;
     return { id: "sw-" + oct + "-" + sw.id, kind: "swara", title: sw.name, name: sw.name, sargam: sw.name,
       octDots: octDots, col: col + 1, tonic: sw.id === "Sa", edge: !!edge, center: !!center,
+      abs: idx + 12 * oct, pc: idx,
       ratio: (sw.num / sw.den) * Math.pow(2, oct), sub: "" };
   }
   /** Cells of the current chromatic layout: [{pad,row,col}] with row 0 at the top (highest). */
@@ -4250,6 +4286,8 @@
         octDots: octDots,
         col: idx + 1,
         tonic: sw.id === "Sa",
+        abs: idx + 12 * oct,
+        pc: idx,
         ratio: ratio,
         sub: "",
       });
@@ -4530,12 +4568,13 @@
   function swaraButton(pad) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "pad band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.edge ? " edge" : "") + (pad.center ? " center-sa" : "");
+    btn.className = "pad band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.edge ? " edge" : "") + (pad.center ? " center-sa" : "") + (isPaPad(pad) ? " pa-emph" : "");
     btn.dataset.id = pad.id;
-    btn.setAttribute("aria-label", pad.title);
+    btn.setAttribute("aria-label", pad.title + (isPaPad(pad) ? ", Pa" : ""));
     btn.innerHTML = '<span class="face"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div>';
     renderSargam(btn.querySelector(".name"), pad);
     if (pad.center) decorateSaEmph(btn);
+    if (isPaPad(pad)) decoratePaEmph(btn);
     bindPad(btn, pad);
     return btn;
   }
@@ -4707,11 +4746,11 @@
         const btn = document.createElement("button");
         btn.type = "button";
         const hl = d.split === "highlight" && pad.only;
-        btn.className = "pad scale band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.vadi ? " vadi" : "") + (pad.samvadi ? " samvadi" : "") + (hl ? " only-" + pad.only : "") + (pad.cap ? " cap" : "") + (pad.overlap ? " overlap overlap-" + pad.overlap : "") + (pad.center ? " center-sa" : "");
+        btn.className = "pad scale band" + pad.octDots + (pad.tonic ? " tonic" : "") + (pad.vadi ? " vadi" : "") + (pad.samvadi ? " samvadi" : "") + (hl ? " only-" + pad.only : "") + (pad.cap ? " cap" : "") + (pad.overlap ? " overlap overlap-" + pad.overlap : "") + (pad.center ? " center-sa" : "") + (isPaPad(pad) ? " pa-emph" : "");
         btn.dataset.id = pad.id;
         btn.dataset.origAbs = String(pad.origAbs != null ? pad.origAbs : pad.abs);
         if (pad.overlap) btn.dataset.edge = "1";
-        btn.setAttribute("aria-label", pad.title + (pad.vadi ? ", vadi" : "") + (pad.samvadi ? ", samvadi" : "") + (pad.tonic ? ", Sa" : "") + (pad.overlap ? ", overlap" : ""));
+        btn.setAttribute("aria-label", pad.title + (pad.vadi ? ", vadi" : "") + (pad.samvadi ? ", samvadi" : "") + (pad.tonic ? ", Sa" : "") + (isPaPad(pad) ? ", Pa" : "") + (pad.overlap ? ", overlap" : ""));
         btn.style.gridColumn = pad.grid.span ? "1 / -1" : String(pad.grid.col);
         btn.style.gridRow = String(pad.grid.row);
         btn.innerHTML = '<span class="face"></span><span class="ov-tint"></span><span class="glow"></span><span class="heat"></span><span class="pin-ring"></span><span class="pin-led"></span><div class="name"></div><div class="sub"></div>';
@@ -4719,6 +4758,7 @@
         else btn.querySelector(".name").textContent = swaraLabel(pad.name);
         btn.querySelector(".sub").textContent = swaraLabel(pad.sub);
         if (pad.center) decorateSaEmph(btn);
+        if (isPaPad(pad)) decoratePaEmph(btn);
         bindPad(btn, pad);
         box.appendChild(btn);
       });
@@ -6349,7 +6389,7 @@
 
   window.CP = window.CP || {};
   Object.assign(window.CP, {
-    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
+    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, decoratePaEmph: decoratePaEmph, isPaPad: isPaPad, soundingPc: soundingPc, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
     setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
