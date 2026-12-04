@@ -1,9 +1,9 @@
 {
-  "versionCode": 123,
-  "versionName": "2.1.8",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.8.apk",
-  "sha256": "bbf9af97896ad5496091fa48ab85b39b037040bea7d45a11d432a7f1c177a71a",
-  "sizeBytes": 13713716,
+  "versionCode": 124,
+  "versionName": "2.1.9",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.9.apk",
+  "sha256": "8f0e7e7e7ef714aea0a13eba07797803733c38c3fab4576f726c8468b15115a7",
+  "sizeBytes": 14120779,
   "minSdk": 26,
-  "notes": "Staged, not published: Bol highlights stay in time with the clicks after the audio stream restarts (background/resume, Exclusive toggle). Presentation clock is remapped onto the engine frame clock; a 200 ms sanity guard falls back to the engine estimate."
+  "notes": "Staged, not published: Bol highlights follow laykari and a laya change waits for the next sam. Part B can lock its Sa/Key to Part A (playLayer 0/1). 2.1.8 presentation-clock sync is unchanged."
 }

@@ -125,6 +125,10 @@
   }
   button.chip:active::before { filter: brightness(.92); box-shadow: inset 0 2px 4px rgba(0,0,0,.4), 0 0 0 1px var(--chip-line); }
   button.chip[aria-pressed="true"] { color: var(--lit-text); }
+  button.chip.pending::before { box-shadow: inset 0 1px 0 var(--chip-edge), 0 0 0 1.5px var(--warn), 0 1px 3px rgba(0,0,0,.35); }
+  button.chip.pending[aria-pressed="true"]::before { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 0 10px -1px var(--led-glow), 0 0 0 1.5px var(--warn); }
+  button.chip.pending::after { content: ""; position: absolute; top: 4px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); z-index: 2; pointer-events: none; }
+  .laykari-pending-hint { font-size: .68rem; font-weight: 700; color: var(--warn); margin-top: 4px; }
   button.chip[aria-pressed="true"]::before {
     background: linear-gradient(180deg, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 52%), linear-gradient(180deg, var(--lit-top), var(--lit-bot));
     box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 2px rgba(0,60,45,.35), 0 0 10px -1px var(--led-glow), 0 0 0 1px rgba(0,70,55,.55);
@@ -493,6 +497,7 @@
   .tile.now .glow { opacity: .85; filter: blur(0); transition: opacity .02s linear, filter .03s linear; }
   .tile.now.sam .glow { opacity: 1; box-shadow: 0 0 22px 3px var(--led-glow); }
   .tile.now { color: var(--lit-text); }
+  .tile.flash .glow { opacity: 1; }
   .tile.muted-cycle.now .glow { opacity: .35; }
   .tile .bol { font-size: .74rem; font-weight: 750; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile .mk { position: absolute; top: 2px; left: 5px; font-size: .58rem; font-weight: 800; color: var(--led); }
@@ -3132,6 +3137,7 @@
       // Event-level lookahead: only events inside the 120 ms window are ever
       // handed to Web Audio, so stop, tempo and pattern edits act within ~120 ms.
       let timer = null, countInLeft = 0, cycleIndex = 0;
+      let pendingPat = null, pendingOn = false, pendingApplyTime = -1, liveLaykari = 1;
       let cycStart = 0;   // ctx time of the current cycle's beat 0
       let cycSpb = 0.75;  // seconds per beat used for the current anchor
       let anchorBeat = 0; // beat offset inside the cycle where cycStart/cycSpb anchor applies
@@ -3168,6 +3174,10 @@
           }
           if (st.onCycle) st.onCycle(cycleIndex);
         }
+        if (pendingPat && countInLeft <= 0) {
+          st.pattern = pendingPat; pendingPat = null; pendingOn = false; pendingApplyTime = tEnd;
+          evIdx = 0;
+        }
         beginCycle(tEnd);
       }
       // keep musical position when tempo changes: re-anchor at the next unscheduled event
@@ -3203,9 +3213,17 @@
         pump();
         if (!opts.manual) timer = setInterval(pump, INTERVAL_MS);
       }
-      function stop() { st.playing = false; if (timer) clearInterval(timer); timer = null; queue.length = 0; }
-      // swap pattern live, keeping the beat position inside the cycle
-      function setPattern(p) {
+      function stop() {
+        st.playing = false; if (timer) clearInterval(timer); timer = null; queue.length = 0;
+        if (pendingPat) { st.pattern = pendingPat; pendingPat = null; }
+        pendingOn = false; pendingApplyTime = -1; evIdx = 0;
+      }
+      function cancelPending() { pendingPat = null; pendingOn = false; pendingApplyTime = -1; }
+      // swap pattern live, keeping the beat position inside the cycle.
+      // atSam: wait until the next sam so the change stays in meter.
+      function setPattern(p, atSam) {
+        if (atSam && st.playing) { pendingPat = p; pendingOn = true; return; }
+        pendingPat = null; pendingOn = false; pendingApplyTime = -1;
         const old = st.pattern; st.pattern = p;
         if (!st.playing || !old || inCount) { evIdx = 0; return; }
         const oldEvs = old.events;
@@ -3225,6 +3243,9 @@
         setDayaHz: function (hz) { while (hz > 560) hz /= 2; while (hz < 280) hz *= 2; dayaHz = hz; },
         sounds: S, out: out,
         setPattern: setPattern,
+        cancelPending: cancelPending,
+        pending: function () { return { on: pendingOn, applyTime: pendingApplyTime, liveLaykari: liveLaykari }; },
+        setLiveLaykari: function (v) { liveLaykari = v; },
         cycle: function () { return cycleIndex; },
       };
     }
@@ -3244,7 +3265,6 @@
         const stateName = step.state || (bolIdx === 0 ? "accent" : "normal");
         const vel = LEVEL[stateName] * (step.vel == null ? 1 : step.vel);
         const off0 = j / L, slot = 1 / L;
-        const matra = Math.floor(off0 + 1e-9);
         const mk = markerAt[bolIdx];
         let kind = "beat";
         if (bolIdx === 0) kind = "sam"; else if (mk === "0") kind = "khali"; else if (mk) kind = "tali";
@@ -3252,7 +3272,7 @@
           const hi = bolIdx === 0 || (mk && mk !== "0");
           const v = kind === "khali" ? vel * 0.55 : vel;
           const r = Math.max(1, step.ratchet || 1);
-          for (let k = 0; k < r; k++) events.push({ off: off0 + (k * slot) / r, tile: k === 0 ? matra : -1, sound: cfg.clickSound || "click", vel: k === 0 ? v : v * 0.6, hi: hi, kind: kind, primary: k === 0 });
+          for (let k = 0; k < r; k++) events.push({ off: off0 + (k * slot) / r, tile: bolIdx, sound: cfg.clickSound || "click", vel: k === 0 ? v : v * 0.6, hi: hi, kind: kind, primary: k === 0 });
           continue;
         }
         let st = strokes(theka[bolIdx]);
@@ -3261,7 +3281,7 @@
         const list = []; for (let k = 0; k < r; k++) st.forEach(function (x) { list.push(x); });
         list.forEach(function (b, k) {
           const kindB = bolKind(b);
-          events.push({ off: off0 + (k * slot) / list.length, tile: k === 0 ? matra : -1, sound: kindB, vel: k === 0 ? vel : vel * 0.8, hi: false, kind: kind, primary: k === 0 });
+          events.push({ off: off0 + (k * slot) / list.length, tile: bolIdx, sound: kindB, vel: k === 0 ? vel : vel * 0.8, hi: false, kind: kind, primary: k === 0 });
         });
       }
       return { beats: N, events: events, countBeats: Math.min(N, 4) };
@@ -3300,7 +3320,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.8";
+  const WEB_VERSION = "1.5.9";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -6917,7 +6937,7 @@
     return M.tab === "hind" ? M.hind.bpm : M.ts.bpm;
   }
   function edits(name) { return (M.edits[name] = M.edits[name] || {}); }
-  function rebuildPattern() {
+  function rebuildPattern(atSam) {
     if (!metro) return;
     let p;
     if (M.tab === "hind") {
@@ -6927,7 +6947,7 @@
       const ts = M.ts;
       p = ChordPadsMetro.buildMeter({ num: ts.num, groups: ts.groups, sub: ts.sub, swing: ts.swing / 100, sound: ts.sound, volAccent: ts.volAccent, volBeat: ts.volBeat, volSub: ts.volSub, steps: ts.steps });
     }
-    metro.setPattern(p);
+    metro.setPattern(p, !!(atSam && playing));
     metro.state.bpm = curBpm();
     metro.state.countIn = M.countIn;
     metro.state.trainer = M.trainer;
@@ -6935,11 +6955,53 @@
     metro.setDayaHz(CP.saHz());
     const eng = CP.getEngine(); if (eng) eng.setTempo(curBpm());
   }
+  function laykariLabel(v) { return ({ 0.5: "Ardha", 1: "Thah", 1.5: "Aad", 2: "Dugun", 3: "Tigun", 4: "Chaugun" })[v] || String(v); }
+  function refreshLaykariPending() {
+    if (!metro) return;
+    const pend = metro.pending && metro.pending();
+    const now = (typeof audibleNow === "function" ? audibleNow() : 0);
+    let pending = !!(pend && (pend.on || (pend.applyTime >= 0 && now < pend.applyTime)));
+    if (M.hind.laykariPending && !pending && pend && !pend.on) {
+      M.hind.laykariPending = false;
+      if (metro.setLiveLaykari) metro.setLiveLaykari(M.hind.laykari);
+    }
+    const host = document.getElementById("laykari-row");
+    if (!host) return;
+    const want = M.hind.laykariPending && playing;
+    Array.from(host.querySelectorAll("button.chip")).forEach(function (b) {
+      const on = String(b.dataset.value) === String(M.hind.laykari);
+      b.classList.toggle("pending", want && on);
+    });
+    let hint = host.parentNode && host.parentNode.querySelector(".laykari-pending-hint");
+    if (want) {
+      if (!hint) { hint = document.createElement("div"); hint.className = "laykari-pending-hint"; host.parentNode.appendChild(hint); }
+      hint.textContent = laykariLabel(M.hind.laykari) + " starts at the next sam";
+    } else if (hint) hint.remove();
+  }
+  function setLaykari(v) {
+    v = +v;
+    const live = (metro && metro.pending && metro.pending().liveLaykari) != null ? metro.pending().liveLaykari : M.hind.laykari;
+    if (playing) {
+      if (v === live) {
+        M.hind.laykari = v; M.hind.laykariPending = false;
+        if (metro && metro.cancelPending) metro.cancelPending();
+        persistM(); rebuildPattern(); if (typeof buildHind === "function") buildHind(); refreshLaykariPending(); return;
+      }
+      M.hind.laykari = v; M.hind.laykariPending = true;
+      persistM(); rebuildPattern(true); if (typeof buildHind === "function") buildHind(); refreshLaykariPending(); return;
+    }
+    M.hind.laykari = v; M.hind.laykariPending = false;
+    if (metro && metro.setLiveLaykari) metro.setLiveLaykari(v);
+    persistM(); rebuildPattern(); if (typeof buildHind === "function") buildHind();
+  }
 
   // ---- transport ---------------------------------------------------------------
   let playing = false;
   function play() {
     ensureMetro();
+    metro.cancelPending && metro.cancelPending();
+    if (metro.setLiveLaykari) metro.setLiveLaykari(M.hind.laykari);
+    M.hind.laykariPending = false;
     rebuildPattern();
     CP.playLatched();
     metro.start();
@@ -6950,7 +7012,10 @@
     if (metro) metro.stop();
     CP.stopSoundOnly(false);
     playing = false; session.stopRun();
+    M.hind.laykariPending = false;
+    if (metro && metro.setLiveLaykari) metro.setLiveLaykari(M.hind.laykari);
     clearTiles(); updatePlayUI();
+    if (typeof refreshLaykariPending === "function") refreshLaykariPending();
   }
   function toggle() { if (playing) stop(); else play(); }
   CP.metroPlay = play; CP.metroStop = stop;
@@ -6992,9 +7057,10 @@
       if (ev && key !== lastTileKey && ev.tile >= 0) {
         lastTileKey = key;
         [fullTiles, stripTiles].forEach(function (arr) {
-          arr.forEach(function (t, i) { if (t) { const on = i === ev.tile; t.classList.toggle("now", on); t.classList.toggle("muted-cycle", on && ev.muted); } });
+          arr.forEach(function (t, i) { if (t) { const on = i === ev.tile; t.classList.toggle("now", on); t.classList.toggle("muted-cycle", on && ev.muted); if (on) { t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } } });
         });
       }
+      refreshLaykariPending();
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -7331,7 +7397,7 @@
     taalInfoCard(host, cur);
     const cc = card(host, "Laykari & sound");
     const lk = h("div", "row"); lk.appendChild(h("span", "sub-l", "Laykari")); cc.appendChild(lk);
-    chipRow(lk, [[0.5, "½ ardha"], [1, "1 thah"], [1.5, "1½ aad"], [2, "2 dugun"], [3, "3 tigun"], [4, "4 chaugun"]], M.hind.laykari, function (v) { M.hind.laykari = +v; persistM(); rebuildPattern(); buildHind(); });
+    const lkRow = chipRow(lk, [[0.5, "½ ardha"], [1, "1 thah"], [1.5, "1½ aad"], [2, "2 dugun"], [3, "3 tigun"], [4, "4 chaugun"]], M.hind.laykari, function (v) { setLaykari(v); }); lkRow.id = "laykari-row"; if (typeof refreshLaykariPending === "function") refreshLaykariPending();
     const sr = h("div", "row"); sr.appendChild(h("span", "sub-l", "Sound")); cc.appendChild(sr);
     chipRow(sr, [["bols", "Tabla bols"], ["click", "Click (X/tali hi)"]], M.hind.sound, function (v) { M.hind.sound = v; persistM(); rebuildPattern(); buildHind(); });
     if (M.hind.sound === "click") chipRow(sr, [["click", "Click"], ["wood", "Wood"], ["beep", "Beep"], ["cowbell", "Bell"]], M.hind.clickSound, function (v) { M.hind.clickSound = v; persistM(); rebuildPattern(); buildHind(); });
