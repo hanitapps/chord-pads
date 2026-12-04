@@ -615,6 +615,7 @@
     --text: #e8eaee; --text2: #aeb4bf; --muted: #7e8591;
     --accent: #36c9ab; --accent-ink: #04211b; --accent-soft: rgba(54,201,171,.16);
     --pa: #c9ae7a;
+    color-scheme: dark;
     --perma: #e5484d; --perma-ink: #fff; --hybrid: #4a86ee; --warn: #e0a64a;
     --shadow: 0 1px 2px rgba(0,0,0,.45);
     /* legacy variable names remapped so older rules resolve to the flat palette */
@@ -631,6 +632,7 @@
     --text: #14181f; --text2: #434a58; --muted: #667082;
     --accent: #12a98b; --accent-ink: #ffffff; --accent-soft: rgba(18,169,139,.14);
     --pa: #a57f3d;
+    color-scheme: light;
     --perma: #d6333a; --hybrid: #2f6fdc; --warn: #b8741a;
     --shadow: 0 1px 2px rgba(20,26,38,.12);
     --led-off: rgba(20,26,38,.22); --lit-text: #ffffff; --knob-top: #14181f; --knob-bot: #14181f; --knob-rim: var(--line2);
@@ -949,8 +951,32 @@
   #app-nav button .gear { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
   #app-nav .nav-div { width: 1px; flex: 0 0 1px; margin: 7px 0; background: var(--line); opacity: .88; pointer-events: none; }
   #app-nav button .nav-ico { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
-  #root-oct-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  #root-select { font: inherit; color: var(--text); background: var(--s2); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 4.6em; }
+  #root-oct-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  #root-oct-row #sa-down, #root-oct-row #sa-up,
+  #root-oct-row #oct-down, #root-oct-row #oct-up { padding-left: 8px; padding-right: 8px; flex: 0 0 auto; }
+  #root-select, .seg select, select.sel {
+    font: inherit; color: var(--text); background: var(--s2);
+    border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; min-width: 3.6em;
+    color-scheme: dark;
+  }
+  #root-select option, .seg select option, select.sel option {
+    color: var(--text); background: var(--s2);
+  }
+  #root-select option:checked, .seg select option:checked, select.sel option:checked {
+    color: var(--text); background: color-mix(in srgb, var(--accent) 22%, var(--s2));
+    font-weight: 700;
+  }
+  :root[data-theme="light"] #root-select,
+  :root[data-theme="light"] .seg select,
+  :root[data-theme="light"] select.sel { color-scheme: light; background: var(--s1); }
+  :root[data-theme="light"] #root-select option,
+  :root[data-theme="light"] .seg select option,
+  :root[data-theme="light"] select.sel option { color: var(--text); background: var(--s1); }
+  :root[data-theme="light"] #root-select option:checked,
+  :root[data-theme="light"] .seg select option:checked,
+  :root[data-theme="light"] select.sel option:checked {
+    background: color-mix(in srgb, var(--accent) 22%, var(--s1));
+  }
   #root-chips { display: none; }
 </style>
 </head>
@@ -990,7 +1016,9 @@
       </div>
       <div class="row" id="root-oct-row">
         <div class="label" id="root-label">Key</div>
+        <button class="chip" type="button" id="sa-down" aria-label="Sa down">&minus;</button>
         <select id="root-select" aria-label="Sa"></select>
+        <button class="chip" type="button" id="sa-up" aria-label="Sa up">+</button>
         <div class="chips" id="root-chips" role="radiogroup" aria-label="Root"></div>
         <div class="label">Octave</div>
         <button class="chip" type="button" id="oct-down" aria-label="Octave down">&minus;</button>
@@ -1086,7 +1114,7 @@
     </button>
     <span class="nav-div" aria-hidden="true"></span>
     <button type="button" data-nav="synth" aria-label="Synth">
-      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5" stroke-width="1.6" fill="none"/><path stroke-width="1.7" stroke-linecap="round" fill="none" d="M5 12c1.6 0 2.2-4.8 3.8-4.8S11 16.8 12.6 16.8 14.8 12 16.4 12 18.2 9.8 19.2 9.8"/></svg>
+      <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" d="M3.8 12c1.6 0 2.4-5.6 4.4-5.6S11 12 12 12s1.8 5.6 3.8 5.6 2.8-5.6 4.4-5.6"/></svg>
     </button>
     <span class="nav-div" aria-hidden="true"></span>
     <button type="button" data-nav="mix" aria-label="Mix · FX">
@@ -3058,7 +3086,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.4";
+  const WEB_VERSION = "1.5.5";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -4185,6 +4213,12 @@
       setCurrentArrange(b.getAttribute("data-arrange"));
     });
   }
+  function stepRoot(delta) {
+    state.root = ((state.root + delta) % 12 + 12) % 12;
+    persist();
+    refreshChips();
+    retriggerSounding();
+  }
   function bindRootSelect() {
     const rs = document.getElementById("root-select");
     if (!rs || rs.dataset.bound) return;
@@ -4193,6 +4227,10 @@
       const v = +rs.value;
       if (v !== state.root) { state.root = v; persist(); refreshChips(); retriggerSounding(); }
     });
+    const down = document.getElementById("sa-down");
+    const up = document.getElementById("sa-up");
+    if (down && !down.dataset.bound) { down.dataset.bound = "1"; down.addEventListener("click", function () { stepRoot(-1); }); }
+    if (up && !up.dataset.bound) { up.dataset.bound = "1"; up.addEventListener("click", function () { stepRoot(1); }); }
   }
   function swaraPadAt(oct, idx, edge, col, center) {
     const sw = SWARAS[idx];
@@ -5779,7 +5817,12 @@
     document.getElementById("root-label").textContent = sc ? (state.dia.sys === "western" ? "Key" : "Sa") : (et ? "Key" : "Sa");
     const rs = document.getElementById("root-select");
     if (rs) {
-      rs.setAttribute("aria-label", document.getElementById("root-label").textContent);
+      const lab = document.getElementById("root-label").textContent;
+      rs.setAttribute("aria-label", lab);
+      const dn = document.getElementById("sa-down");
+      const up = document.getElementById("sa-up");
+      if (dn) dn.setAttribute("aria-label", lab + " down");
+      if (up) up.setAttribute("aria-label", lab + " up");
       if (rs.options.length !== 12) {
         rs.innerHTML = "";
         for (let i = 0; i < 12; i++) { const o = document.createElement("option"); o.value = String(i); o.textContent = dispPc(i); rs.appendChild(o); }
@@ -5808,6 +5851,7 @@
     refreshScaleBar();
     refreshSlideCard();
     refreshArrange();
+    bindRootSelect();
   }
 
 
@@ -6389,7 +6433,7 @@
 
   window.CP = window.CP || {};
   Object.assign(window.CP, {
-    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, decoratePaEmph: decoratePaEmph, isPaPad: isPaPad, soundingPc: soundingPc, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
+    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, decoratePaEmph: decoratePaEmph, isPaPad: isPaPad, soundingPc: soundingPc, stepRoot: stepRoot, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
     setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
