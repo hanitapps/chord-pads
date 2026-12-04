@@ -1,9 +1,9 @@
 {
-  "versionCode": 121,
-  "versionName": "2.1.6",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.6.apk",
-  "sha256": "be891e194ec6f28ea00fd74b8360433dba4bea277fc252f0f625d8011b1b5008",
-  "sizeBytes": 13713708,
+  "versionCode": 122,
+  "versionName": "2.1.7",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.7.apk",
+  "sha256": "3c1a2c0b272766a2a3640dc929051adf1f90d65ec5b222d3b8ec8a476ceddddf",
+  "sizeBytes": 13825195,
   "minSdk": 26,
-  "notes": "Staged, not published: Tuning and layout are separate (pill switch + fork, five layouts in two rows under both tunings). Devanagari swar labels are 15% larger. Build your own custom raag / scale wizard."
+  "notes": "Staged, not published: Portrait lock. Absolute vs Relative note labels are a separate switch from 12-TET / Just. Play-button and pad drones follow the tuning switch (Just vs 12-TET)."
 }
