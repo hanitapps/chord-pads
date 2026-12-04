@@ -521,12 +521,11 @@
   .tile { flex: 1 1 0; min-width: 0; height: 56px; border-radius: 10px; position: relative; isolation: isolate; border: 0; background: none; color: var(--text); font: inherit; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
   .tile .face, .tile .glow { position: absolute; inset: 0; border-radius: inherit; z-index: -2; pointer-events: none; }
   .tile .face { background: linear-gradient(180deg, rgba(255,255,255,var(--gloss)) 0, rgba(255,255,255,0) 46%), linear-gradient(180deg, var(--pad-top), var(--pad-bot)); box-shadow: inset 0 1px 0 var(--pad-edge), 0 2px 4px -1px var(--pad-shadow), 0 0 0 1px rgba(0,0,0,.35); }
-  .tile .glow { z-index: -1; opacity: 0; filter: blur(6px); transition: opacity .14s ease-out, filter .14s ease-out;
+  .tile .glow { z-index: -1; opacity: 0; filter: blur(6px); transition: none;
     background: linear-gradient(180deg, rgba(255,255,255,.45) 0, rgba(255,255,255,0) 52%), linear-gradient(180deg, var(--lit-top), var(--lit-bot)); box-shadow: 0 0 14px var(--led-glow); }
-  .tile.now .glow { opacity: .85; filter: blur(0); transition: opacity .02s linear, filter .03s linear; }
+  .tile.now .glow { opacity: 1; filter: blur(0); transition: none; }
   .tile.now.sam .glow { opacity: 1; box-shadow: 0 0 22px 3px var(--led-glow); }
   .tile.now { color: var(--lit-text); }
-  .tile.flash .glow { opacity: 1; }
   .tile.muted-cycle.now .glow { opacity: .35; }
   .tile .bol { font-size: .74rem; font-weight: 750; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile .mk { position: absolute; top: 2px; left: 5px; font-size: .58rem; font-weight: 800; color: var(--led); }
@@ -3264,18 +3263,24 @@
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 0.001); g.gain.setTargetAtTime(0, t + 0.001, dur / 4);
         n.connect(bp); bp.connect(g); g.connect(out); n.start(t, Math.random() * 0.3); n.stop(t + dur * 1.6 + 0.02);
       }
-      let dayaHz = 440;
+      let dayaHz = 440, spkBoost = !!opts.speakerBoost;
       const S = {
         click: function (t, v, hi) { tone(t, "sine", hi ? 1760 : 1320, null, 0.03, 0.3 * v); burst(t, 4000, 1.2, 0.006, 0.12 * v); },
         wood: function (t, v, hi) { tone(t, "triangle", hi ? 1150 : 860, hi ? 1050 : 800, 0.06, 0.32 * v); },
         beep: function (t, v, hi) { tone(t, "sine", hi ? 1046.5 : 880, null, 0.07, 0.22 * v, 0.004); },
         cowbell: function (t, v, hi) { const f = hi ? 1.12 : 1; tone(t, "square", 540 * f, null, 0.12, 0.09 * v); tone(t, "square", 800 * f, null, 0.12, 0.07 * v); },
         // tabla-ish strokes, daya tuned near the drone's Sa
-        ge: function (t, v) { tone(t, "sine", 72, 96, 0.38, 0.32 * v, 0.004); },
+        // Phone speaker boost (1.5.11): small speakers drop everything under ~300 Hz, so add 3x/4x/5x overtones
+        // (the ear rebuilds the bass) and a soft ~700 Hz knock. Off = the pure bayan bass, unchanged.
+        ge: function (t, v) {
+          // with the boost the bass is trimmed 30% (inaudible on a phone speaker anyway) so the summed peak stays put
+          tone(t, "sine", 72, 96, 0.38, (spkBoost ? 0.224 : 0.32) * v, 0.004);
+          if (spkBoost) { tone(t, "sine", 72 * 3, 96 * 3, 0.30, 0.07 * v, 0.003); tone(t, "sine", 72 * 4, 96 * 4, 0.24, 0.06 * v, 0.003); tone(t, "sine", 72 * 5, 96 * 5, 0.18, 0.04 * v, 0.003); burst(t, 700, 1.5, 0.02, 0.25 * v); }
+        },
         na: function (t, v) { tone(t, "sine", dayaHz, null, 0.16, 0.18 * v); tone(t, "sine", dayaHz * 2.01, null, 0.09, 0.08 * v); burst(t, 3500, 2, 0.01, 0.08 * v); },
         tin: function (t, v) { tone(t, "sine", dayaHz, null, 0.34, 0.16 * v, 0.006); tone(t, "sine", dayaHz * 3.0, null, 0.12, 0.04 * v); },
         ti: function (t, v) { tone(t, "sine", dayaHz * 1.5, null, 0.05, 0.1 * v); burst(t, 2500, 1.5, 0.02, 0.1 * v); },
-        ka: function (t, v) { burst(t, 1400, 0.9, 0.04, 0.26 * v); },
+        ka: function (t, v) { burst(t, 1400, 0.9, 0.04, 0.9 * v); tone(t, "sine", 180, 120, 0.03, 0.06 * v); },   // matches native PS_KA (1.5.11)
         dha: function (t, v) { S.ge(t, v * 0.85); S.na(t, v * 0.9); },
         dhin: function (t, v) { S.ge(t, v * 0.85); S.tin(t, v * 0.9); },
         rest: function () {},
@@ -3395,6 +3400,8 @@
       }
       return {
         state: st, start: start, stop: stop, pump: pump, current: current, queue: queue,
+        setSpeakerBoost: function (on) { spkBoost = !!on; },
+        speakerBoost: function () { return spkBoost; },
         setDayaHz: function (hz) { while (hz > 560) hz /= 2; while (hz < 280) hz *= 2; dayaHz = hz; },
         sounds: S, out: out,
         setPattern: setPattern,
@@ -3475,7 +3482,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.10";
+  const WEB_VERSION = "1.5.11";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -7153,6 +7160,11 @@
     segments: [{ name: "Long tones", min: 5, setup: "" }, { name: "Scales", min: 10, setup: "" }],
   };
   const M = deepMerge(JSON.parse(JSON.stringify(M_DEFAULT)), load(METRO_KEY) || {});
+  // Phone speaker boost (bayan overtones): default on for phones / tablets, off on desktop. Saved once chosen.
+  function isMobileBrowser() {
+    try { return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 0 && matchMedia("(pointer: coarse)").matches); } catch (e) { return false; }
+  }
+  if (typeof M.hind.spkBoost !== "boolean") M.hind.spkBoost = isMobileBrowser();
   let saveT = 0;
   function persistM() { clearTimeout(saveT); saveT = setTimeout(function () { save(METRO_KEY, M); }, 150); }
   function taalByName(n) { return TAALS.find(function (t) { return t.name === n; }) || TAALS[0]; }
@@ -7225,6 +7237,7 @@
     metro.state.trainer = M.trainer;
     metro.state.gap = M.gap;
     metro.setDayaHz(CP.saHz());
+    if (metro.setSpeakerBoost) metro.setSpeakerBoost(!!M.hind.spkBoost);
     const eng = CP.getEngine(); if (eng) eng.setTempo(curBpm());
   }
   function laykariLabel(v) { return ({ 0.5: "Ardha", 1: "Thah", 1.5: "Aad", 2: "Dugun", 3: "Tigun", 4: "Chaugun" })[v] || String(v); }
@@ -7329,11 +7342,13 @@
       raf = 0;
       if (!playing || !metro) return;
       const ev = metro.current(audibleNow());
-      const key = ev ? ev.time + ":" + ev.tile : "";
-      if (ev && key !== lastTileKey && ev.tile >= 0) {
+      // 1.5.11: repaint only when the lit tile changes (tile + cycle), so strokes inside one bol
+      // (TiRaKiTa, DhaGe, laykari repeats) and rests hold a solid tile instead of re-flashing.
+      const key = ev && ev.tile >= 0 ? ev.cycle + ":" + ev.tile + ":" + (ev.muted ? 1 : 0) : "";
+      if (key && key !== lastTileKey) {
         lastTileKey = key;
         [fullTiles, stripTiles].forEach(function (arr) {
-          arr.forEach(function (t, i) { if (t) { const on = i === ev.tile; t.classList.toggle("now", on); t.classList.toggle("muted-cycle", on && ev.muted); if (on) { t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); } } });
+          arr.forEach(function (t, i) { if (t) { const on = i === ev.tile; t.classList.toggle("now", on); t.classList.toggle("muted-cycle", on && ev.muted); } });
         });
       }
       refreshLaykariPending();
@@ -7759,6 +7774,11 @@
     const lkRow = chipRow(lk, [[0.5, "½ ardha"], [1, "1 thah"], [1.5, "1½ aad"], [2, "2 dugun"], [3, "3 tigun"], [4, "4 chaugun"]], M.hind.laykari, function (v) { setLaykari(v); }); lkRow.id = "laykari-row"; if (typeof refreshLaykariPending === "function") refreshLaykariPending();
     const sr = h("div", "row"); sr.appendChild(h("span", "sub-l", "Sound")); cc.appendChild(sr);
     chipRow(sr, [["bols", "Tabla bols"], ["click", "Click (X/tali hi)"]], M.hind.sound, function (v) { M.hind.sound = v; persistM(); rebuildPattern(); buildHind(); });
+    if (M.hind.sound === "bols") {
+      const sb = h("div", "row"); sb.id = "spk-boost-row"; sb.appendChild(h("span", "sub-l", "Phone speaker boost")); cc.appendChild(sb);
+      const sbRow = chipRow(sb, [[true, "On"], [false, "Off"]], !!M.hind.spkBoost, function (v) { M.hind.spkBoost = !!v; persistM(); if (metro && metro.setSpeakerBoost) metro.setSpeakerBoost(M.hind.spkBoost); buildHind(); });
+      if (sbRow) sbRow.id = "spk-boost";
+    }
     if (M.hind.sound === "click") chipRow(sr, [["click", "Click"], ["wood", "Wood"], ["beep", "Beep"], ["cowbell", "Bell"]], M.hind.clickSound, function (v) { M.hind.clickSound = v; persistM(); rebuildPattern(); buildHind(); });
 
     // search

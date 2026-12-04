@@ -1,9 +1,9 @@
 {
-  "versionCode": 125,
-  "versionName": "2.1.10",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.10.apk",
-  "sha256": "e930e0ee1787d7a8d849d1a2878cf503d3cf5aa40661f6ef6c07e8c1e4c21590",
-  "sizeBytes": 13914881,
+  "versionCode": 126,
+  "versionName": "2.1.11",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.11.apk",
+  "sha256": "22eba142471d5fa3c5bcc69bd94bf41b3f0609d246744c07c84dd1ffe9bb2f1d",
+  "sizeBytes": 13811995,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.10 restage (vc 125). Komal shade, note-set lock, layout order, bend-range slider, sounding-dot cut, collapsible Synth (Patch collapsed by default), filter dropdown, drone Off above categories, taal info modal, BPM/layakari chip, shortened System copy with Updates first, overflow-only scrollbar, Settings tab swipe, 16 ms latency-compensated haptics, Script moved to Display, global 12-TET/Just and Abs/Rel, larger shrink-to-fit pad labels, now-playing tuner (cents vs active tuning). Tivra Ma stays shuddh with existing tick/sharp."
+  "notes": "Staged, not published: 2.1.11 (vc 126). Bayan Ga/Ge now audible on the phone speaker (overtones + soft knock only on the built-in speaker route; headphones/BT/USB keep the pure bass, switches live on plug/unplug). Bol highlight holds a solid tile from one bol to the next (no per-stroke flash)."
 }
