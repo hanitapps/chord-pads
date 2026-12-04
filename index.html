@@ -102,6 +102,8 @@
     flex: 0 0 74px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
     color: var(--muted); text-shadow: 0 1px 0 var(--groove-lo);
   }
+  .chips[hidden] { display: none !important; }
+  #tuning-chips { display: none !important; }
   .chips {
     display: flex; gap: 6px; flex: 1 1 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
     -webkit-overflow-scrolling: touch; touch-action: pan-x; padding: 3px 2px;
@@ -671,7 +673,7 @@
   @keyframes mbsheet { 0% { opacity: .6; } 100% { opacity: 1; } }
 
   /* panels */
-  .menu { padding: 10px 12px; border-radius: 12px; gap: 4px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
+  .menu { padding: 7px 12px; border-radius: 12px; gap: 4px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
   :root[data-theme="light"] .menu { box-shadow: inset 0 0 0 1px var(--line), var(--shadow); }
   .row { min-height: 38px; }
   .label { font-size: .64rem; font-weight: 650; letter-spacing: .1em; color: var(--muted); text-shadow: none; flex-basis: 66px; }
@@ -951,6 +953,38 @@
   #app-nav button .gear { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
   #app-nav .nav-div { width: 1px; flex: 0 0 1px; margin: 7px 0; background: var(--line); opacity: .88; pointer-events: none; }
   #app-nav button .nav-ico { width: 22px; height: 22px; stroke: currentColor; fill: none; display: block; }
+
+  #tuning-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .tuning-fork { width: 22px; height: 22px; flex: 0 0 22px; stroke: currentColor; fill: none; display: block; }
+  .tun-lab { font-size: .78rem; font-weight: 550; color: var(--text2); }
+  .tun-lab.on { font-weight: 700; color: var(--text); }
+  .tun-hyb { font-size: .68rem; color: var(--muted); }
+  #tuning-switch {
+    position: relative; width: 44px; height: 26px; flex: 0 0 44px; padding: 0; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--s2); appearance: none; cursor: pointer;
+  }
+  #tuning-switch[aria-checked="true"] { background: var(--accent); border-color: transparent; }
+  #tuning-switch .tun-thumb {
+    position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.28); transition: transform .18s ease;
+    pointer-events: none;
+  }
+  #tuning-switch[aria-checked="true"] .tun-thumb { transform: translateX(18px); background: var(--accent-ink, #fff); }
+  #mode-row.layout-block { align-items: flex-start; }
+  .layout-rows { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .layout-rows .chips { display: flex; gap: 6px; flex-wrap: nowrap; padding: 0; }
+  .layout-rows .chips .chip { flex: 1 1 0; text-align: center; justify-content: center; padding: 6px 10px; min-height: 30px; font-size: 0.78rem; }
+  body.script-deva .pad .name { font-size: calc(clamp(0.95rem, 3.6vw, 1.35rem) * 1.15); }
+  body.script-deva #pads.swara-grid .pad .name { font-size: calc(clamp(0.58rem, 2.4vw, 0.8rem) * 1.15); }
+  body.script-deva #pads.shape-big .pad .name { font-size: calc(clamp(1rem, 5vw, 1.35rem) * 1.15); }
+  body.script-deva .pad .sub { font-size: calc(0.68rem * 1.15); }
+  body.script-deva .bol,
+  body.script-deva .ic-bols,
+  body.script-deva .theka,
+  body.script-deva .db-sw,
+  body.script-deva .script-label,
+  body.script-deva .sa-end .sargam-text { font-size: 1.15em; line-height: 1.2; }
+
   #root-oct-row { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
   #root-oct-row #sa-down, #root-oct-row #sa-up,
   #root-oct-row #oct-down, #root-oct-row #oct-up { padding-left: 8px; padding-right: 8px; flex: 0 0 auto; }
@@ -978,6 +1012,39 @@
     background: color-mix(in srgb, var(--accent) 22%, var(--s1));
   }
   #root-chips { display: none; }
+
+  /* Build-your-own raag / scale dialog (t172u) */
+  .dialog { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; }
+  .dialog[hidden] { display: none !important; }
+  .dialog .dlg-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.48); }
+  .dialog .dlg-panel { position: relative; width: min(440px, calc(100vw - 24px)); max-height: min(90vh, 740px); overflow-y: auto; touch-action: pan-y;
+    border-radius: 16px; background: var(--s1); box-shadow: 0 18px 48px rgba(0,0,0,.4), inset 0 0 0 1px var(--line); padding: 14px 16px 18px; }
+  .br-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .br-head h2 { font: inherit; font-size: 1.05rem; font-weight: 600; margin: 0; flex: 1; }
+  .br-lead { color: var(--text3); font-size: .8rem; margin: 0 0 10px; }
+  .br-lab { font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--text3); margin: 10px 0 6px; }
+  .br-bases { display: flex; flex-wrap: wrap; gap: 6px; }
+  .br-bases button { font: inherit; font-size: .8rem; padding: 6px 10px; border-radius: 999px; border: 0; background: var(--s2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+  .br-bases button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text, #111); box-shadow: none; }
+  .swar-wheel { position: relative; width: 280px; height: 280px; margin: 8px auto 4px; }
+  .swar-wheel .sw-node { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 0;
+    background: var(--s2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1.05; }
+  .swar-wheel .sw-node.on { background: var(--accent); color: var(--accent-text, #111); box-shadow: none; }
+  .swar-wheel .sw-node .sw-rom { font-size: 11px; font-weight: 600; }
+  .swar-wheel .sw-node .sw-deva { font-size: calc(11px * 1.15); }
+  .swar-wheel .sw-node .sw-var { font-size: 8px; letter-spacing: .04em; opacity: .85; text-transform: lowercase; }
+  .br-play { display: flex; justify-content: center; margin: 6px 0 8px; }
+  .br-name { width: 100%; font: inherit; font-size: .95rem; padding: 10px 12px; border: 0; border-radius: 8px; color: var(--text); background: var(--inset); box-shadow: inset 0 0 0 1px var(--line); }
+  .br-name:focus { box-shadow: inset 0 0 0 1.5px var(--accent); outline: none; }
+  .br-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .br-actions button { flex: 1; }
+  .sx-build { margin: 8px 0 4px; }
+  .sx-customs { margin: 0 0 10px; }
+  .sx-customs .cus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+  .sx-customs .cus-main { flex: 1; text-align: left; background: none; border: 0; color: inherit; font: inherit; padding: 0; }
+  .sx-customs .cus-n { display: block; font-weight: 600; }
+  .sx-customs .cus-notes { display: block; font-size: .8rem; color: var(--text3); }
+  .sx-customs .cus-row[data-current="1"] .cus-main { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
 </style>
 </head>
 <body>
@@ -1002,13 +1069,20 @@
       <button class="chip tiny chev" type="button" id="menu-chev" aria-expanded="false" aria-label="Expand menu">&#9662;</button>
     </div>
     <div class="menu">
-      <div class="row">
-        <div class="label">Tuning</div>
-        <div class="chips" id="tuning-chips" role="radiogroup" aria-label="Tuning"></div>
+      <div class="row" id="tuning-row">
+        <svg class="tuning-fork" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v7.2M16 5.2v7.2M8 12.4h8M12 12.4v7.2M10.2 19.6h3.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="tun-et" class="tun-lab">12-TET</span>
+        <button type="button" id="tuning-switch" role="switch" aria-checked="false" aria-label="Tuning"><span class="tun-thumb"></span></button>
+        <span id="tun-ji" class="tun-lab">Just</span>
+        <span id="tun-hybrid" class="tun-hyb" hidden>12-TET pitches</span>
+        <div class="chips" id="tuning-chips" hidden role="radiogroup" aria-hidden="true"></div>
       </div>
-      <div class="row" id="mode-row">
+      <div class="row layout-block" id="mode-row">
         <div class="label">Layout</div>
-        <div class="chips" id="layout-chips" role="radiogroup" aria-label="Layout"></div>
+        <div class="layout-rows" id="layout-chips" role="radiogroup" aria-label="Layout">
+          <div class="chips" id="layout-chips-a"></div>
+          <div class="chips" id="layout-chips-b"></div>
+        </div>
       </div>
       <div class="row" id="scale-row">
         <div class="label">Scale</div>
@@ -1161,6 +1235,12 @@
       </div>
     </div>
   </div></div>
+  
+  <div class="dialog" id="dlg-build-raag" hidden>
+    <div class="dlg-backdrop" data-close-build></div>
+    <div class="dlg-panel" role="dialog" aria-modal="true" aria-labelledby="build-raag-title"></div>
+  </div>
+
   <div class="sheet" id="sheet-scale" hidden><div class="panel">
     <div class="sh-head"><div class="sh-title">Raag / scale</div><button class="chip tiny" data-close type="button">Done</button></div>
     <div id="scale-body"></div>
@@ -1760,6 +1840,106 @@
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   root.CPScript = api;
+})(typeof window !== "undefined" ? window : globalThis);
+
+// Custom raag / scale library (t172u). Works in the page and under node.
+(function (root) {
+  "use strict";
+  const DEFAULT_NAME = "Custom";
+  const ID_PREFIX = "custom:";
+  const BLANK_ID = "blank";
+  const CURRENT_ID = "current";
+  const THAATS = [
+    { id: "bilawal", name: "Bilawal", notes: [0, 2, 4, 5, 7, 9, 11] },
+    { id: "khamaj", name: "Khamaj", notes: [0, 2, 4, 5, 7, 9, 10] },
+    { id: "kafi", name: "Kafi", notes: [0, 2, 3, 5, 7, 9, 10] },
+    { id: "asavari", name: "Asawari", notes: [0, 2, 3, 5, 7, 8, 10] },
+    { id: "bhairavi", name: "Bhairavi", notes: [0, 1, 3, 5, 7, 8, 10] },
+    { id: "bhairav", name: "Bhairav", notes: [0, 1, 4, 5, 7, 8, 11] },
+    { id: "kalyan", name: "Kalyan", notes: [0, 2, 4, 6, 7, 9, 11] },
+    { id: "marwa", name: "Marwa", notes: [0, 1, 4, 6, 7, 9, 11] },
+    { id: "purvi", name: "Poorvi", notes: [0, 1, 4, 6, 7, 8, 11] },
+    { id: "todi", name: "Todi", notes: [0, 1, 3, 6, 7, 8, 11] },
+  ];
+  const VARIANT = ["", "komal", "shuddh", "komal", "shuddh", "shuddh", "tivra", "", "komal", "shuddh", "komal", "shuddh"];
+  const SW_ROMAN = ["Sa", "re", "Re", "ga", "Ga", "ma", "Ma♯", "Pa", "dha", "Dha", "ni", "Ni"];
+  const SW_DEVA = ["सा", "रे॒", "रे", "ग॒", "ग", "म", "म॑", "प", "ध॒", "ध", "नि॒", "नि"];
+
+  function sanitize(notes) {
+    const set = {};
+    (notes || []).forEach(function (n) { if (n != null && isFinite(n)) set[((n % 12) + 12) % 12] = 1; });
+    set[0] = 1;
+    return Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+  }
+  function toggle(notes, pc) {
+    const p = ((pc % 12) + 12) % 12;
+    const cur = sanitize(notes);
+    if (p === 0) return cur;
+    return cur.indexOf(p) >= 0 ? cur.filter(function (x) { return x !== p; }) : sanitize(cur.concat([p]));
+  }
+  function notesForBase(id, current) {
+    if (id === BLANK_ID) return [0];
+    if (id === CURRENT_ID) return sanitize(current || [0]);
+    for (let i = 0; i < THAATS.length; i++) if (THAATS[i].id === id) return THAATS[i].notes.slice();
+    return [0];
+  }
+  function newId() {
+    const a = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      const r = Math.random() * 16 | 0;
+      return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+    });
+    return ID_PREFIX + a;
+  }
+  function uniqueName(wanted, existing, exceptId) {
+    const base = String(wanted || "").trim() || DEFAULT_NAME;
+    const list = existing || [];
+    const clash = function (n) { return list.some(function (s) { return s.id !== exceptId && String(s.name).toLowerCase() === n.toLowerCase(); }); };
+    if (!clash(base)) return base;
+    let i = 2;
+    while (clash(base + " " + i)) i++;
+    return base + " " + i;
+  }
+  function oneFrom(o) {
+    if (!o || typeof o !== "object") return null;
+    const notes = sanitize(o.notes);
+    if (!notes.length) return null;
+    let id = String(o.id || "").trim() || newId();
+    if (id.indexOf(ID_PREFIX) !== 0) id = ID_PREFIX + id;
+    const name = String(o.name || DEFAULT_NAME).trim() || DEFAULT_NAME;
+    return { id: id, name: name, notes: notes };
+  }
+  function fromList(arr) {
+    const out = [], seen = {};
+    (arr || []).forEach(function (o) {
+      const s = oneFrom(o);
+      if (!s || seen[s.id]) return;
+      seen[s.id] = 1;
+      out.push(s);
+    });
+    return out;
+  }
+  function merge(existing, incoming) {
+    const byId = {};
+    (existing || []).forEach(function (s) { byId[s.id] = s; });
+    (incoming || []).forEach(function (inc) {
+      const s = oneFrom(inc);
+      if (!s) return;
+      const others = Object.keys(byId).map(function (k) { return byId[k]; });
+      const name = uniqueName(s.name, others, s.id);
+      byId[s.id] = { id: s.id, name: name, notes: s.notes };
+    });
+    return Object.keys(byId).map(function (k) { return byId[k]; });
+  }
+  function hasPa(notes) { return sanitize(notes).indexOf(7) >= 0; }
+
+  const api = {
+    DEFAULT_NAME: DEFAULT_NAME, ID_PREFIX: ID_PREFIX, BLANK_ID: BLANK_ID, CURRENT_ID: CURRENT_ID,
+    THAATS: THAATS, VARIANT: VARIANT, SW_ROMAN: SW_ROMAN, SW_DEVA: SW_DEVA,
+    sanitize: sanitize, toggle: toggle, notesForBase: notesForBase, newId: newId,
+    uniqueName: uniqueName, oneFrom: oneFrom, fromList: fromList, merge: merge, hasPa: hasPa,
+  };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.CPCustomScales = api;
 })(typeof window !== "undefined" ? window : globalThis);
 
 // Harmony meter maths: Plomp-Levelt / Sethares roughness over the partials of every sounding note.
@@ -3086,7 +3266,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.5";
+  const WEB_VERSION = "1.5.6";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -3491,10 +3671,11 @@
     try {
       maybeClearVariants();
       snapshotCurrent();
-      if (state.tuning === "ji" && state.layout !== "scale") lastJiLayout = state.layout === "swara" ? "swara" : "chords";
+      lastJiLayout = state.layout;
       const payload = {
         v: 1,
         tuning: state.tuning,
+        layout: state.layout,
         waveform: state.waveform,
         volume: state.volume,
         glide: state.glide,
@@ -3513,6 +3694,7 @@
         mutedByKey: state.mutedByKey,
         marksByKey: state.marksByKey,
         variants: state.variants,
+        customScales: customScales.slice(),
       };
       const envelope = { kind: "chordpads-data", version: 1, savedAt: Date.now(), state: payload, v: 1 };
       // Keep payload fields at the top level too so a 1.5.0 reader can still load this file.
@@ -3548,6 +3730,7 @@
   }
 
   let lastJiLayout = "chords";
+  let customScales = [];
 
   function normalizeSlideMode(m) {
     if (m === "bend") return "bend";
@@ -3592,6 +3775,11 @@
       if (data.waveform) state.waveform = data.waveform;
       if (typeof data.volume === "number") state.volume = data.volume;
       if (data.prefs) PREF_KEYS.forEach(function (k) { if (data.prefs[k] != null && typeof data.prefs[k] === typeof state[k]) state[k] = data.prefs[k]; });
+      if (window.CPCustomScales) {
+        const raw = data.customScales || (data.prefs && data.prefs.customScales) || data.customs || [];
+        customScales = CPCustomScales.fromList(raw);
+      }
+
       state.swaraRows = clampInt(state.swaraRows, 3, 8);
       state.swaraCols = clampInt(state.swaraCols, 3, 12);
       state.gridSaOct = 0;
@@ -3621,17 +3809,18 @@
           if (data.modes[k]) Object.assign(modes[k], data.modes[k]);
         });
       }
-      if (data.lastJiLayout === "swara" || data.lastJiLayout === "chords") {
-        lastJiLayout = data.lastJiLayout;
-      }
+      const known = { diatonic: 1, allroots: 1, chords: 1, swara: 1, scale: 1, raag: 1 };
+      if (data.lastJiLayout && known[data.lastJiLayout]) lastJiLayout = data.lastJiLayout;
       if (data.tuning === "ji" || data.tuning === "et") state.tuning = data.tuning;
       if (data.dia && typeof data.dia === "object") state.dia = sanitizeDia(data.dia);
       if (data.mutedByKey && typeof data.mutedByKey === "object") state.mutedByKey = data.mutedByKey;
       if (data.marksByKey && typeof data.marksByKey === "object") state.marksByKey = data.marksByKey;
       if (data.variants && typeof data.variants === "object") state.variants = data.variants;
-      if (data.inScale) state.layout = "scale";
-      else if (state.tuning === "ji") state.layout = lastJiLayout;
-      applySnapshot(modeKey(), false);
+      if (data.layout && known[data.layout]) state.layout = data.layout === "raag" ? "scale" : data.layout;
+      else if (data.inScale) state.layout = "scale";
+      else if (state.tuning === "ji") state.layout = (lastJiLayout === "swara" || lastJiLayout === "chords" || known[lastJiLayout]) ? (lastJiLayout === "raag" ? "scale" : lastJiLayout) : "chords";
+      else state.layout = (data.modes && data.modes.et && known[data.modes.et.layout]) ? data.modes.et.layout : "diatonic";
+      applyModeExtras(modeKey());
       if (!state.pressCalibrated && data.prefs && data.prefs.pressCalibrated == null &&
           (state.pressMin !== 8 || state.pressMax !== 60)) state.pressCalibrated = true;
     } catch (e) {}
@@ -3653,19 +3842,10 @@
   }
   function markPressureCalibrated() { state.pressCalibrated = true; persist(); }
 
-  function applySnapshot(key, resound) {
-    const m = modes[key] || modes.et;
-    if (key === "scale") {
-      state.layout = "scale";            // tuning (12-TET / JI) is shared: the Diatonic layout works in both
-    } else if (key === "et") {
-      state.tuning = "et";
-      state.layout = (m.layout === "allroots") ? "allroots" : "diatonic";
-      if (m.scale && SCALES[m.scale]) state.scale = m.scale;
-      if (m.quality) state.quality = m.quality;
-    } else {
-      state.tuning = "ji";
-      state.layout = (key === "ji_swara") ? "swara" : "chords";
-    }
+  function applyModeExtras(key) {
+    const m = modes[key] || {};
+    if (m.scale && SCALES[m.scale]) state.scale = m.scale;
+    if (m.quality) state.quality = m.quality;
     if (typeof m.root === "number") state.root = m.root;
     if (typeof m.octave === "number") state.octave = m.octave;
     state.latchMode = latchModeOf(m);
@@ -3674,8 +3854,11 @@
     pinned.clear();
     (m.pinned || []).forEach(function (id) { pinned.add(id); });
     octEnds = mergeOctEnds(key, m.octEnds);
-    if (resound) resoundSustained();
     refreshSaEnds();
+  }
+  function applySnapshot(key, resound) {
+    applyModeExtras(key);
+    if (resound) resoundSustained();
   }
 
   function applyQuery() {
@@ -3844,7 +4027,7 @@
   }
 
   function jiHz(sa, ratio) {
-    if (!state.jiEt) return sa * ratio;
+    if (state.tuning === "ji" && !state.jiEt) return sa * ratio;
     return sa * Math.pow(2, Math.round(12 * Math.log2(ratio)) / 12);
   }
   // Pitch of an absolute semitone above Sa (Diatonic layout): 12-TET, or 5-limit JI (hybrid rounds to semitones).
@@ -3862,11 +4045,11 @@
       return notes;
     }
     if (pad.kind === "swara") {
-      const sa = etHz(state.root, state.octave);
-      notes.push({ id: "sw", hz: jiHz(sa, pad.ratio), label: pad.title, amp: 1 });
+      const abs = pad.abs != null ? pad.abs : 0;
+      notes.push({ id: "sw", hz: scaleHz(abs), label: pad.title, amp: 1 });
       return notes;
     }
-    if (state.tuning === "ji") {
+    if (pad.ratios && pad.ratios.length) {
       const notes = ratioVoiceNotes(pad.ratios);
       if (octEnds.high.on && pad.kind === "chord") {
         const sa = etHz(state.root, state.octave);
@@ -3876,22 +4059,23 @@
     }
     const ivs = QUALITIES[pad.quality].intervals;
     const pc = pad.rootPc;
-    const midiBase = (state.octave + 1) * 12 + ((pc % 12) + 12) % 12;
+    const deg = ((pc - state.root) % 12 + 12) % 12;
     if (octEnds.low.on) {
-      notes.push({ id: "low", hz: midiToHz(midiBase - 12), label: dispPc(pc) + (state.octave - 1), amp: octEnds.low.level });
+      notes.push({ id: "low", hz: scaleHz(deg - 12), label: dispPc(pc) + (state.octave - 1), amp: octEnds.low.level });
     }
     ivs.forEach(function (iv, i) {
-      const midi = midiBase + iv;
+      const abs = deg + iv;
       const amps = [1, 0.72, 0.82, 0.6];
+      const lab = state.tuning === "ji" ? (window.CPScales && CPScales.SW[(((abs % 12) + 12) % 12)]) : ET_NAMES[(((state.root + abs) % 12) + 12) % 12];
       notes.push({
         id: "iv:" + iv,
-        hz: midiToHz(midi),
-        label: ET_NAMES[((midi % 12) + 12) % 12],
+        hz: scaleHz(abs),
+        label: lab || ET_NAMES[(((state.root + abs) % 12) + 12) % 12],
         amp: amps[Math.min(i, amps.length - 1)],
       });
     });
     if (octEnds.high.on) {
-      notes.push({ id: "high", hz: midiToHz(midiBase + 12), label: dispPc(pc) + (state.octave + 1), amp: octEnds.high.level });
+      notes.push({ id: "high", hz: scaleHz(deg + 12), label: dispPc(pc) + (state.octave + 1), amp: octEnds.high.level });
     }
     return notes;
   }
@@ -4542,8 +4726,8 @@
   }
   function padsForState() {
     if (state.layout === "scale") return scalePads();
-    if (state.tuning === "ji") {
-      if (state.layout === "swara") return swaraPads();
+    if (state.layout === "swara") return swaraPads();
+    if (state.layout === "chords") {
       const g = state.droneGroup || "basic";
       return dronesInGroup(g).map(padFromDrone);
     }
@@ -4680,7 +4864,7 @@
       strip.id = "swara-strip";
       box.parentNode.insertBefore(strip, box);
     }
-    const swaraOn = state.tuning === "ji" && state.layout === "swara" && state.swaraShape !== "focus";
+    const swaraOn = state.layout === "swara" && state.swaraShape !== "focus";
     const scaleOn = state.layout === "scale";
     const on = swaraOn || scaleOn;
     strip.hidden = !on;
@@ -4764,7 +4948,7 @@
     state.swaraCols = clampInt(state.swaraCols, 3, 12);
     const box = document.getElementById("pads");
     const pads = padsForState();
-    const swara = state.tuning === "ji" && state.layout === "swara";
+    const swara = state.layout === "swara";
     const scaleL = state.layout === "scale";
     box.classList.toggle("scale-grid", scaleL);
     box.classList.toggle("scale-ladder", scaleL && state.dia.shape === "ladder");
@@ -4988,7 +5172,7 @@
     }
   }
 
-  function droneBarVisible() { return state.tuning === "ji" && state.layout === "chords"; }
+  function droneBarVisible() { return state.layout === "chords"; }
   function refreshDroneBar() {
     const bar = document.getElementById("drone-bar");
     if (!bar) return;
@@ -5748,50 +5932,41 @@
   }
 
   function normalizeLayout() {
-    if (state.layout === "scale") return;
-    if (state.tuning === "ji" && state.layout !== "chords" && state.layout !== "swara") {
-      state.layout = "chords";
-    }
-    if (state.tuning === "et" && state.layout !== "diatonic" && state.layout !== "allroots") {
-      state.layout = "diatonic";
-    }
+    if (state.layout === "raag") state.layout = "scale";
+    const ok = { diatonic: 1, allroots: 1, chords: 1, swara: 1, scale: 1 };
+    if (!ok[state.layout]) state.layout = "diatonic";
   }
 
   function buildLayoutChips() {
-    const scaleChip = { value: "scale", label: "Raag / scale" };
-    // Entering or leaving the Diatonic layout swaps the whole per-mode snapshot (latched pads, key, octave).
-    function viaSwitch(v) {
-      switchMode(function () {
-        if (v !== "scale") { if (state.tuning === "ji") lastJiLayout = v; else modes.et.layout = v; }
-        state.layout = v;
-      });
-    }
-    if (state.tuning === "ji") {
-      chips("layout-chips", [
-        { value: "chords", label: "Chords" },
-        { value: "swara", label: "Chromatic" },
-        scaleChip,
-      ], function () { return state.layout; }, function (v) {
-        if (v === state.layout) return;
-        viaSwitch(v);
+    function choose(v) {
+      if (v === state.layout) return;
+      lastJiLayout = v;
+      if (v === "scale" || state.layout === "scale") {
+        switchMode(function () { state.layout = v; });
         if (v === "scale") CP.onEnterScale && CP.onEnterScale();
-      });
-    } else {
-      chips("layout-chips", [
+        return;
+      }
+      snapshotCurrent();
+      state.layout = v;
+      persist();
+      refreshChips();
+      renderPads();
+      retriggerSounding();
+    }
+    const rows = [
+      ["layout-chips-a", [
+        { value: "swara", label: "Chromatic" },
         { value: "diatonic", label: "Diatonic" },
         { value: "allroots", label: "All roots" },
-        scaleChip,
-      ], function () { return state.layout; }, function (v) {
-        if (v === state.layout) return;
-        if (v === "scale" || state.layout === "scale") { viaSwitch(v); if (v === "scale") CP.onEnterScale && CP.onEnterScale(); return; }
-        snapshotCurrent();
-        state.layout = v;
-        persist();
-        refreshChips();
-        renderPads();
-        retriggerSounding();
-      });
-    }
+      ]],
+      ["layout-chips-b", [
+        { value: "chords", label: "Drones" },
+        { value: "scale", label: "Raag / scale" },
+      ]],
+    ];
+    rows.forEach(function (pair) {
+      chips(pair[0], pair[1], function () { return state.layout; }, choose);
+    });
   }
 
   function refreshChips() {
@@ -5809,11 +5984,11 @@
       if (cur !== null) b.setAttribute("aria-pressed", b.dataset.value === cur ? "true" : "false");
     });
     const et = state.tuning === "et";
-    const swara = !et && state.layout === "swara";
+    const swara = state.layout === "swara";
     document.getElementById("mode-row").style.display = "";
     const sc = state.layout === "scale";
-    document.getElementById("scale-row").style.display = et && !sc && state.layout === "diatonic" ? "" : "none";
-    document.getElementById("quality-row").style.display = et && !sc && state.layout === "allroots" ? "" : "none";
+    document.getElementById("scale-row").style.display = state.layout === "diatonic" ? "" : "none";
+    document.getElementById("quality-row").style.display = state.layout === "allroots" ? "" : "none";
     document.getElementById("root-label").textContent = sc ? (state.dia.sys === "western" ? "Key" : "Sa") : (et ? "Key" : "Sa");
     const rs = document.getElementById("root-select");
     if (rs) {
@@ -5844,10 +6019,9 @@
     latch.title = lm === "on" ? "Latch on: tap a pad to keep it ringing. Tap again to release. Hold still to lock it red." : (lm === "hold" ? "Latch hold: notes stop when you lift, unless you hold still until the pad turns red." : "Latch off: notes always stop when you lift. A red pad can still be released by a tap-hold.");
     // Keep layout chips in sync with tuning (rebuild if the options are wrong).
     const layoutEl = document.getElementById("layout-chips");
-    const first = layoutEl.querySelector("button");
-    const needJi = !et && first && first.dataset.value !== "chords";
-    const needEt = et && first && first.dataset.value !== "diatonic";
-    if (!first || needJi || needEt) buildLayoutChips();
+    const first = layoutEl && layoutEl.querySelector("button");
+    if (!first) buildLayoutChips();
+    refreshTuningSwitch();
     refreshScaleBar();
     refreshSlideCard();
     refreshArrange();
@@ -5857,23 +6031,34 @@
 
   // ---- Hybrid intonation: tap-hold "Just intonation" -> ice shatter -> JI layout, 12-TET pitches ----
   // Tap-hold again -> the blue half melts away -> pure JI. Plain taps behave as before.
-  function jiBtn() { return document.querySelector('#tuning-chips button[data-value="ji"]'); }
-  function refreshIntonationBtn() {
-    const b = jiBtn();
-    if (!b) return;
-    const hyb = state.tuning === "ji" && !!state.jiEt;
-    if (hyb === b.classList.contains("hybrid") && (hyb ? b.querySelector(".hb-t") : !b.querySelector(".hb-t"))) return;
-    b.classList.toggle("hybrid", hyb);
-    if (hyb) {
-      b.innerHTML = '<span class="hb-blue"></span><span class="hb-t">Just</span><span class="hb-b">12-TET</span>';
-      b.setAttribute("aria-label", "Just intonation layout, 12-TET tuning (hybrid). Hold to return to pure just intonation.");
-      b.title = "Hybrid: just-intonation layout tuned to 12-TET. Tap-hold to return to pure JI.";
-    } else {
-      b.textContent = "Just intonation";
-      b.removeAttribute("aria-label");
-      b.title = "Tap-hold: keep this layout but tune it 12-TET";
-    }
+  function jiBtn() { return document.getElementById("tuning-switch") || document.querySelector('#tuning-chips button[data-value="ji"]'); }
+  function setTuning(v, hybrid) {
+    if (v !== "ji" && v !== "et") return;
+    const wantHyb = v === "ji" && !!hybrid;
+    if (state.tuning === v && !!state.jiEt === wantHyb) return;
+    state.tuning = v;
+    state.jiEt = wantHyb;
+    persist();
+    refreshChips();
+    renderPads();
+    retriggerSounding();
   }
+  function refreshTuningSwitch() {
+    const just = state.tuning === "ji";
+    const hyb = just && !!state.jiEt;
+    const sw = document.getElementById("tuning-switch");
+    if (sw) {
+      sw.setAttribute("aria-checked", just ? "true" : "false");
+      sw.setAttribute("aria-label", hyb ? "Just, 12-TET pitches" : (just ? "Just" : "12-TET"));
+    }
+    const et = document.getElementById("tun-et");
+    const ji = document.getElementById("tun-ji");
+    if (et) et.classList.toggle("on", !just);
+    if (ji) ji.classList.toggle("on", just);
+    const cap = document.getElementById("tun-hybrid");
+    if (cap) cap.hidden = !hyb;
+  }
+  function refreshIntonationBtn() { refreshTuningSwitch(); }
 
   // Short synthesized sounds, routed into the master chain (so the limiter sees them). Quiet by design.
   function fxBurst(t, dur, hp, gain) {
@@ -5942,12 +6127,9 @@
     const was = !!state.jiEt && state.tuning === "ji";
     if (on === was) return;
     ensureAudio();
+    state.tuning = "ji";
     state.jiEt = !!on;
-    if (state.tuning !== "ji") {
-      switchMode(function () { state.tuning = "ji"; state.layout = lastJiLayout; });
-    } else {
-      persist(); retuneSounding();
-    }
+    persist(); retuneSounding();
     refreshChips(); refreshIntonationBtn();
     if (on) {
       CPKit.haptics.play("click", 1);
@@ -5979,7 +6161,7 @@
       const tick = function (now) { if (!h) return; btn.style.setProperty("--frost", Math.min(1, (now - t0) / ms).toFixed(3)); if (now - t0 < ms) h.raf = requestAnimationFrame(tick); };
       h.raf = requestAnimationFrame(tick);
       h.timer = setTimeout(function () {
-        stop(true); swallow = true; setTimeout(function () { swallow = false; }, 700);
+        stop(true); swallow = true;
         setHybrid(!(state.tuning === "ji" && state.jiEt));
       }, ms);
     });
@@ -5994,16 +6176,23 @@
       { value: "et", label: "12-TET" },
       { value: "ji", label: "Just intonation" },
     ], function () { return state.tuning; }, function (v) {
-      if (v === state.tuning) return;
-      state.jiEt = false;
-      switchMode(function () {
-        state.tuning = v;
-        if (state.layout === "scale") return;   // the Diatonic layout keeps its pads; only the pitch system changes
-        if (v === "ji") state.layout = lastJiLayout;
-        else state.layout = modes.et.layout === "allroots" ? "allroots" : "diatonic";
-      });
+      setTuning(v, false);
     });
-
+    const sw = document.getElementById("tuning-switch");
+    if (sw && !sw.dataset.bound) {
+      sw.dataset.bound = "1";
+      sw.addEventListener("click", function () { setTuning(state.tuning === "ji" ? "et" : "ji", false); });
+    }
+    const labJi = document.getElementById("tun-ji");
+    if (labJi && !labJi.dataset.bound) {
+      labJi.dataset.bound = "1";
+      labJi.addEventListener("click", function () { setTuning("ji", false); });
+    }
+    const labEt = document.getElementById("tun-et");
+    if (labEt && !labEt.dataset.bound) {
+      labEt.dataset.bound = "1";
+      labEt.addEventListener("click", function () { setTuning("et", false); });
+    }
     bindIntonationHold();
     refreshIntonationBtn();
     buildLayoutChips();
@@ -6205,7 +6394,7 @@
   // Tap toggles the extra root an octave below / above; a vertical drag sets its
   // level (0–100%). Changes fade in or out on any chord that is already sounding.
   function saEndsVisible() {
-    return !(state.tuning === "ji" && state.layout === "swara") && state.layout !== "scale";
+    return state.layout !== "swara" && state.layout !== "scale";
   }
   function saEndLabel(which) {
     if (state.tuning === "ji") return "Sa";
@@ -6319,7 +6508,7 @@
 
   // ---- Compact menu (slim bar + pull-down overlay) ----------------------------
   function isCompact() {
-    const swara = state.tuning === "ji" && state.layout === "swara";
+    const swara = state.layout === "swara";
     return state.menuMode === "compact" || (state.menuMode === "auto" && swara);
   }
   function applyMenuMode() {
@@ -6328,13 +6517,13 @@
     document.body.classList.toggle("compact", c);
     if (!c) document.body.classList.remove("menu-open");
     const f = document.getElementById("focus-shift");
-    if (f) f.hidden = !(state.tuning === "ji" && state.layout === "swara" && state.swaraShape === "focus");
+    if (f) f.hidden = !(state.layout === "swara" && state.swaraShape === "focus");
     refreshMenuBar();
   }
   function refreshMenuBar() {
     const t = document.getElementById("menu-bar-text");
     if (!t) return;
-    const swara = state.tuning === "ji" && state.layout === "swara";
+    const swara = state.layout === "swara";
     const lay = state.layout === "scale" ? state.dia.name : state.tuning === "et" ? (state.layout === "diatonic" ? SCALES[state.scale].label : "All roots") : (swara ? "Chromatic" : "JI chords");
     const hz = etHz(state.root, state.octave);
     t.textContent = (state.tuning === "et" ? "12-TET" : (state.jiEt ? "JI/12-TET" : "JI")) + " · " + (state.tuning === "et" ? "Key " : "Sa ") + dispPc(state.root) + state.octave + " (" + hz.toFixed(1) + " Hz) · " + lay + (state.latchMode === "on" ? " · Latch on" : (state.latchMode === "hold" ? " · Latch hold" : "")) + (pinned.size ? " · " + pinned.size + " pinned" : "");
@@ -6380,6 +6569,32 @@
     document.getElementById("sb-" + k).addEventListener("click", function () { if (state.dia.dir !== k) setDia({ dir: k }); });
   });
   document.getElementById("sb-main").addEventListener("click", function () { if (CP.openScale) CP.openScale(); });
+  function upsertCustomScale(s) {
+    const C = window.CPCustomScales;
+    if (!C) return null;
+    const one = C.oneFrom(s);
+    if (!one) return null;
+    one.name = C.uniqueName(one.name, customScales, one.id);
+    const i = customScales.findIndex(function (x) { return x.id === one.id; });
+    if (i >= 0) customScales[i] = one; else customScales.unshift(one);
+    persist();
+    return one;
+  }
+  function deleteCustomScale(id) {
+    customScales = customScales.filter(function (x) { return x.id !== id; });
+    persist();
+  }
+  function applyCustomScale(s) {
+    const C = window.CPCustomScales;
+    const one = C ? C.oneFrom(s) : s;
+    if (!one) return;
+    const notes = one.notes.slice();
+    enterScale({
+      id: one.id, name: one.name, kind: "custom", sys: "hindustani", custom: true,
+      aro: notes, ava: notes, vadi: null, samvadi: null, info: "custom · " + notes.length + " swars",
+      split: "union", dir: "asc",
+    });
+  }
   function enterScale(patchObj, root) {
     const go = function () { if (patchObj || root != null) setDia(patchObj || {}, root); };
     if (state.layout !== "scale") { switchMode(function () { state.layout = "scale"; }); go(); }
@@ -6433,7 +6648,7 @@
 
   window.CP = window.CP || {};
   Object.assign(window.CP, {
-    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, decoratePaEmph: decoratePaEmph, isPaPad: isPaPad, soundingPc: soundingPc, stepRoot: stepRoot, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
+    state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, decoratePaEmph: decoratePaEmph, isPaPad: isPaPad, soundingPc: soundingPc, stepRoot: stepRoot, setTuning: setTuning, padsForState: padsForState, chordNotes: chordNotes, scaleHz: scaleHz, swaraPads: swaraPads, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
     setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
@@ -6452,7 +6667,7 @@
     getPatch: function () { return JSON.parse(JSON.stringify(patch)); },
     setPatch: function (p, retrig) { patch = ChordPadsAudio.mergePatch(p); if (engine) engine.setPatch(patch); lastPitches = null; persist(); if (retrig) retriggerSounding(); },
     rebuildRoots: function () { buildMenu(); refreshChips(); renderPads(); },
-    setDia: setDia, getDia: function () { return JSON.parse(JSON.stringify(state.dia)); }, enterScale: enterScale, refreshScaleBar: refreshScaleBar, scaleHz: scaleHz, noteName: noteNameFor, scalePads: scalePads, sanitizeDia: sanitizeDia, diaLabelMode: diaLabelMode,
+    setDia: setDia, getDia: function () { return JSON.parse(JSON.stringify(state.dia)); }, getCustomScales: function () { return customScales.slice(); }, setCustomScales: function (list) { customScales = (window.CPCustomScales ? CPCustomScales.fromList(list) : (list || [])).slice(); persist(); }, upsertCustomScale: upsertCustomScale, deleteCustomScale: deleteCustomScale, applyCustomScale: applyCustomScale, enterScale: enterScale, refreshScaleBar: refreshScaleBar, scaleHz: scaleHz, noteName: noteNameFor, scalePads: scalePads, sanitizeDia: sanitizeDia, diaLabelMode: diaLabelMode,
     applyMenuMode: applyMenuMode, openMenu: openMenu, closeMenu: closeMenu, refreshMenuBar: refreshMenuBar,
     snapshot: function () {
       snapshotCurrent();
@@ -8095,6 +8310,7 @@
   function sysFilter() { return kind === "raag" || kind === "thaat" ? "hindustani" : (kind === "western" ? "western" : undefined); }
   function renderResults() {
     resultsEl.innerHTML = "";
+    renderCustoms(resultsEl);
     let list = S.search(q, { system: sysFilter(), limit: q.trim() ? 14 : 60, hour: new Date().getHours() });
     if (kind === "raag") list = list.filter(function (r) { return r.entry.kind === "raag"; });
     if (kind === "thaat") list = list.filter(function (r) { return r.entry.kind === "thaat"; });
@@ -8246,6 +8462,8 @@
     input.setAttribute("aria-label", "Search raag or scale"); input.autocomplete = "off"; input.autocapitalize = "none"; input.spellcheck = false; input.enterKeyHint = "search";
     top.appendChild(input);
     seg(top, [["all", "All"], ["raag", "Raags"], ["thaat", "Thaats"], ["western", "Western"]], kind, function (v) { kind = v; build(); input.value = q; }, "Search in");
+    const buildBtn = btn("chip sx-build", "Build your own", function () { openBuildWizard(null); });
+    top.appendChild(buildBtn);
     body.appendChild(top);
     resultsEl = h("div", "sx-results"); body.appendChild(resultsEl);
     rest = h("div", "sx-rest"); body.appendChild(rest);
@@ -8261,6 +8479,160 @@
   window.CP.openScale = function () { sheet.open(); };
   $("sb-edit").addEventListener("click", function () { sheet.open(); });
   window.CP.scaleSearch = function (query, opts) { return S.search(query, opts).map(function (r) { return { id: r.entry.id, name: r.entry.name, score: r.score, tonic: r.tonic }; }); };
+
+  // ---- Build your own (t172u) --------------------------------------------------------------
+  const C = window.CPCustomScales;
+  let buildEdit = null, buildNotes = [0], buildBase = "kalyan", buildName = C ? C.DEFAULT_NAME : "Custom";
+  let previewChord = null, previewT = 0, scalePlayT = 0, scalePlayI = 0;
+  function customsList() { return (CP.getCustomScales ? CP.getCustomScales() : []) || []; }
+  function swOfName(pc) {
+    if (window.CPScript && CPScript.swara) return CPScript.swara(pc, (CP.state && CP.state.script) || "roman");
+    return (C && C.SW_ROMAN[pc]) || String(pc);
+  }
+  function renderCustoms(host) {
+    const box = h("div", "sx-customs");
+    box.appendChild(h("div", "sx-rh", "Custom"));
+    const qq = (q || "").trim().toLowerCase();
+    const list = customsList().filter(function (s) { return !qq || String(s.name).toLowerCase().indexOf(qq) >= 0; });
+    if (!list.length) { box.appendChild(h("p", "sx-s", "No custom scales yet.")); host.appendChild(box); return; }
+    const d = CP.state.dia || {};
+    list.forEach(function (s) {
+      const row = h("div", "cus-row");
+      const cur = d.name === s.name && JSON.stringify((d.aro || []).slice().sort()) === JSON.stringify(s.notes.slice().sort());
+      if (cur) row.setAttribute("data-current", "1");
+      const main = h("button", "cus-main"); main.type = "button";
+      main.appendChild(h("span", "cus-n", s.name));
+      main.appendChild(h("span", "cus-notes", s.notes.map(swOfName).join(" ")));
+      main.addEventListener("click", function () { CP.applyCustomScale(s); refreshRest(); });
+      row.appendChild(main);
+      row.appendChild(btn("chip tiny", "Edit", function () { openBuildWizard(s); }));
+      row.appendChild(btn("chip tiny", "Delete", function () {
+        if (row.dataset.sure === "1") { CP.deleteCustomScale(s.id); renderResults(); refreshRest(); }
+        else { row.dataset.sure = "1"; row.querySelectorAll("button")[2].textContent = "Delete?"; }
+      }));
+      box.appendChild(row);
+    });
+    host.appendChild(box);
+  }
+  function stopPreview() {
+    clearTimeout(previewT); clearTimeout(scalePlayT);
+    if (previewChord && CP.engine) { try { CP.engine.releaseChord(previewChord); } catch (e) {} }
+    previewChord = null; scalePlayI = 0;
+  }
+  function previewSwar(pc) {
+    stopPreview();
+    if (CP.ensureAudio) CP.ensureAudio();
+    if (!CP.engine) return;
+    const hz = CP.scaleHz(pc);
+    previewChord = CP.engine.startChord([{ id: "pv", hz: hz, amp: 0.9, label: "" }], 0.85);
+    previewT = setTimeout(function () { stopPreview(); }, 420);
+  }
+  function playBuiltScale(notes) {
+    stopPreview();
+    if (CP.ensureAudio) CP.ensureAudio();
+    if (!CP.engine) return;
+    const seq = (C ? C.sanitize(notes) : notes).slice();
+    scalePlayI = 0;
+    const step = function () {
+      if (scalePlayI >= seq.length) { stopPreview(); return; }
+      const pc = seq[scalePlayI++];
+      if (previewChord) { try { CP.engine.releaseChord(previewChord); } catch (e) {} }
+      previewChord = CP.engine.startChord([{ id: "pv", hz: CP.scaleHz(pc), amp: 0.9, label: "" }], 0.85);
+      scalePlayT = setTimeout(step, 280);
+    };
+    step();
+  }
+  function openBuildWizard(editing) {
+    if (!C) return;
+    buildEdit = editing || null;
+    const curNotes = C.sanitize(((CP.state.dia && CP.state.dia.aro) || []).concat((CP.state.dia && CP.state.dia.ava) || []));
+    if (editing) { buildNotes = editing.notes.slice(); buildBase = ""; buildName = editing.name; }
+    else { buildBase = "kalyan"; buildNotes = C.notesForBase("kalyan", curNotes); buildName = C.DEFAULT_NAME; }
+    const dlg = document.getElementById("dlg-build-raag");
+    if (!dlg) return;
+    dlg.hidden = false;
+    renderWizard();
+  }
+  function closeBuildWizard() {
+    stopPreview();
+    const dlg = document.getElementById("dlg-build-raag");
+    if (dlg) dlg.hidden = true;
+    buildEdit = null;
+  }
+  function renderWizard() {
+    const dlg = document.getElementById("dlg-build-raag");
+    if (!dlg || !C) return;
+    const panel = dlg.querySelector(".dlg-panel");
+    panel.innerHTML = "";
+    const head = h("div", "br-head");
+    const title = h("h2", null, buildEdit ? "Edit custom" : "Build your own");
+    title.id = "build-raag-title";
+    head.appendChild(title);
+    panel.appendChild(head);
+    head.appendChild(btn("chip tiny", "Cancel", closeBuildWizard));
+    panel.appendChild(h("p", "br-lead", "Start from a thaat, a blank Sa, or the current raag, then tap swars on or off."));
+    panel.appendChild(h("div", "br-lab", "BASE"));
+    const bases = h("div", "br-bases");
+    const items = [{ id: C.BLANK_ID, name: "Blank (Sa only)" }, { id: C.CURRENT_ID, name: "Current raag" }].concat(C.THAATS);
+    items.forEach(function (it) {
+      const b = btn("", it.name, function () {
+        buildBase = it.id;
+        const cur = C.sanitize(((CP.state.dia && CP.state.dia.aro) || []).concat((CP.state.dia && CP.state.dia.ava) || []));
+        buildNotes = C.notesForBase(it.id, cur);
+        renderWizard();
+      });
+      b.setAttribute("aria-pressed", String(buildBase === it.id));
+      bases.appendChild(b);
+    });
+    panel.appendChild(bases);
+    panel.appendChild(h("div", "br-lab", "SWARS"));
+    panel.appendChild(h("p", "br-lead", "Tap to turn a swar on or off and hear it. Sa stays on. Pa off is Pa-varjit."));
+    const wheel = h("div", "swar-wheel");
+    const R = 113, cx = 140, cy = 140;
+    for (let pc = 0; pc < 12; pc++) {
+      const ang = (-90 + pc * 30) * Math.PI / 180;
+      const b = h("button", "sw-node" + (buildNotes.indexOf(pc) >= 0 ? " on" : ""));
+      b.type = "button";
+      b.style.left = (cx + R * Math.cos(ang)) + "px";
+      b.style.top = (cy + R * Math.sin(ang)) + "px";
+      b.setAttribute("aria-pressed", String(buildNotes.indexOf(pc) >= 0));
+      if (pc === 0) b.setAttribute("aria-disabled", "true");
+      b.appendChild(h("span", "sw-rom", C.SW_ROMAN[pc]));
+      b.appendChild(h("span", "sw-deva", C.SW_DEVA[pc]));
+      if (C.VARIANT[pc]) b.appendChild(h("span", "sw-var", C.VARIANT[pc]));
+      b.addEventListener("click", function () {
+        buildNotes = C.toggle(buildNotes, pc);
+        buildBase = "";
+        previewSwar(pc);
+        renderWizard();
+      });
+      wheel.appendChild(b);
+    }
+    panel.appendChild(wheel);
+    const playRow = h("div", "br-play");
+    playRow.appendChild(btn("chip", "Play scale", function () { playBuiltScale(buildNotes); }));
+    panel.appendChild(playRow);
+    panel.appendChild(h("div", "br-lab", "NAME"));
+    const name = h("input", "br-name"); name.type = "text"; name.value = buildName; name.placeholder = "Custom";
+    name.addEventListener("input", function () { buildName = name.value; });
+    panel.appendChild(name);
+    const act = h("div", "br-actions");
+    act.appendChild(btn("chip", "Cancel", closeBuildWizard));
+    act.appendChild(btn("chip led", "Apply", function () {
+      const saved = CP.upsertCustomScale({ id: buildEdit ? buildEdit.id : C.newId(), name: buildName, notes: buildNotes });
+      if (saved) CP.applyCustomScale(saved);
+      closeBuildWizard();
+      build();
+    }));
+    panel.appendChild(act);
+  }
+  const dlgEl = document.getElementById("dlg-build-raag");
+  if (dlgEl) {
+    dlgEl.addEventListener("click", function (e) { if (e.target && e.target.hasAttribute("data-close-build")) closeBuildWizard(); });
+  }
+  window.CP.openBuildWizard = openBuildWizard;
+  window.CP.closeBuildWizard = closeBuildWizard;
+
 })();
 </script>
 
