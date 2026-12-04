@@ -3300,7 +3300,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.7";
+  const WEB_VERSION = "1.5.8";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -6967,11 +6967,21 @@
   let raf = 0, lastTileKey = "";
   const fullTiles = [], stripTiles = [];
   function clearTiles() { fullTiles.concat(stripTiles).forEach(function (t) { if (t) t.classList.remove("now", "muted-cycle"); }); lastTileKey = ""; }
+  // Prefer outputLatency when it looks real. Do not add baseLatency on top:
+  // many Chromes already include it in outputLatency. Fall back to baseLatency
+  // when outputLatency is 0 / missing / implausibly large (>= 500 ms).
+  function outputDelay(ctx) {
+    const out = ctx.outputLatency || 0;
+    const base = ctx.baseLatency || 0;
+    if (out > 0 && isFinite(out) && out < 0.5) return out;
+    return (base > 0 && isFinite(base)) ? base : 0;
+  }
   function audibleNow() {
     const ctx = CP.getCtx(); if (!ctx) return 0;
-    return ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0);
+    return ctx.currentTime - outputDelay(ctx);
   }
   CP.audibleNow = audibleNow;
+  CP.outputDelay = outputDelay;
   function loop() {
     if (raf) return;
     const step = function () {
@@ -6994,7 +7004,7 @@
   setInterval(function () {
     if (!playing || !metro || !M.haptic) { lastHapClock = -1; return; }
     const ctx = CP.getCtx(); if (!ctx) return;
-    const now = ctx.currentTime, lat = (ctx.outputLatency || 0) + (ctx.baseLatency || 0);
+    const now = ctx.currentTime, lat = outputDelay(ctx);
     // the audio clock can sit still while the output device starts; never extrapolate from a frozen clock
     const frozen = now === lastHapClock || lastHapClock < 0; lastHapClock = now;
     if (frozen || ctx.state !== "running") return;

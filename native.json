@@ -1,9 +1,9 @@
 {
-  "versionCode": 122,
-  "versionName": "2.1.7",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.7.apk",
-  "sha256": "3c1a2c0b272766a2a3640dc929051adf1f90d65ec5b222d3b8ec8a476ceddddf",
-  "sizeBytes": 13825195,
+  "versionCode": 123,
+  "versionName": "2.1.8",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.8.apk",
+  "sha256": "bbf9af97896ad5496091fa48ab85b39b037040bea7d45a11d432a7f1c177a71a",
+  "sizeBytes": 13713716,
   "minSdk": 26,
-  "notes": "Staged, not published: Portrait lock. Absolute vs Relative note labels are a separate switch from 12-TET / Just. Play-button and pad drones follow the tuning switch (Just vs 12-TET)."
+  "notes": "Staged, not published: Bol highlights stay in time with the clicks after the audio stream restarts (background/resume, Exclusive toggle). Presentation clock is remapped onto the engine frame clock; a 200 ms sanity guard falls back to the engine estimate."
 }
