@@ -1,5 +1,6 @@
 {
-  "version": "1.5.6",
+  "version": "1.5.7",
   "url": "https://hanitapps.github.io/chord-pads/index.html",
-  "sha256": "19cc9d1a6fb15fe671fb3d1d1d1993e7fa2dd2497f7f939eb9e4e8d6da366eac"
+  "sha256": "1f3ad712de2bb0be71b748640ecb7dfa6baa05848443b0e2af24e1bec085200f",
+  "orientation": "portrait"
 }
