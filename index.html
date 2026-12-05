@@ -1136,9 +1136,30 @@
   .sx-customs .cus-n { display: block; font-weight: 600; }
   .sx-customs .cus-notes { display: block; font-size: .8rem; color: var(--text3); }
   .sx-customs .cus-row[data-current="1"] .cus-main { box-shadow: inset 3px 0 0 var(--accent); padding-left: 8px; }
+
+  /* 1.5.12 visual metronome: top-edge pendulum + count-in badge */
+  #metro-light { position: fixed; top: 0; left: 0; right: 0; height: 10px; z-index: 80; pointer-events: none; }
+  #metro-light .ml-track { position: absolute; left: 6%; right: 6%; top: 55%; height: 1px; background: var(--accent); opacity: .1; border-radius: 1px; }
+  #metro-light .ml-dot { position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+    background: var(--accent); opacity: .48; box-shadow: 0 0 10px 4px color-mix(in srgb, var(--accent) 38%, transparent), 0 0 22px 8px color-mix(in srgb, var(--accent) 16%, transparent);
+    will-change: left, opacity, transform; }
+  #metro-light.idle .ml-dot { opacity: .28; }
+  #metro-light.sam .ml-dot { opacity: .8; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+  #count-in-badge { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); z-index: 81; pointer-events: none;
+    font-size: 3.4rem; font-weight: 500; letter-spacing: -0.04em; color: var(--accent); line-height: 1;
+    background: color-mix(in srgb, var(--s1) 55%, transparent); padding: 4px 18px; border-radius: 16px; }
+  #count-in-badge[hidden] { display: none; }
+  .count-in-len { margin-left: auto; font-size: .66rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    #metro-light .ml-dot { left: 50% !important; }
+    #metro-light.sam .ml-dot { opacity: .48; width: 10px; height: 10px; margin: -5px 0 0 -5px; }
+  }
 </style>
 </head>
 <body>
+  <div id="metro-light" class="idle" aria-hidden="true"><div class="ml-track"></div><div class="ml-dot"></div></div>
+  <div id="count-in-badge" hidden aria-live="polite"></div>
+
   <div id="press-prompt" hidden>
     <p>Calibrate finger pressure? Soft then firm taps teach the pads your touch. You can also do this later in Settings.</p>
     <button type="button" class="chip" id="press-later">Later</button>
@@ -3302,13 +3323,26 @@
       let cycSpb = 0.75;  // seconds per beat used for the current anchor
       let anchorBeat = 0; // beat offset inside the cycle where cycStart/cycSpb anchor applies
       let evIdx = 0, inCount = false, cycMuted = false;
+      let beatsAtCycStart = 0, countInEndBeat = 0;
       const queue = []; // {time, tile, cycle, muted, kind}
 
       function secPerBeat() { return 60 / st.bpm; }
       function curEvents() {
         const p = st.pattern; if (!p) return [];
         if (inCount) {
-          if (!p._count) { p._count = []; for (let b = 0; b < p.countBeats; b++) p._count.push({ off: b, tile: -1, sound: "click", vel: b === 0 ? 0.9 : 0.6, hi: b === 0, kind: b === 0 ? "sam" : "beat", countIn: true }); }
+          if (!p._count) {
+            p._count = [];
+            for (let b = 0; b < p.countBeats; b++) {
+              let kind = b === 0 ? "sam" : "beat";
+              const evs = p.events || [];
+              const cycle = Math.max(1, Math.round(p.beats || 0));
+              const matra = b % cycle;
+              for (let i = 0; i < evs.length; i++) { if (evs[i].tile === matra) { kind = evs[i].kind; break; } }
+              if (matra === 0) kind = "sam";
+              const vel = kind === "sam" ? 0.9 : (kind === "khali" ? 0.55 : 0.6);
+              p._count.push({ off: b, tile: -1, sound: "click", vel: vel, hi: kind === "sam" || kind === "tali", kind: kind, countIn: true, primary: true });
+            }
+          }
           return p._count;
         }
         return p.events;
@@ -3322,6 +3356,7 @@
       }
       function endCycle() {
         const tEnd = timeAt(cycLen());
+        beatsAtCycStart += cycLen();
         if (inCount) { countInLeft--; }
         else {
           cycleIndex++;
@@ -3368,6 +3403,8 @@
         if (st.playing) return;
         st.playing = true;
         cycleIndex = 0; countInLeft = st.countIn | 0; queue.length = 0;
+        beatsAtCycStart = 0;
+        countInEndBeat = (st.countIn | 0) * ((st.pattern && st.pattern.countBeats) || 0);
         if (st.trainer && st.trainer.on) st.bpm = st.trainer.start;
         beginCycle(Math.max(ctx.currentTime + 0.06, atTime || 0));
         pump();
@@ -3409,6 +3446,24 @@
         pending: function () { return { on: pendingOn, applyTime: pendingApplyTime, liveLaykari: liveLaykari }; },
         setLiveLaykari: function (v) { liveLaykari = v; },
         cycle: function () { return cycleIndex; },
+        clock: function (atTime) {
+          const t = atTime == null ? (ctx && ctx.currentTime) || 0 : atTime;
+          const phase = beatPhase(t, cycStart, cycSpb, anchorBeat, beatsAtCycStart);
+          const inCountNow = !!st.playing && phase < countInEndBeat - 1e-9;
+          const cb = (st.pattern && st.pattern.countBeats) || 0;
+          return {
+            playing: !!st.playing,
+            inCount: inCountNow,
+            phase: phase,
+            spb: cycSpb,
+            countBeats: cb,
+            countInEndBeat: countInEndBeat,
+            cycleBeats: (st.pattern && st.pattern.beats) || 0,
+            countdown: st.playing ? countInCountdown(phase, countInEndBeat) : 0,
+            pendulum: pendulumX(!!st.playing, phase, false),
+            sam: isSamBeat(phase, (st.pattern && st.pattern.beats) || 1, countInEndBeat),
+          };
+        },
       };
     }
 
@@ -3446,7 +3501,7 @@
           events.push({ off: off0 + (k * slot) / list.length, tile: bolIdx, sound: kindB, vel: k === 0 ? vel : vel * 0.8, hi: false, kind: kind, primary: k === 0 });
         });
       }
-      return { beats: N, events: events, countBeats: Math.min(N, 4) };
+      return { beats: N, events: events, countBeats: countInBeats(taal) };
     }
     // Time signature: beats from groups; subdivisions; swing on 8th or 16th pairs.
     function buildMeter(cfg) {
@@ -3473,16 +3528,97 @@
         }
       }
       events.sort(function (a, b) { return a.off - b.off; });
-      return { beats: beats, events: events, countBeats: beats };
+      return { beats: beats, events: events, countBeats: countInBeats(cfg) };
     }
-    return { create: create, buildTaal: buildTaal, buildMeter: buildMeter, strokes: strokes, bolKind: bolKind, LEVEL: LEVEL };
+    /**
+     * Count-in length. Named taals use an explicit table (every taal in the app has an
+     * entry). Hanit's approved lengths are used where he gave them; every other taal is
+     * stored as 4. Time-signature meters (groups / num+den, or a raw groups array) still
+     * use the equal-parts fallback.
+     */
+    const COUNT_IN_BEATS = {
+      Dadra: 6, Rupak: 7, Teevra: 7, Keherwa: 4,
+      Jhaptaal: 5, Sooltaal: 5, Ektaal: 6, Chautaal: 6,
+      Dhamar: 7, Jhoomra: 7, Gajjhampa: 4, Teentaal: 4,
+      Brahmtaal: 4,
+      Tilwada: 4, Deepchandi: 4, "Aada Chautaal": 4,
+      Punjabi: 4, Jat: 4, Dhumali: 4, Bhajani: 4,
+      Khemta: 4, Pashto: 4, "Pancham Sawari": 4,
+      "Matta Taal": 4, Chandrakreeda: 4,
+    };
+    const COUNT_IN_DEFAULT_TAALS = [
+      "Tilwada", "Deepchandi", "Aada Chautaal", "Punjabi", "Jat", "Dhumali",
+      "Bhajani", "Khemta", "Pashto", "Pancham Sawari", "Matta Taal", "Chandrakreeda",
+    ];
+    function equalPartsCountIn(cycle, groups) {
+      const n = cycle | 0;
+      if (n <= 0) return 4;
+      if (n < 4) return n * Math.ceil(4 / n);
+      const bounds = {};
+      let s = 0;
+      (groups || []).forEach(function (v) { if (v > 0) { s += v; bounds[s] = 1; } });
+      bounds[n] = 1;
+      for (let d = 4; d <= n; d++) if (n % d === 0 && bounds[d]) return d;
+      return n;
+    }
+    function countInBeats(spec) {
+      if (spec && typeof spec === "object" && !Array.isArray(spec) && spec.name) {
+        return COUNT_IN_BEATS[spec.name] != null ? COUNT_IN_BEATS[spec.name] : 4;
+      }
+      var groups, i, n, d;
+      if (Array.isArray(spec)) {
+        groups = spec;
+        n = groups.filter(function (x) { return x > 0; }).reduce(function (a, b) { return a + b; }, 0);
+        return equalPartsCountIn(n, groups);
+      }
+      if (spec && (spec.vibhags || spec.matras != null)) {
+        // named-less taal-shaped object: still a taal, default 4 (not equal-parts)
+        return 4;
+      }
+      groups = (spec && spec.groups) || [];
+      if (!groups.length) {
+        n = (spec && spec.num) || 0; d = (spec && spec.den) || 4;
+        if (d === 8 && n >= 6 && n % 3 === 0) {
+          groups = []; for (i = 0; i < n / 3; i++) groups.push(3);
+        } else if (n > 0) {
+          groups = []; for (i = 0; i < n; i++) groups.push(1);
+        }
+      }
+      n = groups.filter(function (x) { return x > 0; }).reduce(function (a, b) { return a + b; }, 0);
+      return equalPartsCountIn(n, groups);
+    }
+
+    /** Pendulum x in [-1, 1]: -1 left end, +1 right end, 0 center. Ends exactly on each beat (cos, slows at the ends). One swing per beat. */
+    function pendulumX(playing, beatPhase, reduced) {
+      if (!playing || reduced) return 0;
+      return -Math.cos(Math.PI * beatPhase);
+    }
+    /** Remaining count-in clicks, including the current beat. 0 means hide (on/after sam, or no count-in). */
+    function countInCountdown(phase, countInEndBeat) {
+      if (!(countInEndBeat > 0) || phase >= countInEndBeat - 1e-9) return 0;
+      return Math.round(countInEndBeat - Math.floor(Math.max(0, phase)));
+    }
+    /** Continuous beat phase: beatsAtCycStart + anchorBeat + (atTime - cycStart) / spb. */
+    function beatPhase(atTime, cycStart, spb, anchorBeat, beatsAtCycStart) {
+      if (!(spb > 0)) return (beatsAtCycStart || 0) + (anchorBeat || 0);
+      return (beatsAtCycStart || 0) + (anchorBeat || 0) + (atTime - cycStart) / spb;
+    }
+    function isSamBeat(phase, cycleBeats, countInEndBeat) {
+      const c = Math.max(1, cycleBeats | 0);
+      const end = countInEndBeat || 0;
+      const adj = phase >= end - 1e-9 ? phase - end : phase;
+      const i = Math.floor(adj + 1e-9);
+      return ((i % c) + c) % c === 0;
+    }
+
+    return { create: create, buildTaal: buildTaal, buildMeter: buildMeter, strokes: strokes, bolKind: bolKind, LEVEL: LEVEL, countInBeats: countInBeats, COUNT_IN_BEATS: COUNT_IN_BEATS, COUNT_IN_DEFAULT_TAALS: COUNT_IN_DEFAULT_TAALS, equalPartsCountIn: equalPartsCountIn, pendulumX: pendulumX, countInCountdown: countInCountdown, beatPhase: beatPhase, isSamBeat: isSamBeat };
   })();
   window.ChordPadsMetro = ChordPadsMetro;
 
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.11";
+  const WEB_VERSION = "1.5.12";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -7302,6 +7438,7 @@
     if (metro && metro.setLiveLaykari) metro.setLiveLaykari(M.hind.laykari);
     clearTiles(); updatePlayUI();
     if (typeof refreshLaykariPending === "function") refreshLaykariPending();
+    if (typeof updateMetroVisuals === "function") updateMetroVisuals();
   }
   function toggle() { if (playing) stop(); else play(); }
   CP.metroPlay = play; CP.metroStop = stop;
@@ -7352,6 +7489,7 @@
         });
       }
       refreshLaykariPending();
+      updateMetroVisuals();
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
@@ -7437,6 +7575,38 @@
     }
     return b;
   }
+
+  function countInLabel() {
+    var unit;
+    if (M.tab === "hind") unit = ChordPadsMetro.countInBeats(taalByName(M.hind.taal));
+    else unit = ChordPadsMetro.countInBeats({ groups: M.ts.groups, num: M.ts.num, den: M.ts.den });
+    var n = (M.countIn > 1) ? unit * M.countIn : unit;
+    return "Count-in " + n;
+  }
+  function updateMetroVisuals() {
+    var light = $("metro-light"), badge = $("count-in-badge");
+    var reduced = (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || !!window.__cpPendulumX;
+    var x, n = 0, sam = false, playingNow = !!(playing && metro);
+    if (window.__cpPendulumX != null) x = +window.__cpPendulumX;
+    else if (playingNow) {
+      var ck = metro.clock(audibleNow());
+      x = ChordPadsMetro.pendulumX(true, ck.phase, reduced);
+      n = ck.countdown;
+      sam = !reduced && ck.sam;
+    } else x = 0;
+    if (light) {
+      var dot = light.querySelector(".ml-dot");
+      if (dot) dot.style.left = (50 + x * 44) + "%";
+      light.classList.toggle("idle", !playingNow);
+      light.classList.toggle("sam", !!sam);
+    }
+    if (badge) {
+      if (window.__cpCountInBadge != null) n = +window.__cpCountInBadge;
+      badge.hidden = !(n > 0);
+      if (n > 0) { badge.textContent = String(n); badge.setAttribute("aria-label", "Count-in " + n); }
+    }
+  }
+
   function renderTiles(host, compact, arr) {
     arr.length = 0;
     host.innerHTML = "";
@@ -7465,7 +7635,7 @@
     const s = $("metro-strip"); if (s.hidden) return;
     s.innerHTML = "";
     const info = h("div", "ms-info");
-    info.textContent = (M.tab === "hind" ? taalByName(M.hind.taal).name : M.ts.num + "/" + M.ts.den) + " · " + Math.round(curBpm());
+    info.textContent = (M.tab === "hind" ? taalByName(M.hind.taal).name : M.ts.num + "/" + M.ts.den) + " · " + Math.round(curBpm()) + " · " + countInLabel();
     s.appendChild(info);
     const tl = h("div", "ms-tiles"); s.appendChild(tl);
     renderTiles(tl, true, stripTiles);
@@ -7635,16 +7805,19 @@
       laySel();
       host.appendChild(lr);
     }
+    const head = h("div", "tiles-head");
     if (M.tab === "hind") {
       const cur = taalByName(M.hind.taal);
-      const head = h("div", "tiles-head");
       head.appendChild(h("span", "tiles-title", (cur.name || "Taal") + " · " + cur.matras + " matras"));
       const ib = h("button"); ib.type = "button"; ib.id = "taal-info-btn"; ib.setAttribute("aria-label", "Taal info");
       const ii = h("span", "info-i", "i"); ib.appendChild(ii);
       ib.addEventListener("click", function (e) { e.stopPropagation(); openTaalInfo(); });
       head.appendChild(ib);
-      host.appendChild(head);
+    } else {
+      head.appendChild(h("span", "tiles-title", M.ts.num + "/" + M.ts.den + " · " + (M.ts.groups || []).reduce(function (a, b) { return a + b; }, 0) + " beats"));
     }
+    head.appendChild(h("span", "count-in-len", countInLabel()));
+    host.appendChild(head);
     const th = h("div"); th.id = "tiles-host"; th.style.marginTop = "8px"; host.appendChild(th);
     renderTiles(th, false, fullTiles);
     const tb = h("div", "wrap-chips"); tb.style.marginTop = "6px";
@@ -8936,7 +9109,7 @@
   renderQuick();
   updatePlayUI();
   K.sheet("sheet-metro").el._onclose = function () { renderStrip(); };
-  window.__cpMetro = function () { return { M: M, metro: metro, playing: playing, fullTiles: fullTiles.length, stripTiles: stripTiles.length }; };
+  window.__cpMetro = function () { return { M: M, metro: metro, playing: playing, fullTiles: fullTiles.length, stripTiles: stripTiles.length, countInLabel: countInLabel, updateMetroVisuals: updateMetroVisuals, Metro: ChordPadsMetro }; };
 })();
 </script>
 
