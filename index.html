@@ -1393,8 +1393,17 @@
   // and .support() -> JSON. Rate-limited here so fast glides never become a buzz.
   const H = { mode: "subtle", metro: false, last: {}, lastAny: 0, support: null };
   const MIN_GAP = { tick: 45, lowtick: 45, click: 30, thud: 60, quickrise: 120, slowrise: 200, quickfall: 120, spin: 150 };
+  H.migrateMode = function (saved, schema) {
+    if (saved == null || saved === "") return "subtle";
+    if (schema >= 2) return (saved === "off" || saved === "subtle" || saved === "medium" || saved === "full") ? saved : "subtle";
+    if (saved === "subtle") return "medium";
+    if (saved === "off" || saved === "medium" || saved === "full") return saved;
+    return "subtle";
+  };
   H.play = function (kind, scale, opts) {
     if (H.mode === "off") return false;
+    const essential = !!(opts && (opts.essential || opts.metro));
+    if (H.mode === "subtle" && !essential) return false;
     const now = performance.now();
     const gap = MIN_GAP[kind] || 40;
     if (!(opts && opts.force)) {
@@ -1403,7 +1412,7 @@
     }
     H.last[kind] = now; H.lastAny = now;
     let s = Math.max(0.05, Math.min(1, scale == null ? 0.6 : scale));
-    if (H.mode === "subtle") s *= 0.55;
+    if (H.mode === "subtle" || H.mode === "medium") s *= 0.55;
     try {
       if (window.CPHapticsNative && window.CPHapticsNative.play) { window.CPHapticsNative.play(kind, s); return true; }
       if (navigator.vibrate) { navigator.vibrate(kind === "thud" ? 18 : (kind === "tick" || kind === "lowtick" ? 6 : 10)); return true; }
@@ -3618,7 +3627,7 @@
 </script>
 <script>
 (function () {
-  const WEB_VERSION = "1.5.12";
+  const WEB_VERSION = "1.5.13";
   window.CHORD_PADS_WEB_VERSION = WEB_VERSION;
   const STORAGE_KEY = "chordpads-state-v1";
   const A4 = 440;
@@ -3799,7 +3808,8 @@
     diaArrange: "ltr",       // ET diatonic: ltr | snake
     rootsArrange: "ltr",     // ET all roots: ltr | snake
     focusStart: 7,           // first swara index shown in focus mode (7 = madhya Sa)
-    haptics: "subtle",       // off | subtle | full
+    haptics: "subtle",       // off | subtle | medium | full  (new Subtle is reduced triggers; old subtle migrates to medium)
+    hapticsV: 2,
     metroHaptic: false,
     metroVolume: 0.7,
     // Diatonic (raag / scale) layout. Self-contained: the note sets are copied in, so it works with any data version.
@@ -3821,6 +3831,7 @@
       info: "",
     },
     latencyHint: "interactive", // interactive (Lowest) | balanced | playback (Safe)
+    sampleRate: 48000, // 44100 | 48000 (default) | 96000; applied on the next AudioContext
     autoLevel: true,          // pad-bus auto gain as more notes sound
     autoLevelAmt: 1,          // 0 = no drop, 1 = 1/sqrt(n)
     droneGroup: "basic",      // basic | triad | color | custom
@@ -3832,7 +3843,7 @@
     pressPromptAt: 0,
     mix: { ch: [{vol:0,route:0},{vol:0,route:0},{vol:0,route:0}], bus: [{vol:0,route:0},{vol:0,route:0},{vol:0,route:0}] },
   };
-  const PREF_KEYS = ["jiEt", "labelMode", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "settingsTab", "patchCardExpanded", "synthCards", "swaraShape", "swaraOffset", "swaraRows", "swaraCols", "swaraArrange", "gridArrange", "gridSaOct", "gridSaPos", "focusArrange", "scMirror", "swaraMirror", "gridMirror", "focusMirror", "diaMirror", "rootsMirror", "diaArrange", "rootsArrange", "focusStart", "haptics", "metroHaptic", "metroVolume", "latencyHint", "autoLevel", "autoLevelAmt", "droneGroup", "pressEnabled", "pressMin", "pressMax", "pressCalibrated", "pressPromptAt"];
+  const PREF_KEYS = ["jiEt", "labelMode", "holdMs", "bendSmoothMs", "script", "a4", "saFine", "bb", "menuMode", "settingsTab", "patchCardExpanded", "synthCards", "swaraShape", "swaraOffset", "swaraRows", "swaraCols", "swaraArrange", "gridArrange", "gridSaOct", "gridSaPos", "focusArrange", "scMirror", "swaraMirror", "gridMirror", "focusMirror", "diaMirror", "rootsMirror", "diaArrange", "rootsArrange", "focusStart", "haptics", "hapticsV", "metroHaptic", "metroVolume", "latencyHint", "sampleRate", "autoLevel", "autoLevelAmt", "droneGroup", "pressEnabled", "pressMin", "pressMax", "pressCalibrated", "pressPromptAt"];
   let patch = ChordPadsAudio.mergePatch(null);
 
   // latch / latchMode stay in sync. Writing the old boolean (tests, saved setups) maps
@@ -3881,7 +3892,7 @@
   }
   function cycleLatchMode() {
     const next = state.latchMode === "off" ? "hold" : (state.latchMode === "hold" ? "on" : "off");
-    CPKit.haptics.play(next === "off" ? "quickfall" : "quickrise", 0.7);
+    CPKit.haptics.play(next === "off" ? "quickfall" : "quickrise", 0.7, { essential: true });
     setLatchMode(next);
   }
 
@@ -4022,6 +4033,27 @@
     if (el) { el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); setTimeout(function () { el.classList.remove("flip"); }, 160); }
   }
 
+
+  var NATIVE_PASSTHROUGH_KEYS = ["layerA", "layerB", "layerC", "saLockedToA", "scaleLockedToA", "playLayer", "droneLayer"];
+  var nativePassthrough = {};
+  function stashNativePassthrough(data) {
+    nativePassthrough = {};
+    if (!data || typeof data !== "object") return;
+    NATIVE_PASSTHROUGH_KEYS.forEach(function (k) {
+      if (data[k] != null) nativePassthrough[k] = data[k];
+    });
+    if (data.state && typeof data.state === "object") {
+      NATIVE_PASSTHROUGH_KEYS.forEach(function (k) {
+        if (nativePassthrough[k] == null && data.state[k] != null) nativePassthrough[k] = data.state[k];
+      });
+    }
+  }
+  function applyNativePassthrough(target) {
+    if (!target) return target;
+    Object.keys(nativePassthrough).forEach(function (k) { target[k] = nativePassthrough[k]; });
+    return target;
+  }
+
   function persist() {
     try {
       maybeClearVariants();
@@ -4052,9 +4084,11 @@
         variants: state.variants,
         customScales: customScales.slice(),
       };
+      applyNativePassthrough(payload);
       const envelope = { kind: "chordpads-data", version: 1, savedAt: Date.now(), state: payload, v: 1 };
       // Keep payload fields at the top level too so a 1.5.0 reader can still load this file.
       Object.keys(payload).forEach(function (k) { envelope[k] = payload[k]; });
+      applyNativePassthrough(envelope);
       const text = JSON.stringify(envelope);
       localStorage.setItem(STORAGE_KEY, text);
       try {
@@ -4076,7 +4110,9 @@
   }
   function importDataText(text) {
     const o = JSON.parse(text);
+    stashNativePassthrough(o);
     const inner = (o && o.kind === "chordpads-data" && o.state) ? o.state : o;
+    stashNativePassthrough(Object.assign({}, o, inner));
     // Reuse the same shape loadPersisted expects, including v: 1.
     if (inner && !inner.v) inner.v = 1;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(inner));
@@ -4134,9 +4170,15 @@
         if (!data.v) data.v = 1;
       }
       if (!data || data.v !== 1) return;
+      stashNativePassthrough(data);
       if (data.waveform) state.waveform = data.waveform;
       if (typeof data.volume === "number") state.volume = data.volume;
       if (data.prefs) PREF_KEYS.forEach(function (k) { if (data.prefs[k] != null && typeof data.prefs[k] === typeof state[k]) state[k] = data.prefs[k]; });
+      if (data.prefs && data.prefs.haptics != null) {
+        const schema = (data.prefs.hapticsV == null) ? 0 : +data.prefs.hapticsV;
+        state.haptics = (CPKit.haptics.migrateMode || function (s) { return s; })(data.prefs.haptics, schema);
+        state.hapticsV = 2;
+      }
       if (!state.synthCards || typeof state.synthCards !== "object" || Array.isArray(state.synthCards)) state.synthCards = {};
       if (state.synthCards.patch == null && typeof state.patchCardExpanded === "boolean") state.synthCards.patch = !!state.patchCardExpanded;
 
@@ -4315,6 +4357,21 @@
     const h = state.latencyHint;
     return h === "balanced" || h === "playback" ? h : "interactive";
   }
+  function clampSampleRate(hz) {
+    hz = Math.round(+hz);
+    return (hz === 44100 || hz === 48000 || hz === 96000) ? hz : 48000;
+  }
+  function sampleRateChoiceSupported() {
+    try {
+      if (typeof OfflineAudioContext !== "function") return false;
+      var c;
+      try { c = new OfflineAudioContext({ numberOfChannels: 1, length: 8, sampleRate: 44100 }); }
+      catch (e) { c = new OfflineAudioContext(1, 8, 44100); }
+      var ok = Math.abs(c.sampleRate - 44100) < 1;
+      if (c.close) try { c.close(); } catch (e2) {}
+      return ok;
+    } catch (e) { return false; }
+  }
   function latencyMs() {
     if (!ctx) return null;
     return Math.round(((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000);
@@ -4322,7 +4379,12 @@
   function ensureAudio() {
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      try { ctx = new AC({ latencyHint: resolvedLatencyHint() }); } catch (e) { ctx = new AC(); }
+      const opts = { latencyHint: resolvedLatencyHint() };
+      if (sampleRateChoiceSupported()) opts.sampleRate = clampSampleRate(state.sampleRate);
+      try { ctx = new AC(opts); }
+      catch (e) {
+        try { ctx = new AC({ latencyHint: resolvedLatencyHint() }); } catch (e2) { ctx = new AC(); }
+      }
       engine = ChordPadsAudio.create(ctx, { volume: state.volume, metroVolume: state.metroVolume, patch: patch, autoLevel: state.autoLevel !== false, autoLevelAmt: state.autoLevelAmt });
       if (engine.setMix) engine.setMix(normalizeMix(state.mix));
       if (window.CP) CP.engine = engine;
@@ -4350,6 +4412,14 @@
     if (v !== "interactive" && v !== "balanced" && v !== "playback") return;
     const changed = state.latencyHint !== v;
     state.latencyHint = v;
+    if (changed) persist();
+    if (ctx) recreateAudio();
+    else if (typeof CP.onLatencyChange === "function") CP.onLatencyChange();
+  }
+  function setSampleRate(hz) {
+    const next = clampSampleRate(hz);
+    const changed = state.sampleRate !== next;
+    state.sampleRate = next;
     if (changed) persist();
     if (ctx) recreateAudio();
     else if (typeof CP.onLatencyChange === "function") CP.onLatencyChange();
@@ -5818,7 +5888,7 @@
   function togglePin(pad) {
     if (pinned.has(pad.id)) {
       pinned.delete(pad.id);
-      CPKit.haptics.play("quickfall", 0.7);
+      CPKit.haptics.play("quickfall", 0.7, { essential: true });
       if (!state.latch && !held.has(pad.id)) {
         latched.delete(pad.id);
         stopPad(pad.id, false);
@@ -5826,8 +5896,8 @@
     } else {
       pinned.add(pad.id);
       if (!sounding.has(pad.id)) playPad(pad);
-      CPKit.haptics.play("click", 1);
-      setTimeout(function () { CPKit.haptics.play("thud", 0.85); }, 70);
+      CPKit.haptics.play("click", 1, { essential: true });
+      setTimeout(function () { CPKit.haptics.play("thud", 0.85, { essential: true }); }, 70);
     }
     persist();
     highlightPads();
@@ -5858,7 +5928,7 @@
     if (el) { el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 180); }
     persist();
     renderPads();
-    CPKit.haptics.play("click", 0.7);
+    CPKit.haptics.play("click", 0.7, { essential: true });
   }
   function paintPinchRing() {
     const P = window.CPPinch; if (!P) return;
@@ -5907,7 +5977,7 @@
           pendingTwoTimer = 0;
           pendingTwoTap = null;
           cycleMark(ptr.pad.id);
-          CPKit.haptics.play("tick", 0.45);
+          CPKit.haptics.play("tick", 0.45, { essential: true });
         }, P.DOUBLE_COMMIT_MS);
       }
     } else if (quick) {
@@ -6740,7 +6810,7 @@
     if (!btn) return;
     var raf = 0, t0 = 0, committed = false, pointerDown = false;
     function cutCurrent() { stopAll(true); CPKit.haptics.play("tick", 0.5); }
-    function cutAllParts() { stopAll(true); CPKit.haptics.play("tick", 0.55); }
+    function cutAllParts() { stopAll(true); CPKit.haptics.play("tick", 0.55, { essential: true }); }
     function setRing(p) {
       btn.style.setProperty("--cut-p", String(p || 0));
       btn.classList.toggle("cut-holding", p > 0);
@@ -7142,7 +7212,7 @@
   Object.assign(window.CP, {
     state: state, engine: engine, modes: modes, latched: latched, pinned: pinned, sounding: sounding, PREF_KEYS: PREF_KEYS, SWARA_COUNT: swaraPads().length, currentArrange: currentArrange, setCurrentArrange: setCurrentArrange, showsArrange: showsArrange, swaraOctSpan: swaraOctSpan, swaraCells: swaraCells, gridCenterCol: gridCenterCol, gridCenterRow: gridCenterRow, clampGridSaOct: clampGridSaOct, decorateSaEmph: decorateSaEmph, decoratePaEmph: decoratePaEmph, isPaPad: isPaPad, soundingPc: soundingPc, degreePc: degreePc, isKomalPad: isKomalPad, isKomalPc: isKomalPc, showRomanKomalMark: showRomanKomalMark, stepRoot: stepRoot, setTuning: setTuning, setLabelMode: setLabelMode, padsForState: padsForState, chordNotes: chordNotes, scaleHz: scaleHz, swaraPads: swaraPads, snakeRowLtr: snakeRowLtr, gridCenterIndex: gridCenterIndex, clampGridSaPos: clampGridSaPos, currentMirror: currentMirror, setCurrentMirror: setCurrentMirror, toggleCurrentMirror: toggleCurrentMirror, normalizeMix: normalizeMix,
     persist: persist, ensureAudio: ensureAudio, getCtx: function () { return ctx; }, getEngine: function () { return engine; },
-    setLatencyHint: setLatencyHint, latencyMs: latencyMs, recreateAudio: recreateAudio,
+    setLatencyHint: setLatencyHint, setSampleRate: setSampleRate, sampleRateChoiceSupported: sampleRateChoiceSupported, clampSampleRate: clampSampleRate, latencyMs: latencyMs, recreateAudio: recreateAudio,
     setAutoLevel: setAutoLevel, setLatchMode: setLatchMode, cycleLatchMode: cycleLatchMode,
     mapPressure: mapPressure, pointerRaw: pointerRaw,
     JI_CHORDS: JI_CHORDS, JI_DRONE_GROUPS: JI_DRONE_GROUPS, PLAY_DRONE_LEGACY: PLAY_DRONE_LEGACY,
@@ -7511,7 +7581,7 @@
       const kind = e.kind === "sam" ? "thud" : (e.kind === "tali" ? "click" : (e.kind === "khali" ? "lowtick" : (M.tab === "ts" ? "tick" : null)));
       if (!kind) return;
       const delay = Math.max(0, (e.time + lat - HAPTIC_LEAD - now) * 1000);
-      setTimeout(function () { H.play(kind, kind === "thud" ? 0.9 : (kind === "lowtick" ? 0.35 : 0.55), { force: true }); }, delay);
+      setTimeout(function () { H.play(kind, kind === "thud" ? 0.9 : (kind === "lowtick" ? 0.35 : 0.55), { force: true, metro: true }); }, delay);
     });
   }, 25);
 
@@ -8809,8 +8879,19 @@
       renderSetups();
       if (typeof buildHind === "function") try { buildHind(); } catch (e) {}
     });
-    cs.appendChild(h("div", "sub-l script-label", "Swar names on pads, and tabla bols when Devanagari is on. Do-Re-Mi is movable Do (Sa = Do); bols stay Roman in that mode."));
-    chipRow(row("Audio latency"), [["interactive", "Lowest"], ["balanced", "Balanced"], ["playback", "Safe"]], CP.state.latencyHint || "interactive", function (v) {
+    if (CP.sampleRateChoiceSupported && CP.sampleRateChoiceSupported()) {
+      chipRow(row("Sample rate"), [[44100, "44.1 kHz"], [48000, "48 kHz"], [96000, "96 kHz"]], CP.clampSampleRate(CP.state.sampleRate), function (v) {
+        CP.setSampleRate(+v);
+        renderSetups();
+      });
+      const granted = (CP.getCtx && CP.getCtx() && CP.getCtx().sampleRate) || 0;
+      const want = CP.clampSampleRate(CP.state.sampleRate);
+      if (granted && Math.abs(granted - want) > 50) {
+        const khz = Math.abs(granted - 44100) < 50 ? "44.1 kHz" : (granted % 1000 < 1 ? (granted / 1000) + " kHz" : (granted / 1000).toFixed(1) + " kHz");
+        cs.appendChild(h("div", "sub-l", "Device: " + khz));
+      }
+    }
+        chipRow(row("Audio latency"), [["interactive", "Lowest"], ["balanced", "Balanced"], ["playback", "Safe"]], CP.state.latencyHint || "interactive", function (v) {
       if (CP.setLatencyHint) CP.setLatencyHint(v); else { CP.state.latencyHint = v; CP.persist(); }
       try { CP.ensureAudio(); } catch (e) {}
       H.play("click", 0.6);
@@ -8822,7 +8903,7 @@
     latLine.textContent = latMs == null ? "Measured latency appears once audio starts (base + output)." : "Measured " + latMs + " ms  (base + output)";
     cs.appendChild(latLine);
     cs.appendChild(h("div", "sub-l", "Lowest is the most responsive. Balanced and Safe use larger buffers if a device crackles or drops notes."));
-    chipRow(row("Haptics"), [["off", "Off"], ["subtle", "Subtle"], ["full", "Full"]], CP.state.haptics, function (v) { CP.state.haptics = v; H.mode = v; CP.persist(); H.play("click", 0.8, { force: true }); renderSetups(); });
+    chipRow(row("Haptics"), [["off", "Off"], ["subtle", "Subtle"], ["medium", "Medium"], ["full", "Full"]], CP.state.haptics, function (v) { CP.state.haptics = v; CP.state.hapticsV = 2; H.mode = v; CP.persist(); H.play("click", 0.8, { force: true, essential: true }); renderSetups(); });
     chipRow(row("Top menu"), [["auto", "Auto (slim on Chromatic)"], ["compact", "Always slim"], ["full", "Always full"]], CP.state.menuMode, function (v) { CP.state.menuMode = v; CP.persist(); CP.applyMenuMode(); renderSetups(); });
     chipRow(row("Hold to lock"), [[1000, "1 s"], [1400, "1.4"], [1800, "1.8 s"], [2500, "2.5"], [3200, "3.2"], [4000, "4 s"]], CP.state.holdMs, function (v) { CP.state.holdMs = +v; CP.persist(); H.play("click", 0.6); renderSetups(); });
     cs.appendChild(h("div", "sub-l", "Finger pressure uses the contact size (or pointer pressure if the browser reports it). Turn it off to play at a steady 0.7."));
@@ -8871,7 +8952,6 @@
       box.appendChild(hint); box.appendChild(rowp); cs.appendChild(box); paint();
     })();
     chipRow(row("Bend smoothing"), [[0, "Off"], [15, "15"], [25, "25 ms"], [40, "40"], [80, "80"], [150, "150"]], CP.state.bendSmoothMs == null ? 25 : CP.state.bendSmoothMs, function (v) { CP.state.bendSmoothMs = +v; CP.persist(); H.play("click", 0.5); renderSetups(); });
-    cs.appendChild(h("div", "sub-l", "Latch is a three-way control: Latch off (pure momentary — no new red lock), Latch hold (notes stop on lift, but a still tap-hold heats to a red permalatch), Latch on (tap to keep a note ringing). A red pad is always releasable by another tap-hold, even in Latch off, so nothing gets stuck. Latch on + a plain tap is the ordinary, non-red latch."));
     chipRow(row("Chromatic"), [["4x8", "Grid"], ["focus", "Focus 1½ oct"], ["octrows", "Octave rows"]], CP.state.swaraShape, function (v) { CP.state.swaraShape = v; CP.persist(); CP.renderPads(); CP.applyMenuMode(); renderSetups(); });
     const sup = H.querySupport();
     cs.appendChild(h("div", "sub-l", sup ? "Haptic engine: " + (sup.composition ? "composition primitives (" + (sup.supported || []).join(", ") + ")" : (sup.amplitude ? "amplitude one-shots" : "basic")) : "Haptic engine: browser vibrate (no native bridge)"));
@@ -8944,7 +9024,7 @@
   }
 
   const ST_TABS = [["play", "Play"], ["sound", "Sound"], ["display", "Display"], ["system", "System"]];
-  const ST_ROWS = { "Script": "display", "Audio latency": "sound", "Oscillator quality": "sound", "Filter shape": "sound", "Haptics": "play", "Top menu": "display", "Hold to lock": "play", "Use finger pressure": "play", "Bend smoothing": "play", "Chromatic": "display" };
+  const ST_ROWS = { "Script": "display", "Sample rate": "sound", "Audio latency": "sound", "Oscillator quality": "sound", "Filter shape": "sound", "Haptics": "play", "Top menu": "display", "Hold to lock": "play", "Use finger pressure": "play", "Bend smoothing": "play", "Chromatic": "display" };
   const ST_CARDS = { "Updates": "system", "Practice setups": "system", "Play button drone": "system", "Practice timer": "system", "Practice log (minutes, last 14 days)": "system" };
   function applySettingsTabs(body) {
     let cur = CP.state.settingsTab; if (!ST_TABS.some(function (x) { return x[0] === cur; })) cur = "play";
