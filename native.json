@@ -1,9 +1,9 @@
 {
-  "versionCode": 126,
-  "versionName": "2.1.11",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.11.apk",
-  "sha256": "22eba142471d5fa3c5bcc69bd94bf41b3f0609d246744c07c84dd1ffe9bb2f1d",
-  "sizeBytes": 13811995,
+  "versionCode": 127,
+  "versionName": "2.1.12",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.12.apk",
+  "sha256": "11386e8db6ff5b112bb7e29a9255aa8d771f49c9577ff47fc6f6362cbfaba5dd",
+  "sizeBytes": 13828397,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.11 (vc 126). Bayan Ga/Ge now audible on the phone speaker (overtones + soft knock only on the built-in speaker route; headphones/BT/USB keep the pure bass, switches live on plug/unplug). Bol highlight holds a solid tile from one bol to the next (no per-stroke flash)."
+  "notes": "Staged, not published: 2.1.12 (vc 127) / web 1.5.12. Metronome count-in uses an explicit per-taal table (Dadra 6, Rupak 7, Teevra 7, Keherwa 4, Jhaptaal 5, Sooltaal 5, Ektaal 6, Chautaal 6, Dhamar 7, Jhoomra 7, Gajjhampa 4, Teentaal 4, Brahmtaal 4). Every other taal is stored as 4 (default, not the equal-parts rule): Tilwada, Deepchandi, Aada Chautaal, Punjabi, Jat, Dhumali, Bhajani, Khemta, Pashto, Pancham Sawari, Matta Taal, Chandrakreeda. Time-signature meters still use the equal-parts rule. Count-in clicks use the taal's markings (sam / tali / khali); a unit may end mid-vibhag (Sooltaal 5); playback starts on sam right after. Web Off / 1 bar / 2 bars: 1 = one unit, 2 = two; native on/off. The metronome shows the count-in length near the taal/BPM and a countdown badge during count-in that clears on sam. A thin pendulum light at the top edge of the screen swings once per beat in sync with presentedFrame (reduced-motion: rests at center)."
 }
