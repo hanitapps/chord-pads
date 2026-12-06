@@ -1,9 +1,9 @@
 {
-  "versionCode": 131,
-  "versionName": "2.1.16",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.16.apk",
-  "sha256": "a9d4c21b265a830124974ab18723b46309cccdb1d405bf646162fe7bb18c9cdf",
-  "sizeBytes": 13913936,
+  "versionCode": 132,
+  "versionName": "2.1.17",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.17.apk",
+  "sha256": "0cd0020eeb8d2ee7016513d347ac57d71a0c94d785600a6a28e659b0107885b1",
+  "sizeBytes": 13930314,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.16 (vc 131), on top of 2.1.15. New Phone volume slider at the top of the app sets the phone's media volume; while the app is open the hardware volume keys move it one step (no system volume panel) and it follows volume changes made elsewhere. Directly under it, a Part slider for the selected part's (A/B/C) volume, the same control as in the Mixer. Back swipes are ignored while anything is sounding or a pad is held, and the system back gesture is switched off over a 200 dp band of the pads on each edge (Android's limit). Menu rows tightened so the pads lose little height. Settings > Display: color themes Graphite (default), Midnight, Saffron, OLED black, Paper. A new install shows a quick, skippable theme picker once; updates keep your look and never show it."
+  "notes": "Staged, not published: 2.1.17 (vc 132), on top of 2.1.16. Slide is now Bend | Glide | Free, with a Portamento checkbox beside it that works in every mode (your old Portamento setting becomes Glide with the box ticked). Free plays like a theremin: pitch follows the exact finger position along the pad rows or snake, in cents between neighbouring pads, and the pads turn into a light grid. In Free a Strength slider replaces Time: 0 is fully free, full is a hard snap to the pads, and in between pitch is pulled toward each pad for meend and embellishments. A small dot now rides the pad path at the pitch actually sounding (bends, glides and portamento included); the old horizontal bend bars and guide lines are gone. Two thin sliders resize the pad area: one above the pads hides the menu progressively, one just under the pads lifts their bottom edge. The Raag/scale Sa slider above the pads is removed."
 }
