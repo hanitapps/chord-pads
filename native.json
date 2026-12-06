@@ -1,9 +1,9 @@
 {
-  "versionCode": 133,
-  "versionName": "2.1.18",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.18.apk",
-  "sha256": "f4245d859386942668abcfed9bf9087c3b14b23b69075e61cf5b074518775756",
-  "sizeBytes": 13930322,
+  "versionCode": 134,
+  "versionName": "2.1.19",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.19.apk",
+  "sha256": "a560ef8471d617d8557710dfedc79a7be9cf034e844d3571cd811a47d6c10280",
+  "sizeBytes": 13930314,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.18 (vc 133), on top of 2.1.17. Free is now a real theremin: pitch follows your finger continuously along the rows (or the whole snake, turns included) and depends only on where your finger is, not where it started. Each finger plays one note, never a chord, and several fingers are independent voices. The tiles are only a guide grid. Strength still pulls toward the grid notes (0 is fully free) and Portamento still glides from the previous pitch. Bend and Glide are unchanged."
+  "notes": "Staged, not published: 2.1.19 (vc 134), on top of 2.1.18. Settings > Play: the smoothing control is now Bend & Free smoothing and also sets how quickly the Free theremin's pitch settles (Off = instant in Free). New Free touch offset X and Y (±80 dp, reset to 0): the theremin reads pitch that far from your fingertip so your finger doesn't hide the pitch dot. Bend and Glide pads are unaffected."
 }
