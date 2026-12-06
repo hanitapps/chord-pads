@@ -1,9 +1,9 @@
 {
-  "versionCode": 132,
-  "versionName": "2.1.17",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.17.apk",
-  "sha256": "0cd0020eeb8d2ee7016513d347ac57d71a0c94d785600a6a28e659b0107885b1",
-  "sizeBytes": 13930314,
+  "versionCode": 133,
+  "versionName": "2.1.18",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.18.apk",
+  "sha256": "f4245d859386942668abcfed9bf9087c3b14b23b69075e61cf5b074518775756",
+  "sizeBytes": 13930322,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.17 (vc 132), on top of 2.1.16. Slide is now Bend | Glide | Free, with a Portamento checkbox beside it that works in every mode (your old Portamento setting becomes Glide with the box ticked). Free plays like a theremin: pitch follows the exact finger position along the pad rows or snake, in cents between neighbouring pads, and the pads turn into a light grid. In Free a Strength slider replaces Time: 0 is fully free, full is a hard snap to the pads, and in between pitch is pulled toward each pad for meend and embellishments. A small dot now rides the pad path at the pitch actually sounding (bends, glides and portamento included); the old horizontal bend bars and guide lines are gone. Two thin sliders resize the pad area: one above the pads hides the menu progressively, one just under the pads lifts their bottom edge. The Raag/scale Sa slider above the pads is removed."
+  "notes": "Staged, not published: 2.1.18 (vc 133), on top of 2.1.17. Free is now a real theremin: pitch follows your finger continuously along the rows (or the whole snake, turns included) and depends only on where your finger is, not where it started. Each finger plays one note, never a chord, and several fingers are independent voices. The tiles are only a guide grid. Strength still pulls toward the grid notes (0 is fully free) and Portamento still glides from the previous pitch. Bend and Glide are unchanged."
 }
