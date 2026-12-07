@@ -1,9 +1,9 @@
 {
-  "versionCode": 136,
-  "versionName": "2.1.21",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.21.apk",
-  "sha256": "6b7870f6e5070213f0af5d5618c6b4702f9c420b17d46528ecf77ddbd4c0aa61",
-  "sizeBytes": 13946705,
+  "versionCode": 137,
+  "versionName": "2.1.22",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.22.apk",
+  "sha256": "d9a6255f0d529d95790cdc3541be5563fb26366b97120aba6011665000b9e6dc",
+  "sizeBytes": 13995911,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.21 (vc 136), on top of 2.1.20. In Raag/scale Free, Quantize can be Scale (default) or Chromatic; Chromatic adds off-scale snap targets between pads and an Off-scale strength slider capped by main Strength. In every Free layout, new per-part Vibrato and Humanize sliders (default Off) add Auto-Tune-style vibrato pass-through and held-note snap relaxation. Web unchanged."
+  "notes": "Staged, not published: 2.1.22 (vc 137), on top of 2.1.21. New Vocoder card at the top of the Synth page, collapsed and Off by default: uses the phone mic as the voice and your synth parts (or an internal pad) as the carrier. Simple mode has Mic level, Clarity, Character and Mix; Full mode has band count, range, formant shift, attack/release, band width, emphasis, consonant noise with detection, carrier noise, gate, dry mic, output, dry/wet, freeze and carrier pick. The mic permission is asked only the first time you turn it on; the mic closes when the vocoder is off or the app is in the background. Use headphones."
 }
