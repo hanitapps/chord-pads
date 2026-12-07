@@ -1,9 +1,9 @@
 {
-  "versionCode": 135,
-  "versionName": "2.1.20",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.20.apk",
-  "sha256": "11dfc59796dd11f4aebb5854c21cc46f0ef5277d87664c3a907d9e85f5e17d12",
-  "sizeBytes": 13930325,
+  "versionCode": 136,
+  "versionName": "2.1.21",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.21.apk",
+  "sha256": "6b7870f6e5070213f0af5d5618c6b4702f9c420b17d46528ecf77ddbd4c0aa61",
+  "sizeBytes": 13946705,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.20 (vc 135), on top of 2.1.19. The Sa dropdown chip no longer loses its teal fill after the menu closes (dark lettering on the dark panel). In Raag/scale Snake, the two stacked Sas at each bend are now one tile centred on the gap, with the snake line turning through its centre; the first and last Sa of the snake stay ordinary tiles. Straight and Chromatic are unchanged."
+  "notes": "Staged, not published: 2.1.21 (vc 136), on top of 2.1.20. In Raag/scale Free, Quantize can be Scale (default) or Chromatic; Chromatic adds off-scale snap targets between pads and an Off-scale strength slider capped by main Strength. In every Free layout, new per-part Vibrato and Humanize sliders (default Off) add Auto-Tune-style vibrato pass-through and held-note snap relaxation. Web unchanged."
 }
