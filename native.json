@@ -1,9 +1,9 @@
 {
-  "versionCode": 138,
-  "versionName": "2.1.23",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.23.apk",
-  "sha256": "195caa089705c8b3f28db7ef436b2db1152065730116846a642d9998206ba828",
-  "sizeBytes": 13995915,
+  "versionCode": 139,
+  "versionName": "2.1.24",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.24.apk",
+  "sha256": "1696022954860092ff0d7e0a5c9f0ad8f4a1d6ef5f2d8b11a681f3997dcca5c6",
+  "sizeBytes": 14012304,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.23 (vc 138), on top of 2.1.22. Snake bends are a true semicircle (constant radius, centred on the merged bend-Sa column, entering and leaving horizontally from the row midlines) in both the drawn path and the Free touch/pitch path, so they match. Redundant helper/description text under settings and controls is removed where the control name is enough; permission-denied messages, the headphones warning, empty/error states, placeholders, live meters and \u201cVelocity is Fixed while finger pressure is off.\u201d stay."
+  "notes": "Staged, not published: 2.1.24 (vc 139), on top of 2.1.23. Snake bends are back to the 2.1.22 shape in both the drawn ascent line and the Free path; the 2.1.23 helper-text removals stay. In Free, the chromatic notes between two neighbouring tiles now sit at equal subdivisions of that gap (one at the midpoint, two at thirds, three at quarters), and pitch moves in a straight line in cents between those points, so Chromatic quantize snaps to them. In Free, the Time slider is always shown and sets the pitch glide while sliding; the Portamento checkbox only decides whether a new note glides in from the previous pitch. The sliders that set the pad area's top and bottom are now draggable dividers on those edges, each with a grip handle in the middle. The Metronome page has a metronome volume slider next to its Play button, the same value as the metronome's mixer volume. On the Metronome and Settings pages the current-part volume slider is hidden."
 }
