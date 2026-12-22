@@ -1,9 +1,9 @@
 {
-  "versionCode": 140,
-  "versionName": "2.1.25",
-  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.25.apk",
-  "sha256": "8369e51b15b79b4165889824b2303d202b7af15341365ae5d4ac5ca4e0f9222c",
-  "sizeBytes": 14028679,
+  "versionCode": 141,
+  "versionName": "2.1.26",
+  "apkUrl": "https://hanitapps.github.io/chord-pads/native/ChordPads-native-v2.1.26.apk",
+  "sha256": "092ef47241f1155f9d313dcd248d4cc752eec60b0c0c005a2be210b8b82ffdb3",
+  "sizeBytes": 14126981,
   "minSdk": 26,
-  "notes": "Staged, not published: 2.1.25 (vc 140), on top of 2.1.24. Both drone sections, the Play-tab Drones layout and the Metronome page's Play-button drone, get a Tanpura toggle (off by default). When it is on, the drone's notes are plucked one at a time in a tanpura-style cycle (the non-Sa string or strings, Sa, Sa, then the lower Sa), evenly spaced, using the drone's chosen patch. Each pluck gets a plucked-string envelope with a fast attack and a long decay, and earlier plucks keep ringing."
+  "notes": "Staged, not published: 2.1.26 (vc 141), on top of 2.1.25. Per-part (A, B, C) sample-accurate Arpeggiator (collapsed and Off by default, BPM-synced and phase-locked to Metro beat/sam, 8 rates, 9 patterns, 1-4 octaves, Gate, Swing, Ratchet 2x/3x, 8-step interactive groove strip + 8 groove presets, Velocity shaping, and Arp quick chip in the Play utility bar). Renamed Slide section to Mode and Glide mode to Fixed (Fixed / Bend / Free). Revamped Bend mode with Fixed pad behavior plus a vertical spring-return Pitch-Bend Wheel beside the pad grid. Added 4-way horizontal Glide radio (Lock / Retrig / Glide / Porta) with a single shared Time slider. Upgraded Mixer Saturation insert with 7 oversampled (2x halfband) algorithms: Warm (default, backward-compatible), Tape, Triode, Console, Diode, Fold, and Fuzz."
 }
